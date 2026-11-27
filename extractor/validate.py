@@ -45,7 +45,9 @@ def iso_currency(text: str, country: str = "") -> str:
 
 
 BALANCE_TOLERANCE = 0.005
-MAX_FISCAL_YEAR_AGE = 3
+# The oldest fiscal year a report may be for: the last full year (FY2025 during 2026).
+# An older report is not the year sought (the hard red "wrong year": BayWa's FY2024).
+MAX_FISCAL_YEAR_AGE = 1
 _GAP_TOKENS = 3   # loose quote match: max extra tokens between quote tokens
 
 

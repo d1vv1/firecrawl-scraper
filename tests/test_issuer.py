@@ -1,0 +1,166 @@
+"""The issuer check and the year cutoff, on the hard-red companies of the FY2025 run
+(CDP_hard_red_211.xlsx, 27 Nov 2026): report names as the run read them."""
+
+import datetime as dt
+
+import pytest
+
+from extractor import datapoints as dp
+from extractor.apis import Found
+from extractor.issuer import OTHER, SAME, VARIANT, match
+
+# (the report's legal name, the company's names: input, GLEIF legal name, GLEIF other names)
+ANOTHER_ISSUER = [
+    ("ABB Finance B.V.", ["ABB Ltd", "ABB Ltd", "ABB AG", "ABB SA"]),
+    ("Telefónica Emisiones, S.A.", ["Telefónica, S.A.", "TELEFONICA SA"]),
+    ("Lufthansa Technik Aktiengesellschaft", ["LUFTHANSA AG VNA O.N.", "Deutsche Lufthansa Aktiengesellschaft"]),
+    ("Caltagirone Editore SpA", ["Caltagirone", "CALTAGIRONE SOCIETA' PER AZIONI"]),
+    ("dsm-firmenich Progress Foundation", ["DSM-Firmenich AG", "DSM-Firmenich AG", "DSM-Firmenich Ltd"]),
+    ("JULIUS BAER FOUNDATION", ["Julius Bär Gruppe AG", "Julius Bär Gruppe AG", "Julius Baer Group Ltd."]),
+    ("DESIO OBG S.R.L.", ["Banco di Desio e della Brianza", "BANCO DI DESIO E DELLA BRIANZA SOCIETA' PER AZIONI"]),
+    ("ALUMIL ROM INDUSTRY S.A.", ["Alumil Aluminium Industry S.A.", "ΑΛΟΥΜΥΛ ΒΙΟΜΗΧΑΝΙΑ ΑΛΟΥΜΙΝΙΟΥ ΑΕ"]),
+    ("PERFORMANCE TECHNOLOGIES BG JSC", ["Performance Technologies S.A.", "PERFORMANCE TECHNOLOGIES ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ"]),
+    ("Slovenská sporiteľňa, a.s.", ["Erste Group Bank AG", "ERSTE GROUP BANK AG"]),
+    ("SpareBank 1 Sør-Norge ASA", ["Sparebank 1 Helgeland", "SPAREBANK 1 HELGELAND"]),
+    ("EFG Bank AG", ["EFG International AG"]),
+    ("SEB Asset Management Holding AB", ["SEB C"]),
+    ("Raiffeisenlandesbank Burgenland und Revisionsverband eGen", ["Burgenland Holding AG", "Burgenland Holding Aktiengesellschaft"]),
+    ("Nemak, S.A.B. de C.V.", ["Emak", '"EMAK S.P.A."']),
+    ("Centrica plc", ["Centric Holdings S.A.", "CENTRIC ΣΥΜΜΕΤΟΧΩΝ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ"]),
+    ("Bestway Group Limited", ["IT Way", "ITWAY S.P.A."]),
+    ("SolGold plc", ["Sol", "SOL S.P.A."]),
+    ("Galapagos NV", ["LAKEFRONT BIOTHER.", "Lakefront Biotherapeutics NV"]),
+    ("Center for Individual Rights", ["CIR", "CIR S.P.A."]),
+    ("Southern Council of Optometrists, Inc.", ["Seco", "SECO S.P.A."]),
+    ("FOURLIS HOLDINGS S.A.", ["Euronext Athens Holding S.A.", "EURONEXT ATHENS HOLDING Α.Ε."]),
+    ("San Miguel Corporation", ["MIG Holdings S.A.", "MIG ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ ΣΥΜΜΕΤΟΧΩΝ"]),
+    ("Kojamo plc", ["Lumo Kodit Oyj", "Lumo Kodit Oyj"]),
+    ("TeamViewer SE", ["CHERRY SE", "Cherry SE"]),
+]
+
+# the company's own name, spelled otherwise, or a previous name GLEIF keeps
+OWN_NAME = [
+    ("Bayerische Motoren Werke Aktiengesellschaft (BMW AG)",
+     ["BAY.MOTOREN WERKE AG ST", "Bayerische Motoren Werke Aktiengesellschaft"]),
+    ("AbitareIn S.p.A.", ["Abitare In", "ABITARE IN S.P.A."]),
+    ("Petros Petropoulos AEBE", ["Petros Petropoulos AEVE", "ΠΕΤΡΟΣ ΠΕΤΡΟΠΟΥΛΟΣ Α.Ε.Β.Ε."]),
+    ("IATRIKO ATHINON S.A.", ["Athens Medical C.S.A.", "ΙΑΤΡΙΚΟ ΑΘΗΝΩΝ ΕΜΠΟΡΙΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ"]),
+    ("SOLARIA ENERGIA Y MEDIOAMBIENTE, S.A.", ["Solaria Energía y Medio Ambiente, S.A."]),
+    ("Merlin Properties SOCIMI, S.A. and Subsidiaries", ["MERLIN Properties SOCIMI, S.A."]),
+    ("Royal BAM Group N.V.", ["BAM GROEP KON", "Koninklijke BAM Groep N.V."]),
+    ("Naamloze vennootschap CUMULEX", ["CUMULEX", "Cumulex"]),
+    ("Graubündner Kantonalbank (GKB)", ["Graubündner Kantonalbank"]),
+    ("MelhusBanken", ["Melhus Sparebank", "MELHUS SPAREBANK"]),
+    ("EEMS Italia S.p.A.", ["OPS Italia", "OPS ITALIA S.P.A.", "EEMS ITALIA SPA"]),
+    ("PageGroup plc", ["Michael Page plc", "MICHAEL PAGE PLC", "PAGEGROUP PLC"]),
+    ("Crescent NV", ["OPTION", "OPTION", "CRESCENT"]),
+    ("Epigenomics AG, Heidelberg", ["EPIGENOMICS AG NA O.N."]),
+    ("F.I.L.A. - FABBRICA ITALIANA LAPIS ED AFFINI S.P.A.",
+     ["Fila", "F.I.L.A - FABBRICA ITALIANA LAPIS ED AFFINI - SOCIETA' PER AZIONI"]),
+    ("TIM S.p.A.", ["Telecom Italia", "TELECOM ITALIA SPA O TIM S.P.A."]),
+]
+
+# the company's name and more, its initials, or a Greek name in a Latin translation: the
+# company's own unless the report's country says otherwise
+LONGER_FORM = [
+    ("BRØNDBYERNES I.F. FODBOLD A/S", ["Brondbyernes IF"]),
+    ("Samhällsbyggnadsbolaget i Norden AB (publ)", ["Samhällsbyggnadsbolag B"]),
+    ("EVS Broadcast Equipment SA", ["EVS", "EVS"]),
+    ("Skandinaviska Enskilda Banken AB (publ)", ["SEB A"]),
+    ("MEVACO METALLURGICAL SOCIETE ANONYME INDUSTRIAL AND TRADING",
+     ["Mevaco S.A.", "MEVACO ΜΕΤΑΛΛΟΥΡΓΙΚΗ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ"]),
+    ("Amadeus Fire AG", ["Amadeus IT Group, S.A.", "AMADEUS IT GROUP SOCIEDAD ANONIMA"]),
+]
+
+
+@pytest.mark.parametrize("report,names", ANOTHER_ISSUER)
+def test_another_issuer(report, names):
+    assert match(report, names) == OTHER
+
+
+@pytest.mark.parametrize("report,names", OWN_NAME)
+def test_the_companys_own_name(report, names):
+    assert match(report, names) == SAME
+
+
+@pytest.mark.parametrize("report,names", LONGER_FORM)
+def test_a_longer_form_of_the_name(report, names):
+    assert match(report, names) == VARIANT
+
+
+def test_nothing_to_compare_is_no_mismatch():
+    assert match(None, ["ABB Ltd"]) == SAME
+    assert match("ABB Finance B.V.", []) == SAME
+
+
+def _report(legal, country=None, src="Annual report (PDF)"):
+    vals = [Found("legal_name", legal, source=src, method="PARSE", confidence="B"),
+            Found("revenue", 1e9, source=src, method="PARSE", confidence="B")]
+    if country:
+        vals.append(Found("country_code", country, source=src, method="PARSE", confidence="B"))
+    return vals
+
+
+def test_another_issuers_report_is_not_used():
+    vals = _report("ABB Finance B.V.", "NL")
+    dp.identity_check(vals, "CH", ["ABB Ltd", "ABB Ltd"], "Annual report (PDF)")
+    assert dp.other_companys_report(vals, "Annual report (PDF)")
+    # also in the company's own country: Nemak for Emak, both "another company"
+    emak = _report("Nemak, S.A.B. de C.V.")
+    dp.identity_check(emak, "IT", ["Emak"], "Annual report (PDF)")
+    assert dp.other_companys_report(emak, "Annual report (PDF)")
+
+
+def test_a_longer_name_is_rejected_only_from_another_country():
+    fire = _report("Amadeus Fire AG", "DE")
+    dp.identity_check(fire, "ES", ["Amadeus IT Group, S.A."], "Annual report (PDF)")
+    assert dp.other_companys_report(fire, "Annual report (PDF)")
+    brondby = _report("BRØNDBYERNES I.F. FODBOLD A/S", "DK")
+    dp.identity_check(brondby, "DK", ["Brondbyernes IF"], "Annual report (PDF)")
+    assert dp.other_companys_report(brondby, "Annual report (PDF)") is None
+    assert brondby[1].confidence == "C"                 # still graded C, for review
+
+
+def test_a_previous_name_from_gleif_is_the_companys():
+    vals = _report("EEMS Italia S.p.A.") + [
+        Found("other_names", "EEMS ITALIA SPA", source="GLEIF", method="API", confidence="A")]
+    dp.identity_check(vals, "IT", ["OPS Italia", "OPS ITALIA S.P.A."], "Annual report (PDF)")
+    assert vals[1].confidence == "B" and not dp.other_companys_report(vals, "Annual report (PDF)")
+
+
+def test_a_filing_found_by_the_lei_is_never_rejected():
+    vals = _report("ABB Finance B.V.", "NL", src="ESEF filing")
+    dp.identity_check(vals, "CH", ["ABB Ltd"], "ESEF filing", by_lei=True)
+    assert not dp.other_companys_report(vals, "ESEF filing")
+    assert dp.filed_under_lei({"report_url": "u", "filing": {"type": "esef", "report_url": "u"}})
+    assert not dp.filed_under_lei({"report_url": "pdf", "filing": {"type": "esef", "report_url": "u"}})
+    assert not dp.filed_under_lei({"report_url": "u", "filing": {"type": "registry", "report_url": "u"}})
+
+
+TODAY = dt.date(2026, 11, 27)
+
+
+def test_values_of_an_earlier_year_are_dropped():
+    vals = [Found("revenue", 2e8, period_end="2024-12-31", source="AR"),         # BayWa: FY2024
+            Found("headcount", 3238, period_end="2016-12-31", source="AR"),      # Belysse: 2016
+            Found("fiscal_year", "2024", source="AR"),
+            Found("fiscal_year_end", "2024-12-31", source="AR"),
+            Found("total_assets", 5e8, source="AR", note="document dated 2023"),
+            Found("revenue", 3e8, period_end="2025-06-30", source="AR"),         # Juventus: FY2025
+            Found("fiscal_year", "2025/26", period_end="2026-03-31", source="AR"),
+            Found("headcount", 12, source="AR"),                                 # undated: kept
+            Found("legal_name", "X", period_end="2019-12-31", source="AR")]      # not yearly
+    dropped = {}
+    kept = dp.drop_old_years(vals, dropped, TODAY)
+    assert [(f.data_point, f.value) for f in kept] == [
+        ("revenue", 3e8), ("fiscal_year", "2025/26"), ("headcount", 12), ("legal_name", "X")]
+    assert set(dropped) == {"revenue", "headcount", "fiscal_year", "fiscal_year_end", "total_assets"}
+    assert "is for 2024, before FY2025" in dropped["revenue"]
+
+
+def test_a_dropped_value_says_why_in_its_gap():
+    t = dp.Target(dp.Company("x", "X AG", "DE"))
+    rows = dp.finish(t, {}, ["Annual report (PDF)"], None, report_read=True,
+                     too_old={"revenue": "not used: the value found (1, AR) is for 2024, before FY2025"})
+    rev = next(f for f in rows if f.data_point == "revenue")
+    assert rev.value is None and rev.note.startswith("not used: the value found")

@@ -621,13 +621,24 @@ def test_a_failed_ai_answer_about_a_document_skips_it(monkeypatch):
     assert dp.ask_documents("X", "x", [rem], ["revenue"], for_pay=True) == []
 
 
-def test_another_companys_pay_document_is_flagged(monkeypatch):
+def test_another_companys_pay_document_is_not_used(monkeypatch):
+    """Jinhui Shipping's site has its Hong Kong parent's report: another issuer's values
+    are dropped (they were graded C and could still be chosen)."""
     q = "Net sales|3|2,326.2|1,827.3"
     monkeypatch.setattr(dp, "ask", lambda *a, **k: _facts(
         legal_name={"value": "Jinhui Holdings Company Limited", "quote": q, "chunk_id": 0},
         revenue={"value": 2326.2, "unit": "millions", "currency": "USD", "period_end": "2025-12-31",
                  "quote": q, "chunk_id": 0}))
     rem = _origin()
+    got = dp.ask_documents("Jinhui Shipping", "x", [rem], ["legal_name", "revenue"], "BM",
+                           names=("Jinhui Shipping and Transportation Limited",), for_pay=True,
+                           pay_year="2025")
+    assert got == []
+    # a longer form of the company's own name stays, graded C for review
+    monkeypatch.setattr(dp, "ask", lambda *a, **k: _facts(
+        legal_name={"value": "Jinhui Shipping and Transportation Holdings Limited", "quote": q, "chunk_id": 0},
+        revenue={"value": 2326.2, "unit": "millions", "currency": "USD", "period_end": "2025-12-31",
+                 "quote": q, "chunk_id": 0}))
     got = dp.ask_documents("Jinhui Shipping", "x", [rem], ["legal_name", "revenue"], "BM",
                            names=("Jinhui Shipping and Transportation Limited",), for_pay=True,
                            pay_year="2025")
@@ -927,7 +938,8 @@ def test_another_companys_report_is_set_aside_and_the_inputs_report_read(monkeyp
            "report_source": "annual_report_url in the input",
            "debug": {"markdown_file": "canal-s-a_own.md"}}
     why = ("check: the report says the company is in PA, the company list says FR and the "
-           "report is by 'Autoridad del Canal de Panamá', not Canal+ S.A: " + dp.OTHER_COMPANY)
+           "report is by 'Autoridad del Canal de Panamá', not Canal+ S.A: " + dp.OTHER_COMPANY
+           + f" ({dp.NOT_THE_COMPANY})")
     rem = _origin()
 
     def fake_read(t, result, lei, values, sel=None):

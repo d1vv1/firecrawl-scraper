@@ -236,8 +236,8 @@ def test_fiscal_year():
     assert latest_year("2024/25") == 2025
     assert latest_year("FY 2025") == 2025
     assert check_fiscal_year("2025", today).result == "pass"
-    assert check_fiscal_year("2022", today).result == "fail"   # 2026 - 3 = 2023 is the oldest allowed
-    assert check_fiscal_year("2023", today).result == "pass"
+    assert check_fiscal_year("2024/25", today).result == "pass"
+    assert check_fiscal_year("2024", today).result == "fail"   # 2026 - 1 = 2025 is the oldest allowed
     assert check_fiscal_year("2021", today).result == "fail"
     assert check_fiscal_year(None, today).result == "fail"
 

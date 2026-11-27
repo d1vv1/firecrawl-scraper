@@ -72,7 +72,7 @@ import httpx
 import openai
 from firecrawl import PaymentRequiredError
 
-from . import apis, edgar, esef, fx, listing, llm, pay, pay_tables, requote, sector
+from . import apis, edgar, esef, fx, issuer, listing, llm, pay, pay_tables, requote, sector
 from . import fields as selection
 from . import gcs, source_policy
 from .apis import Found
@@ -1101,7 +1101,8 @@ def ask_documents(name: str, slug: str, origins: list[Origin], gaps: list[str],
     if names:
         for o in origins:
             identity_check(answered, country, list(names), o.source)
-    got = [f for f in answered if f.data_point in gaps]
+    # values from another issuer's document are not the company's
+    got = [f for f in answered if f.data_point in gaps and NOT_THE_COMPANY not in f.note]
     if for_pay:
         end = stated_year_end(got)
         if end and not year_end_fits(end, pay_year):
@@ -1519,6 +1520,48 @@ def year_check(f: Found, report_year: int | None) -> None:
                    + (f"from {year}" if year else "undated"))
 
 
+# A yearly value of a fiscal year that ended before the one sought is not used (QA's hard
+# red "wrong year": BayWa's figures from its FY2024 report, Belysse's from 2016): the
+# value is left empty, with the reason, instead of passing for the year sought.
+DATED_BY_YEAR = YEARLY | {"fiscal_year", "fiscal_year_end"}
+
+
+def first_day_sought(today: dt.date | None = None) -> str:
+    """The earliest fiscal year end a value may have: 1 January of the year sought (a
+    year ending 30 June 2025, as Juventus', is FY2025 too)."""
+    return f"{sought_year(today)}-01-01"
+
+
+def value_date(f: Found) -> str | None:
+    """The date a yearly value holds for: its period end, the year end it states, the
+    year its fiscal year ends in, or the year its document is dated."""
+    if iso_date(f.period_end):
+        return f.period_end
+    if f.data_point == "fiscal_year_end" and iso_date(f.value):
+        return str(f.value)
+    if f.data_point == "fiscal_year" and (year := fiscal_end_year(str(f.value or ""))):
+        return f"{year}-12-31"
+    dated = re.search(r"document dated (\d{4})", f.note or "")
+    return f"{dated.group(1)}-12-31" if dated else None
+
+
+def drop_old_years(values: list[Found], dropped: dict[str, str],
+                   today: dt.date | None = None) -> list[Found]:
+    """`values` without the company's yearly values dated before the year sought;
+    `dropped` gets each data point dropped, with why."""
+    start, kept = first_day_sought(today), []
+    for f in values:
+        when = (value_date(f) if f.grain == "company" and f.data_point in DATED_BY_YEAR
+                and f.value not in (None, "") else None)
+        if when and when < start:
+            dropped.setdefault(f.data_point, (
+                f"not used: the value found ({clip(str(f.value), 40)}, {f.source}) is for "
+                f"{when[:4]}, before FY{start[:4]}"))
+            continue
+        kept.append(f)
+    return kept
+
+
 # Words that don't tell two companies apart: legal forms and generic name parts.
 _NAME_NOISE = {"ab", "ag", "as", "asa", "nv", "bv", "sa", "se", "spa", "plc", "ltd", "limited",
                "oyj", "oy", "abp", "gmbh", "kgaa", "inc", "corp", "corporation", "llc", "publ",
@@ -1536,17 +1579,18 @@ def name_core(name: str | None) -> frozenset[str]:
 OTHER_COMPANY = "possibly another company's report"
 OTHER_COUNTRY = "the report says the company is in"
 OTHER_NAME = "the report is by"
+# the identity check's verdict that the report is not the company's (issuer.match)
+NOT_THE_COMPANY = "another issuer's report"
 
 
 def other_companys_report(values: list[Found], source: str) -> str | None:
-    """Why the report read is another company's, when both signals of the identity check
-    say so: another country and another name (Canal+: the Panama Canal Authority's annual
-    report, "PA" and "Autoridad del Canal de Panamá"). A name alone is no proof:
-    "BRØNDBYERNES I.F. FODBOLD A/S" is Brøndby IF's own name, a word longer."""
-    note = next((f.note for f in values if f.source == source and OTHER_COMPANY in f.note), "")
-    if OTHER_COUNTRY in note and OTHER_NAME in note:
-        return note[note.index("check: "):]
-    return None
+    """Why the report read is another company's, when the identity check says so: its
+    issuer is another entity (ABB Finance B.V. for ABB Ltd, Nemak for Emak), or a longer
+    form of the company's name in another country (Amadeus Fire AG, Germany, for Amadeus
+    IT Group, Spain). A longer name in the company's own country is its own:
+    "BRØNDBYERNES I.F. FODBOLD A/S" is Brøndby IF's, a word longer."""
+    note = next((f.note for f in values if f.source == source and NOT_THE_COMPANY in f.note), "")
+    return note[note.index("check: "):] if note else None
 
 
 def set_aside_report(c: Company, result: dict, why: str) -> str | None:
@@ -1569,26 +1613,49 @@ def set_aside_report(c: Company, result: dict, why: str) -> str | None:
 COUNTRY_ALIASES = {"UK": "GB", "EL": "GR"}
 
 
-def identity_check(values: list[Found], country: str | None, names: list[str], source: str) -> None:
+def filed_under_lei(result: dict | None) -> bool:
+    """The report read is the ESEF filing found by the company's LEI: its issuer is the
+    company, whatever name the AI reads from it."""
+    filing = (result or {}).get("filing") or {}
+    return filing.get("type") == "esef" and bool(filing.get("report_url")) \
+        and (result or {}).get("report_url") == filing.get("report_url")
+
+
+def known_names(values: list[Found]) -> list[str]:
+    """The company's other names from its registry records: GLEIF's other and previous
+    legal names (OPS Italia was EEMS Italia), EDGAR's former names."""
+    return [n.strip() for f in values if f.data_point == "other_names" and f.value
+            and f.source in ("GLEIF", "SEC EDGAR") for n in str(f.value).split(";") if n.strip()]
+
+
+def identity_check(values: list[Found], country: str | None, names: list[str], source: str,
+                   by_lei: bool = False) -> None:
     """Is the report really this company's? Two signals from the report's own text: the
     country it says the company is registered in, and its legal name (the Siemens run
     read 'Siemens Financieringsmaatschappij N.V.', a Dutch subsidiary). On either
     mismatch, every value read from that report is graded C with the reason; XBRL tags of
-    a filing found by the company's LEI are left alone."""
+    a filing found by the company's LEI are left alone. When the name is another issuer's
+    (issuer.match), or a longer form of the company's name in another country, the note
+    says NOT_THE_COMPANY and the report is not used (other_companys_report); not for a
+    filing found by the company's LEI (`by_lei`), whose issuer is the company."""
     reasons = []
     stated = next((f.value for f in values if f.data_point == "country_code"
                    and f.source == source and f.value), None)
     same = lambda c: COUNTRY_ALIASES.get(str(c).strip().upper(), str(c).strip().upper())
-    if country and stated and same(stated) != same(country):
+    other_country = bool(country and stated and same(stated) != same(country))
+    if other_country:
         reasons.append(f"the report says the company is in {stated}, the company list says {country}")
     legal = next((f.value for f in values if f.data_point == "legal_name"
                   and f.source == source and f.value), None)
-    wanted = [name_core(n) for n in names if name_core(n)]
-    if legal and name_core(legal) and wanted and name_core(legal) not in wanted:
+    verdict = issuer.match(legal, list(names) + known_names(values)) if legal else issuer.SAME
+    if verdict != issuer.SAME:
         reasons.append(f"the report is by '{clip(str(legal), 60)}', not {names[0]}")
     if not reasons:
         return
-    why = "check: " + " and ".join(reasons) + f": {OTHER_COMPANY}"
+    rejected = not by_lei and (verdict == issuer.OTHER
+                               or (verdict == issuer.VARIANT and other_country))
+    why = ("check: " + " and ".join(reasons) + f": {OTHER_COMPANY}"
+           + (f" ({NOT_THE_COMPANY})" if rejected else ""))
     log.warning("Identity check: %s", why)
     for f in values:
         if f.source == source and f.method != "XBRL":
@@ -1787,10 +1854,13 @@ def _norm(v) -> str:
 
 
 def finish(t: Target, chosen: dict[str, Found], tried: list[str],
-           error: str | None, gleif_isins=(), report_read: bool = False) -> list[Found]:
+           error: str | None, gleif_isins=(), report_read: bool = False,
+           too_old: dict[str, str] | None = None) -> list[Found]:
     """One Found per data point, in DATA_POINTS order, with a reason for each gap. With
     an `error` and no report read, the gap's note leads with it; when a report was read
-    all the same (an older result kept after a re-run failed), it is added at the end."""
+    all the same (an older result kept after a re-run failed), it is added at the end.
+    `too_old`: the data points whose value was for an earlier year (drop_old_years); their
+    gap's note says so first."""
     us = t.company.country == "US" or t.company.segment == "us_listed"
     isin = chosen.get("isin")
     if isin and gleif_isins and source_policy.enforced() and isin.source != "GLEIF":
@@ -1854,6 +1924,8 @@ def finish(t: Target, chosen: dict[str, Found], tried: list[str],
         if cause:
             why += (f" (annual-report route failed: {cause})" if report_read
                     else f" (the annual report was not read: {cause})")
+        if name in (too_old or {}):
+            why = f"{too_old[name]}; {why}"
         rows.append(Found(name, None, method=method, note=why))
     return rows
 
@@ -1997,7 +2069,8 @@ def read_report(t: Target, result: dict, lei_record: dict | None, values: list[F
         # market (2020 Bulkers: listed in Norway, registered in Bermuda).
         identity_check(report_values + values + out,
                        (lei_record or {}).get("country") or c.country,
-                       [c.name, (lei_record or {}).get("legal_name") or ""], origin.source)
+                       [c.name, (lei_record or {}).get("legal_name") or ""], origin.source,
+                       by_lei=filed_under_lei(result))
     return origin, out + report_values + year_of_report(result, origin, out + report_values)
 
 
@@ -2061,6 +2134,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
         error = f"{e.get('error_type')}: {e.get('error')}"
     values: list[Found] = []
     tried: list[str] = []
+    too_old: dict[str, str] = {}          # data point -> why its value was not used
     want_report = selection.needs_report(sel)
 
     # 1. the annual-report pipeline
@@ -2097,9 +2171,11 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                            if result and want_report else (None, []))
     site_before = None
     why = other_companys_report(from_report, origin.source) if origin else None
-    if why and result.get("report_source") != "annual_report_url in the input":
+    if why:
         # the report found is another company's (Canal+ got the Panama Canal Authority's):
-        # none of its values, and its "unlisted" would also switch off the pay step
+        # none of its values, and its "unlisted" would also switch off the pay step. Also
+        # a report the input or the bucket gave: their links can be another issuer's too
+        # (ABB Ltd's bucket file was ABB Finance B.V.'s accounts)
         url = result.get("report_url")
         log.warning("Annual report %s is another company's (%s); not used", url, why)
         site_before = set_aside_report(c, result, why)
@@ -2185,6 +2261,8 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                     lib.report_year = report_year(result)
                     tried.append(origin.source if origin else "annual report")
 
+        # an older year's figures are gaps, which the documents below may fill
+        values = drop_old_years(values, too_old)
         chosen = best(values)
         listed = chosen.get("listing_status")
         unlisted = bool(listed and listed.value == "unlisted")
@@ -2233,6 +2311,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
     if fc:
         log.info("Documents used %d Firecrawl credit(s)", fc.credits.total)
         meter["credits"] = fc.credits.total
+    values = drop_old_years(values, too_old)
     chosen = best(values)
     parent = chosen.get("ultimate_parent")
     if parent and any(same_company(parent.value, n) for n in
@@ -2244,7 +2323,8 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
         if selection.wants(sel, "sector_code") else None
     if classified:
         chosen["sector_code"] = classified
-    return (finish(t, chosen, tried, error, gleif_isins, report_read=result is not None)
+    return (finish(t, chosen, tried, error, gleif_isins, report_read=result is not None,
+                   too_old=too_old)
             + (roles or no_roles(roles_why)))
 
 
