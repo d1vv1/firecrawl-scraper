@@ -149,12 +149,14 @@ def test_values_of_an_earlier_year_are_dropped():
             Found("revenue", 3e8, period_end="2025-06-30", source="AR"),         # Juventus: FY2025
             Found("fiscal_year", "2025/26", period_end="2026-03-31", source="AR"),
             Found("headcount", 12, source="AR"),                                 # undated: kept
+            Found("reporting_currency", "SEK", period_end="2024-12-31", source="AR"),
             Found("legal_name", "X", period_end="2019-12-31", source="AR")]      # not yearly
     dropped = {}
     kept = dp.drop_old_years(vals, dropped, TODAY)
     assert [(f.data_point, f.value) for f in kept] == [
         ("revenue", 3e8), ("fiscal_year", "2025/26"), ("headcount", 12), ("legal_name", "X")]
-    assert set(dropped) == {"revenue", "headcount", "fiscal_year", "fiscal_year_end", "total_assets"}
+    assert set(dropped) == {"revenue", "headcount", "fiscal_year", "fiscal_year_end", "total_assets",
+                            "reporting_currency"}
     assert "is for 2024, before FY2025" in dropped["revenue"]
 
 
