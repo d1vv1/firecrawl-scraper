@@ -33,8 +33,13 @@ TIMEOUT_S = 120
 MAX_FILINGS_TO_TRY = 4     # the newest filings can be quarterly; look a little further back
 
 # Revenue is tagged with one of these (Volvo: Revenue; Nokia: RevenueFromContractsWithCustomers).
-REVENUE_CONCEPTS = ["ifrs-full:Revenue", "ifrs-full:RevenueFromContractsWithCustomers",
-                    "ifrs-full:RevenueFromSaleOfGoods"]
+REVENUE_CONCEPTS = ["ifrs-full:Revenue", "ifrs-full:RevenueFromContractsWithCustomers"]
+# Without a total, a filing can tag revenue by its kind only: then revenue is their sum
+# (NOS: goods 170m + services 1,609m; the goods line alone was taken for revenue). A sum
+# of zero is no revenue figure (Colonial tags goods 0: its revenue is rent).
+REVENUE_PARTS = ["ifrs-full:RevenueFromSaleOfGoods", "ifrs-full:RevenueFromRenderingOfServices",
+                 "ifrs-full:RevenueFromConstructionContracts", "ifrs-full:RevenueFromRoyalties",
+                 "ifrs-full:OtherRevenue"]
 # A broader line some companies tag as well (CTT: revenue plus other operating income).
 # Kept next to revenue, never instead of it (see datapoints.REVENUE_RULE).
 BROAD_REVENUE_CONCEPT = "ifrs-full:RevenueAndOperatingIncome"
@@ -104,6 +109,16 @@ def _day(s: str) -> dt.date:
     return dt.date.fromisoformat(s[:10])
 
 
+def revenue_from_parts(durations: dict[str, TaggedFigure]) -> TaggedFigure | None:
+    """Revenue as the sum of the revenue lines tagged by kind, in one currency; None
+    without any, or when they add up to zero."""
+    parts = [durations[c] for c in REVENUE_PARTS if c in durations]
+    if not parts or len({p.currency for p in parts}) > 1 or not sum(p.value for p in parts):
+        return None
+    return TaggedFigure(sum(p.value for p in parts), parts[0].currency,
+                        " + ".join(p.concept for p in parts), parts[0].period)
+
+
 def annual_figures(facts: dict, period_end: str) -> dict[str, TaggedFigure]:
     """Revenue for a ~12-month period ending at period_end, and assets/equity+liabilities
     at period_end. Empty when the filing isn't an annual one. XBRL periods end at
@@ -124,7 +139,7 @@ def annual_figures(facts: dict, period_end: str) -> dict[str, TaggedFigure]:
             except ValueError:
                 pass
         if not unit.startswith("iso4217:") or concept not in (
-                *REVENUE_CONCEPTS, BROAD_REVENUE_CONCEPT, ASSETS_CONCEPT,
+                *REVENUE_CONCEPTS, *REVENUE_PARTS, BROAD_REVENUE_CONCEPT, ASSETS_CONCEPT,
                 EQUITY_AND_LIABILITIES_CONCEPT):
             continue
         try:
@@ -140,7 +155,7 @@ def annual_figures(facts: dict, period_end: str) -> dict[str, TaggedFigure]:
         elif _day(period) in (end, end - dt.timedelta(days=1)):
             instants.setdefault(concept, TaggedFigure(value, currency, concept, period_end))
     out = {}
-    revenue = next((durations[c] for c in REVENUE_CONCEPTS if c in durations), None)
+    revenue = next((durations[c] for c in REVENUE_CONCEPTS if c in durations), None)         or revenue_from_parts(durations)
     if revenue:
         out["revenue"] = revenue
     if BROAD_REVENUE_CONCEPT in durations:

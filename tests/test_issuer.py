@@ -161,6 +161,6 @@ def test_values_of_an_earlier_year_are_dropped():
 def test_a_dropped_value_says_why_in_its_gap():
     t = dp.Target(dp.Company("x", "X AG", "DE"))
     rows = dp.finish(t, {}, ["Annual report (PDF)"], None, report_read=True,
-                     too_old={"revenue": "not used: the value found (1, AR) is for 2024, before FY2025"})
+                     not_used={"revenue": "not used: the value found (1, AR) is for 2024, before FY2025"})
     rev = next(f for f in rows if f.data_point == "revenue")
     assert rev.value is None and rev.note.startswith("not used: the value found")

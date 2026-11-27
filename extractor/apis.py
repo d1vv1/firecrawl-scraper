@@ -106,7 +106,10 @@ def gleif_values(lei: str) -> list[Found]:
                          note="legal address country"))
     if hq.get("city") or legal.get("city"):
         out.append(Found("head_office_city", (hq.get("city") or legal.get("city")).title(), **src,
-                         note="headquarters address" if hq.get("city") else "legal address"))
+                         # the country too: a currency of the head office's country is
+                         # the company's own (Georgia Capital PLC, GB, reports in GEL)
+                         note=(f"headquarters address ({hq['country']})" if hq.get("country")
+                               else "headquarters address") if hq.get("city") else "legal address"))
     if e.get("registeredAs"):
         out.append(Found("business_id", e["registeredAs"], **src,
                          note=f"registration authority {(e.get('registeredAt') or {}).get('id') or '?'}"))

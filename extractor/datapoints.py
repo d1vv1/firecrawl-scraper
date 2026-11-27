@@ -72,7 +72,7 @@ import httpx
 import openai
 from firecrawl import PaymentRequiredError
 
-from . import apis, edgar, esef, fx, issuer, listing, llm, pay, pay_tables, requote, sector
+from . import apis, edgar, esef, fx, issuer, listing, llm, pay, pay_tables, plausible, requote, sector
 from . import fields as selection
 from . import gcs, source_policy
 from .apis import Found
@@ -1855,12 +1855,12 @@ def _norm(v) -> str:
 
 def finish(t: Target, chosen: dict[str, Found], tried: list[str],
            error: str | None, gleif_isins=(), report_read: bool = False,
-           too_old: dict[str, str] | None = None) -> list[Found]:
+           not_used: dict[str, str] | None = None) -> list[Found]:
     """One Found per data point, in DATA_POINTS order, with a reason for each gap. With
     an `error` and no report read, the gap's note leads with it; when a report was read
     all the same (an older result kept after a re-run failed), it is added at the end.
-    `too_old`: the data points whose value was for an earlier year (drop_old_years); their
-    gap's note says so first."""
+    `not_used`: the data points whose value was set aside (an earlier year's, or one that
+    can't be right: drop_old_years, plausible.screen); their gap's note says why first."""
     us = t.company.country == "US" or t.company.segment == "us_listed"
     isin = chosen.get("isin")
     if isin and gleif_isins and source_policy.enforced() and isin.source != "GLEIF":
@@ -1924,8 +1924,8 @@ def finish(t: Target, chosen: dict[str, Found], tried: list[str],
         if cause:
             why += (f" (annual-report route failed: {cause})" if report_read
                     else f" (the annual report was not read: {cause})")
-        if name in (too_old or {}):
-            why = f"{too_old[name]}; {why}"
+        if name in (not_used or {}):
+            why = f"{not_used[name]}; {why}"
         rows.append(Found(name, None, method=method, note=why))
     return rows
 
@@ -2134,7 +2134,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
         error = f"{e.get('error_type')}: {e.get('error')}"
     values: list[Found] = []
     tried: list[str] = []
-    too_old: dict[str, str] = {}          # data point -> why its value was not used
+    not_used: dict[str, str] = {}         # data point -> why its value was not used
     want_report = selection.needs_report(sel)
 
     # 1. the annual-report pipeline
@@ -2262,7 +2262,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                     tried.append(origin.source if origin else "annual report")
 
         # an older year's figures are gaps, which the documents below may fill
-        values = drop_old_years(values, too_old)
+        values = drop_old_years(values, not_used)
         chosen = best(values)
         listed = chosen.get("listing_status")
         unlisted = bool(listed and listed.value == "unlisted")
@@ -2311,8 +2311,12 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
     if fc:
         log.info("Documents used %d Firecrawl credit(s)", fc.credits.total)
         meter["credits"] = fc.credits.total
-    values = drop_old_years(values, too_old)
+    values = drop_old_years(values, not_used)
     chosen = best(values)
+    # values that can't be right (a 0 headcount, revenue in thousands read as units, in
+    # a currency not the company's) are left empty, with the reason
+    plausible.screen(chosen, plausible.home_countries(
+        c.country, (lei_record or {}).get("country"), chosen), not_used)
     parent = chosen.get("ultimate_parent")
     if parent and any(same_company(parent.value, n) for n in
                       (c.name, getattr(chosen.get("legal_name"), "value", ""))):
@@ -2324,7 +2328,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
     if classified:
         chosen["sector_code"] = classified
     return (finish(t, chosen, tried, error, gleif_isins, report_read=result is not None,
-                   too_old=too_old)
+                   not_used=not_used)
             + (roles or no_roles(roles_why)))
 
 

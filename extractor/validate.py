@@ -28,7 +28,7 @@ CURRENCY_ALIASES = {
     "CA$": "CAD", "C$": "CAD", "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "HK$": "HKD",
     "S$": "SGD", "€": "EUR", "EURO": "EUR", "EUROS": "EUR", "£": "GBP", "STG": "GBP",
     "SFR": "CHF", "SFR.": "CHF", "FR.": "CHF", "KRONOR": "SEK", "SKR": "SEK",
-    "NKR": "NOK", "DKR": "DKK", "¥": "JPY",
+    "NKR": "NOK", "DKR": "DKK", "¥": "JPY", "US DOLLAR": "USD", "RM": "MYR",
 }
 KRONER = {"DK": "DKK", "NO": "NOK", "FO": "DKK", "GL": "DKK"}
 
