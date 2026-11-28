@@ -44,7 +44,8 @@ import os
 import re
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
+from typing import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -96,27 +97,82 @@ def has_plans(answer: dict | None) -> bool:
     return isinstance(answer, dict) and bool(answer.get("plans"))
 
 
-def problem_of(text: str | None, year: int | None, variant: str):
+def real_plans(answer: dict | None) -> bool:
+    """At least one plan that is not the 'No LTIP' row."""
+    return any(p.get("plan_type") != "No LTIP" for p in (answer or {}).get("plans") or [])
+
+
+@dataclass(frozen=True)
+class Kind:
+    """What the runner extracts. LTI_KIND (below) is the handover's LTI extraction;
+    extractor.sti has the STI one. Everything that differs between the two is here."""
+    name: str                        # "lti": output/lti, cache lti_*, models task "lti"
+    label: str                       # "LTI", in messages and problem reasons
+    variants: dict                   # variant: (schema, instruction, section key, version)
+    default_variant: str
+    sources: tuple                   # report order: the first, then the fallback
+    find: Callable                   # (report, source, company, country, locator) -> sections
+    metadata: Callable               # (company, year, language, file name, source) -> str
+    has_plans: Callable              # an answer with plans (status ok / no_plans)
+    real_plans: Callable             # an answer that ends the fallback
+    check: Callable                  # (answer, text, year, variant) -> [lti_checks.Flag]
+    counts: Callable                 # answer -> {"plans", "participation", "criteria"}
+    plan_brief: Callable             # plan row -> {"plan_name", "plan_type", "year"}
+    runs_dir: Callable               # () -> Path (read at run time: tests move it)
+    prog: str
+    description: str
+
+
+def _lti_find(report: dict, source: str, company: str, country: str, locator: bool):
+    return lti_sections.find_lti_sections(report["path"], report["format"], company, country,
+                                          use_llm_fallback=locator)
+
+
+def _lti_metadata(company: str, year: str, language: str, file_name: str, source: str) -> str:
+    meta = metadata(company, year, language, file_name)
+    if source == "remuneration":        # the handover's line, naming the document read
+        meta = meta.replace("annual report for", "remuneration report for")
+    return meta
+
+
+LTI_KIND = Kind(
+    name="lti", label="LTI", variants=lti_schema.VARIANTS, default_variant="named",
+    sources=("annual", "remuneration"), find=_lti_find, metadata=_lti_metadata,
+    has_plans=has_plans, real_plans=real_plans, check=lti_checks.check,
+    counts=lambda a: {"plans": len(a.get("plans") or []),
+                      "participation": len(a.get("participation") or []),
+                      "criteria": len(a.get("performance_criteria") or [])},
+    plan_brief=lambda p: {"plan_name": p.get("plan_name"), "plan_type": p.get("plan_type"),
+                          "fiscal_year": p.get("fiscal_year")},
+    runs_dir=lambda: RUNS_DIR, prog="python -m extractor.lti",
+    description="European LTI data points from the annual reports on disk.")
+
+
+def problem_of(text: str | None, year: int | None, variant: str, kind: "Kind | None" = None):
     """What makes the deep model be asked again about an answer (a dict): no plan found
-    (the handover's Pro fallback), or an error-level LTI check (lti_checks). None: fine."""
+    (the handover's Pro fallback), or an error-level check. None: fine."""
+    kind = kind or LTI_KIND
+
     def problem(answer: dict) -> str | None:
-        if not has_plans(answer):
-            return "no LTI plan found"
-        errs = lti_checks.errors(lti_checks.check(answer, text, year, variant))
-        return f"LTI check: {errs[0].code} ({errs[0].message})" if errs else None
+        if not kind.has_plans(answer):
+            return f"no {kind.label} plan found"
+        errs = lti_checks.errors(kind.check(answer, text, year, variant))
+        return f"{kind.label} check: {errs[0].code} ({errs[0].message})" if errs else None
     return problem
 
 
-def ask(variant: str, user: str, problem) -> tuple[dict, dict, _Tokens, bool]:
+def ask(variant: str, user: str, problem, kind: "Kind | None" = None
+        ) -> tuple[dict, dict, _Tokens, bool]:
     """The AI's answer for one report, from the cache when asked before. `problem` (from
     problem_of) decides whether the standard answer goes to the deep model.
     Returns (answer dict, route, tokens, cached)."""
-    schema, instruction, _, version = lti_schema.VARIANTS[variant]
+    kind = kind or LTI_KIND
+    schema, instruction, _, version = kind.variants[variant]
     key = hashlib.sha1(f"{version}\n{instruction}\n{user}".encode()).hexdigest()[:20]
-    cache = CACHE_DIR / f"lti_{key}.json"
+    cache = CACHE_DIR / f"{kind.name}_{key}.json"
     tokens = _Tokens()
     saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else None
-    if saved and not models.reusable(saved.get("model"), "lti"):
+    if saved and not models.reusable(saved.get("model"), kind.name):
         saved = None
     if saved:
         tokens.prompt = saved.get("prompt_tokens", 0)
@@ -133,13 +189,13 @@ def ask(variant: str, user: str, problem) -> tuple[dict, dict, _Tokens, bool]:
         if saved:
             # a cached standard answer with a problem, saved when moving up was off (or
             # before a check existed): ask only the deep model now, never standard again
-            again = models.retry("lti", instruction, user, schema, from_model=saved["model"],
+            again = models.retry(kind.name, instruction, user, schema, from_model=saved["model"],
                                  reason=reason)
             if again is None:
                 return saved["answer"], saved.get("route") or {}, tokens, True
             parsed, route = again
         else:
-            parsed, route = models.ask("lti", instruction, user, schema,
+            parsed, route = models.ask(kind.name, instruction, user, schema,
                                        check=lambda m: problem(m.model_dump()))
     finally:
         llm_log.removeHandler(tokens)
@@ -156,7 +212,7 @@ def ask(variant: str, user: str, problem) -> tuple[dict, dict, _Tokens, bool]:
 FINAL = ("no_report", "no_text", "duplicate_of")   # nothing an AI call can change
 
 
-def is_done(path: Path) -> bool:
+def is_done(path: Path, kind: "Kind | None" = None) -> bool:
     """The handover's completion rule, with the checks: a clean answer (a plan found, no
     error-level check), or the deep model's answer whatever it holds. A company with no
     report, no text or a shared report is done once written."""
@@ -169,41 +225,35 @@ def is_done(path: Path) -> bool:
     meta = doc["_extraction_meta"]
     if (meta.get("route") or {}).get("tier") == "deep" or meta.get("pro_confirmed_empty"):
         return True
-    return has_plans(doc.get(meta.get("section_key", ""), {})) and not meta.get("check_errors")
-
-
-def real_plans(answer: dict | None) -> bool:
-    """At least one plan that is not the 'No LTIP' row."""
-    return any(p.get("plan_type") != "No LTIP" for p in (answer or {}).get("plans") or [])
+    return ((kind or LTI_KIND).has_plans(doc.get(meta.get("section_key", ""), {}))
+            and not meta.get("check_errors"))
 
 
 def extract(c: Company, report: dict, source: str, variant: str, use_llm_locator: bool,
-            dry_run: bool) -> dict:
-    """One report of a company: its LTI pages, and (unless a dry run) the AI's answer with
+            dry_run: bool, kind: "Kind | None" = None) -> dict:
+    """One report of a company: its pages, and (unless a dry run) the AI's answer with
     its checks. `source`: "annual" or "remuneration"."""
+    kind = kind or LTI_KIND
     language = lti_sections.language_for(c.country)
     year = fiscal_year(report)
-    text, selection, report_key = lti_sections.find_lti_sections(
-        report["path"], report["format"], c.company_name, c.country,
-        use_llm_fallback=use_llm_locator and not dry_run)
+    text, selection, report_key = kind.find(report, source, c.company_name, c.country,
+                                            use_llm_locator and not dry_run)
     got = {"source": source, "report": report, "language": language, "year": year,
            "text": text, "selection": selection, "report_key": report_key, "answer": None}
     if text is None or dry_run:
         return got
-    meta = metadata(c.company_name, year, language, report["file_name"])
-    if source == "remuneration":        # the handover's line, naming the document read
-        meta = meta.replace("annual report for", "remuneration report for")
+    meta = kind.metadata(c.company_name, year, language, report["file_name"], source)
     year_n = int(year) if year.isdigit() else None
     answer, route, tokens, cached = ask(variant, build_prompt(text, meta),
-                                        problem_of(text, year_n, variant))
+                                        problem_of(text, year_n, variant, kind), kind)
     got.update(answer=answer, route=route, tokens=tokens, cached=cached,
-               flags=lti_checks.check(answer, text, year_n, variant))
+               flags=kind.check(answer, text, year_n, variant))
     return got
 
 
 @models.company()
 def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
-                use_llm_locator: bool = True) -> dict:
+                use_llm_locator: bool = True, kind: "Kind | None" = None) -> dict:
     """One company, start to end. Returns its summary row; writes companies/<id>.json.
 
     The annual report first (the handover's source). When it gives no real plan (none,
@@ -211,7 +261,10 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
     read too: many annual reports leave executive pay to a separate remuneration report
     (pilot, 29 Nov 2026: Kapsch, Warimpex, Brioschi, KRONES). The answer with real plans
     is kept; when neither has one, the remuneration report's 'No LTIP' row is kept over the
-    annual report's. The other is summarised under _extraction_meta.other_source."""
+    annual report's. The other is summarised under _extraction_meta.other_source.
+
+    `kind` (default LTI) sets the report order: STI reads the remuneration report first."""
+    kind = kind or LTI_KIND
     started = time.monotonic()
     annual = None if c.duplicate_of else c.report
     rem = getattr(c, "rem_report", None)
@@ -236,17 +289,17 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
     if not annual and not rem:
         return finish("no_report")
 
-    schema, instruction, section_key, version = lti_schema.VARIANTS[variant]
-    tried = []
-    if annual:
-        tried.append(extract(c, annual, "annual", variant, use_llm_locator, dry_run))
-    if rem and not dry_run and not (tried and real_plans(tried[0]["answer"])):
-        tried.append(extract(c, rem, "remuneration", variant, use_llm_locator, dry_run))
+    schema, instruction, section_key, version = kind.variants[variant]
+    have = {"annual": annual, "remuneration": rem}
+    order = [s for s in kind.sources if have[s]]
+    tried = [extract(c, have[order[0]], order[0], variant, use_llm_locator, dry_run, kind)]
+    if len(order) > 1 and not dry_run and not kind.real_plans(tried[0]["answer"]):
+        tried.append(extract(c, have[order[1]], order[1], variant, use_llm_locator, dry_run, kind))
     if dry_run:
-        g = tried[0] if tried else extract(c, rem, "remuneration", variant, use_llm_locator, True)
+        g = tried[0]
         s = g["selection"]
         return finish("dry_run", f"{g['source']}: {s.method}, {len(s.selected_pages)} page(s)"
-                      + (", remuneration report too if no plan" if annual and rem else ""),
+                      + (f", {order[1]} report too if no plan" if len(order) > 1 else ""),
                       method=s.method, pages_selected=len(s.selected_pages),
                       total_pages=s.total_pages, chars=len(g["text"] or ""),
                       prompt_tokens=(len(instruction) + len(g["text"] or "")) // 4)
@@ -257,15 +310,15 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
     # the answer with real plans; else the remuneration report's 'No LTIP' (the document
     # that has to disclose the plans states it there: Warimpex, Kapsch, Brioschi); else
     # the annual report's answer
-    chosen = (next((g for g in answered if real_plans(g["answer"])), None)
+    chosen = (next((g for g in answered if kind.real_plans(g["answer"])), None)
               or next((g for g in answered if g["source"] == "remuneration"
-                       and has_plans(g["answer"])), None)
+                       and kind.has_plans(g["answer"])), None)
               or answered[0])
     other = next((g for g in answered if g is not chosen), None)
 
     answer, route, report = chosen["answer"], chosen["route"], chosen["report"]
     selection, year, flags = chosen["selection"], chosen["year"], chosen["flags"]
-    plans = has_plans(answer)
+    plans = kind.has_plans(answer)
     deep_used = route.get("tier") == "deep"
     n_err = len(lti_checks.errors(flags))
     sel = {"method": selection.method, "pages_selected": len(selection.selected_pages),
@@ -280,9 +333,10 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
         "selection": selection.to_dict(),
         "elapsed_seconds": round(time.monotonic() - started, 1),
         # this repo's
-        "variant": variant, "section_key": section_key, "company_id": c.company_id,
+        "kind": kind.name, "variant": variant, "section_key": section_key,
+        "company_id": c.company_id,
         "country": c.country, "match_type": c.match_type,
-        "source": chosen["source"], "other_source": _other(other),
+        "source": chosen["source"], "other_source": _other(other, kind),
         "report_path": report["path"], "report_key": chosen["report_key"], "route": route,
         "prompt_tokens": sum(g["tokens"].prompt for g in answered),
         "completion_tokens": sum(g["tokens"].completion for g in answered),
@@ -299,23 +353,19 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
         notes.append(f"{chosen['source']} report used; {other['source']} report also read")
     row.update(source_file=report["file_name"], format=report["format"])
     return finish(status, "; ".join(notes), doc, source=chosen["source"],
-                  plans=len(answer.get("plans") or []),
-                  participation=len(answer.get("participation") or []),
-                  criteria=len(answer.get("performance_criteria") or []),
-                  errors=n_err, warnings=len(flags) - n_err, flags=_flag_text(flags),
+                  **kind.counts(answer), errors=n_err, warnings=len(flags) - n_err, flags=_flag_text(flags),
                   model=route.get("model", ""), moved_up="yes" if route.get("moved_up_from") else "",
                   prompt_tokens=meta["prompt_tokens"], completion_tokens=meta["completion_tokens"],
                   cached=meta["cached"], **sel)
 
 
-def _other(g: dict | None) -> dict | None:
+def _other(g: dict | None, kind: "Kind | None" = None) -> dict | None:
     """The report read but not used, in short: what it gave and which model answered."""
     if g is None:
         return None
     return {"source": g["source"], "source_file": g["report"]["file_name"],
             "report_key": g["report_key"], "method": g["selection"].method,
-            "plans": [{"plan_name": p.get("plan_name"), "plan_type": p.get("plan_type"),
-                       "fiscal_year": p.get("fiscal_year")} for p in g["answer"].get("plans") or []],
+            "plans": [(kind or LTI_KIND).plan_brief(p) for p in g["answer"].get("plans") or []],
             "route": g["route"], "checks": lti_checks.summary(g["flags"])}
 
 
@@ -334,14 +384,15 @@ def _flag_text(flags) -> str:
     return "; ".join(f"{k} {v}" for k, v in lti_checks.summary(flags).items())
 
 
-def summary_row(doc: dict) -> dict:
+def summary_row(doc: dict, kind: "Kind | None" = None) -> dict:
     """A summary row from a saved companies/<id>.json."""
+    kind = kind or LTI_KIND
     meta = doc.get("_extraction_meta")
     if meta is None:                                   # no report, duplicate: the row itself
         return doc
     answer = doc.get(meta.get("section_key", ""), {})
     sel = meta.get("selection") or {}
-    plans = has_plans(answer)
+    plans = kind.has_plans(answer)
     checks = doc.get("_checks") or {}
     return {"company_id": meta.get("company_id"), "company_name": meta.get("company"),
             "country": meta.get("country"), "match_type": meta.get("match_type"),
@@ -352,9 +403,7 @@ def summary_row(doc: dict) -> dict:
             "source": meta.get("source", "annual"),
             "source_file": meta.get("source_file"), "fiscal_year": meta.get("year"),
             "method": sel.get("method"), "pages_selected": len(sel.get("selected_pages") or []),
-            "total_pages": sel.get("total_pages"), "plans": len(answer.get("plans") or []),
-            "participation": len(answer.get("participation") or []),
-            "criteria": len(answer.get("performance_criteria") or []),
+            "total_pages": sel.get("total_pages"), **kind.counts(answer),
             "model": meta.get("model"), "moved_up": "yes" if meta.get("pro_fallback_used") else "",
             "prompt_tokens": meta.get("prompt_tokens"),
             "completion_tokens": meta.get("completion_tokens"), "cached": meta.get("cached"),
@@ -372,9 +421,10 @@ def find_lti_reports(companies: list[Company], lib) -> None:
         r = reports.get("Remuneration")
         c.rem_report = asdict(r) if r else None
 
-def _worker(c: Company, variant: str, run_dir: Path, dry_run: bool, locator: bool) -> dict:
+def _worker(c: Company, variant: str, run_dir: Path, dry_run: bool, locator: bool,
+            kind: "Kind | None" = None) -> dict:
     try:
-        return run_company(c, variant, run_dir, dry_run, locator)
+        return run_company(c, variant, run_dir, dry_run, locator, kind)
     except Exception as e:  # noqa: BLE001 - one company's failure must not stop the run
         log.exception("%s failed", c.company_id)
         if not dry_run:
@@ -414,7 +464,8 @@ def _setup_logging() -> None:
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
-def write_summary(run_dir: Path, companies: list[Company], rows: dict[str, dict]) -> Path:
+def write_summary(run_dir: Path, companies: list[Company], rows: dict[str, dict],
+                  kind: "Kind | None" = None) -> Path:
     path = run_dir / "summary.csv"
     with path.open("w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=SUMMARY_COLUMNS, extrasaction="ignore")
@@ -425,7 +476,7 @@ def write_summary(run_dir: Path, companies: list[Company], rows: dict[str, dict]
                 done = run_dir / "companies" / f"{c.company_id}.json"
                 failed = done.with_suffix(".error.json")
                 if done.exists():
-                    row = summary_row(json.loads(done.read_text(encoding="utf-8")))
+                    row = summary_row(json.loads(done.read_text(encoding="utf-8")), kind)
                 elif failed.exists():
                     row = {"company_id": c.company_id, "company_name": c.company_name,
                            "country": c.country, "status": "error",
@@ -437,7 +488,8 @@ def write_summary(run_dir: Path, companies: list[Company], rows: dict[str, dict]
     return path
 
 
-def to_do(companies: list[Company], run_dir: Path, force: bool, retry_failed: bool) -> list[Company]:
+def to_do(companies: list[Company], run_dir: Path, force: bool, retry_failed: bool,
+          kind: "Kind | None" = None) -> list[Company]:
     """The companies this run still has to do: not done (the handover's rule), not failed
     (unless --retry-failed); a company without a report or a duplicate is done once written."""
     out = []
@@ -445,7 +497,7 @@ def to_do(companies: list[Company], run_dir: Path, force: bool, retry_failed: bo
         done = run_dir / "companies" / f"{c.company_id}.json"
         failed = done.with_suffix(".error.json")
         if not force:
-            if done.exists() and is_done(done):
+            if done.exists() and is_done(done, kind):
                 continue
             if failed.exists() and not retry_failed:
                 continue
@@ -453,12 +505,12 @@ def to_do(companies: list[Company], run_dir: Path, force: bool, retry_failed: bo
     return out
 
 
-def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="python -m extractor.lti",
-                                description="European LTI data points from the annual reports on disk.")
-    p.add_argument("--variant", choices=sorted(lti_schema.VARIANTS), default="named",
-                   help="named (default; participants by name, as the handover ran it) or "
-                        "anonymised (participant groups only)")
+def main(argv: list[str] | None = None, kind: "Kind | None" = None) -> int:
+    kind = kind or LTI_KIND
+    p = argparse.ArgumentParser(prog=kind.prog, description=kind.description)
+    p.add_argument("--variant", choices=sorted(kind.variants), default=kind.default_variant,
+                   help="LTI: named (default; participants by name, as the handover ran it) "
+                        "or anonymised (participant groups only)")
     p.add_argument("--companies", type=Path, default=DEFAULT_COMPANIES)
     p.add_argument("--countries", default="", help="ISO-2 codes, comma-separated (default: all)")
     p.add_argument("--only", default="", help="company_ids, comma-separated")
@@ -500,19 +552,23 @@ def main(argv: list[str] | None = None) -> int:
     find_lti_reports(companies, rl.ReportRetriever(root))
     found = [c for c in companies if c.report]
     rem = [c for c in companies if getattr(c, "rem_report", None)]
+    first, then = kind.sources
     print(f"{len(companies)} companies; annual report on disk for {len(found)}, remuneration "
-          f"report for {len(rem)} (read when the annual report gives no plan, or there is "
-          f"none); {sum(1 for c in companies if c.duplicate_of)} share a report with another")
+          f"report for {len(rem)} (the {first} report first; the {then} report when it gives "
+          f"no {kind.label} plan, or there is no {first} report); "
+          f"{sum(1 for c in companies if c.duplicate_of)} share a report with another")
     for c in companies:
         if c.report and c.report["country"] != c.country:
             print(f"  check: {c.company_name} ({c.country}) -> {c.report['file_name']} "
                   f"[{c.match_type}]")
 
     run_id = args.run_id or f"{dt.datetime.now():%Y%m%d-%H%M}_{args.variant}"
-    run_dir = RUNS_DIR / run_id
-    todo = companies if args.dry_run else to_do(companies, run_dir, args.force, args.retry_failed)
-    schema, instruction, section_key, version = lti_schema.VARIANTS[args.variant]
-    meta = {"run_id": run_id, "variant": args.variant, "schema_version": version,
+    run_dir = kind.runs_dir() / run_id
+    todo = companies if args.dry_run else to_do(companies, run_dir, args.force,
+                                                args.retry_failed, kind)
+    schema, instruction, section_key, version = kind.variants[args.variant]
+    meta = {"run_id": run_id, "kind": kind.name, "variant": args.variant,
+            "schema_version": version, "sources": list(kind.sources),
             "section_key": section_key,
             "instruction_sha": hashlib.sha1(instruction.encode()).hexdigest()[:12],
             "companies_file": str(args.companies), "countries": sorted(countries),
@@ -542,14 +598,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if max(1, args.workers) == 1:
         for c in todo:
-            if record(_worker(c, args.variant, run_dir, args.dry_run, locator)):
+            if record(_worker(c, args.variant, run_dir, args.dry_run, locator, kind)):
                 stopped = True
                 break
     else:
         with ProcessPoolExecutor(max_workers=args.workers, initializer=_worker_init,
                                  initargs=(args.dry_run,)) as pool:
-            futures = [pool.submit(_worker, c, args.variant, run_dir, args.dry_run, locator)
-                       for c in todo]
+            futures = [pool.submit(_worker, c, args.variant, run_dir, args.dry_run, locator,
+                                   kind) for c in todo]
             for f in as_completed(futures):
                 if record(f.result()):
                     stopped = True
@@ -575,13 +631,16 @@ def main(argv: list[str] | None = None) -> int:
     meta["statuses"] = statuses
     meta["stopped_after_api_errors"] = stopped
     (run_dir / "run.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print(f"summary: {write_summary(run_dir, companies, rows)}")
+    print(f"summary: {write_summary(run_dir, companies, rows, kind)}")
     return 1 if statuses.get("error") or stopped else 0
 
 
 def _progress(row: dict, n: int, total: int) -> None:
-    extra = (f" {row.get('plans', 0)} plan(s), {row.get('participation', 0)} participation, "
-             f"{row.get('criteria', 0)} criteria" if row.get("plans") else "")
+    parts = [f"{row.get('plans', 0)} plan(s)"]
+    if row.get("participation") != "":           # STI has no participation table
+        parts.append(f"{row.get('participation', 0)} participation")
+    parts.append(f"{row.get('criteria', 0)} criteria")
+    extra = " " + ", ".join(parts) if row.get("plans") else ""
     if row.get("flags"):
         extra += f" [{row['flags']}]"
     print(f"[{n}/{total}] {row.get('company_name')}: {row.get('status')}{extra}"
