@@ -15,9 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from pydantic import BaseModel
-from tenacity import stop_after_attempt
 
-from . import llm
+from . import llm, models
 from .config import CACHE_DIR
 from .scraper import NeedsOCRError, Page
 
@@ -50,10 +49,10 @@ def _images(pdf_path: Path) -> list[bytes]:
 def _ask(numbers: list[int], pngs: list[bytes]) -> PageTexts:
     # Two tries, not the usual eight: a call that times out has usually started
     # repeating itself, and the pages are then read one at a time instead.
-    call = llm.call_llm.retry_with(stop=stop_after_attempt(2))
-    return call(llm.load_prompt("ocr_system"),
-                f"The images are pages {', '.join(map(str, numbers))}, in this order.",
-                PageTexts, images=pngs)
+    answer, _ = models.ask("ocr", llm.load_prompt("ocr_system"),
+                           f"The images are pages {', '.join(map(str, numbers))}, in this order.",
+                           PageTexts, images=pngs, attempts=2)
+    return answer
 
 
 def _read(first: int, pngs: list[bytes], cache: Path) -> list[Page]:

@@ -51,18 +51,24 @@ DEEP_CALLS_PER_COMPANY = 1
 class Task:
     tier: str
     what: str
+    ceiling: str = "deep"           # the highest tier the task may move up to
 
 
 # Every llm.call_llm in the code goes through one of these (tests/test_models.py checks).
 TASKS: dict[str, Task] = {
-    # small: a pick or a mapping, short input, checked by code
-    "sector": Task("small", "pick a sector from the taxonomy"),
-    "report_identity": Task("small", "whose report is this, from the cover pages"),
-    "pay_columns": Task("small", "map a pay table's columns"),
-    "board_columns": Task("small", "map a board pay table's columns"),
-    "requote": Task("small", "find the passage as printed for a quote"),
-    "lti_pages": Task("small", "pick the LTI pages from a page digest"),
-    # standard: many values read from selected pages
+    # Easy by the definition above, but kept on standard: on 30 cases each (2026-11-29,
+    # docs/model_routing.md) the small model agreed with the standard one on 47-73%, under
+    # the 95% a move needs. Their checks stay for when they run on small; on standard
+    # they never move up, so they cost what they did before routing and leave the
+    # company's deep call to the main question.
+    "sector": Task("standard", "pick a sector from the taxonomy", ceiling="standard"),
+    "report_identity": Task("standard", "whose report is this, from the cover pages",
+                            ceiling="standard"),
+    "pay_columns": Task("standard", "map a pay table's columns", ceiling="standard"),
+    "board_columns": Task("standard", "map a board pay table's columns", ceiling="standard"),
+    "requote": Task("standard", "find the passage as printed for a quote", ceiling="standard"),
+    "lti_pages": Task("standard", "pick the LTI pages from a page digest", ceiling="standard"),
+    # standard: many values read from selected pages; deep when the check fails
     "financials": Task("standard", "financial figures"),
     "qualitative": Task("standard", "revenue model, business structure"),
     "datapoints": Task("standard", "company facts"),
@@ -70,6 +76,8 @@ TASKS: dict[str, Task] = {
     "opportunities": Task("standard", "STI/LTI targets and maximums"),
     "pay_roles": Task("standard", "pay per role from a report on disk"),
     "lti": Task("standard", "LTI plans, participation, performance criteria"),
+    "ocr": Task("standard", "copy the text of scanned pages from their images",
+                ceiling="standard"),
 }
 
 
@@ -159,15 +167,21 @@ def _take_deep() -> bool:
     return True
 
 
-def _call(system: str, user: str, schema: type[T], images, model: str) -> T:
+def _call(system: str, user: str, schema: type[T], images, model: str,
+          attempts: int | None = None) -> T:
     """llm.call_llm, naming the model only when it is not the configured one (so a call
-    on the default model is the same call as before routing)."""
+    on the default model is the same call as before routing). `attempts`: fewer tries
+    than llm's usual eight (OCR)."""
+    fn = llm.call_llm
+    if attempts and hasattr(fn, "retry_with"):
+        from tenacity import stop_after_attempt
+        fn = fn.retry_with(stop=stop_after_attempt(attempts))
     kw = {}
     if images:
         kw["images"] = images
     if model and model != llm.resolve_model(llm.model_name() or ""):
         kw["model"] = model
-    return llm.call_llm(system, user, schema, **kw)
+    return fn(system, user, schema, **kw)
 
 
 def retry(task: str, system: str, user: str, schema: type[T], *, from_model: str,
@@ -175,7 +189,7 @@ def retry(task: str, system: str, user: str, schema: type[T], *, from_model: str
           ) -> tuple[T, Route] | None:
     """One question again on tier `up`, because of `reason`. None when moving up is off,
     the company has no deep call left, or `up` is the model that already answered."""
-    if not escalation_on():
+    if not escalation_on() or TIERS.index(up) > TIERS.index(TASKS[task].ceiling):
         return None
     up_model = model_for_tier(up)
     if up_model == from_model:
@@ -191,14 +205,14 @@ def retry(task: str, system: str, user: str, schema: type[T], *, from_model: str
 def ask(task: str, system: str, user: str, schema: type[T], *,
         images: list[bytes] | None = None,
         check: Callable[[T], str | None] | None = None,
-        start_tier: str | None = None) -> tuple[T, Route]:
+        start_tier: str | None = None, attempts: int | None = None) -> tuple[T, Route]:
     """Ask the task's tier (or `start_tier`, for input that is hard from the start);
     when `check` names a problem, ask the next tier once and keep that answer."""
     tier = start_tier or TASKS[task].tier
     if tier == "deep" and not _take_deep():
         tier = "standard"
     model = model_for_tier(tier)
-    answer = _call(system, user, schema, images, model)
+    answer = _call(system, user, schema, images, model, attempts)
     route = Route(task, tier, model)
     reason = check(answer) if check and answer is not None else None
     if not reason or tier == "deep":

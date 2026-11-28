@@ -30,6 +30,12 @@ def vertex(monkeypatch):
     return s
 
 
+@pytest.fixture(autouse=True)
+def easy(monkeypatch):
+    """A small-tier task for these tests: no real task is on small since the R3 check."""
+    monkeypatch.setitem(models.TASKS, "easy", models.Task("small", "test", ceiling="standard"))
+
+
 @pytest.fixture
 def calls(monkeypatch, vertex):
     """Fake AI: answers {model: value}; records the models asked."""
@@ -64,10 +70,21 @@ def test_foundry_uses_its_one_deployment(monkeypatch):
     assert {models.model_for_tier(t) for t in models.TIERS} == {"gpt-4.1"}
 
 
+EASY = {"sector", "report_identity", "pay_columns", "board_columns", "requote", "lti_pages"}
+
+
 def test_task_table_is_well_formed():
-    assert all(t.tier in models.TIERS for t in models.TASKS.values())
-    assert {"sector", "report_identity", "pay_columns", "board_columns", "requote",
-            "lti_pages"} == {k for k, t in models.TASKS.items() if t.tier == "small"}
+    real = {k: t for k, t in models.TASKS.items() if k != "easy"}
+    assert all(t.tier in models.TIERS and t.ceiling in models.TIERS for t in real.values())
+    # R3 (2026-11-29): small agreed 47-73% < 95%, so no task runs on small
+    assert not [k for k, t in real.items() if t.tier == "small"]
+    assert {k for k, t in real.items() if t.ceiling == "standard"} == EASY | {"ocr"}
+
+
+def test_tasks_kept_on_standard_never_move_up(calls):
+    for task in EASY | {"ocr"}:
+        models.ask(task, "s", "u", A, check=lambda a: "nothing found")
+    assert calls.seen == [STD] * (len(EASY) + 1)
 
 
 def test_every_ai_call_goes_through_models():
@@ -75,7 +92,7 @@ def test_every_ai_call_goes_through_models():
     direct = [f"{p.name}:{i}" for p in (ROOT / "extractor").glob("*.py")
               if p.name not in ("llm.py", "models.py")
               for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-              if re.search(r"\bcall_llm\(", line)]
+              if re.search(r"\bcall_llm\s*[.(]", line)]   # a call, or .retry_with(...)
     assert direct == []
     used = set()
     for p in (ROOT / "extractor").glob("*.py"):
@@ -85,15 +102,15 @@ def test_every_ai_call_goes_through_models():
 
 def test_no_problem_no_move(calls):
     calls.answers[SMALL] = "x"
-    a, r = models.ask("sector", "s", "u", A, check=lambda a: None if a.value else "empty")
+    a, r = models.ask("easy", "s", "u", A, check=lambda a: None if a.value else "empty")
     assert a.value == "x" and calls.seen == [SMALL] and r.moved_up_from is None
 
 
 def test_moves_up_once_with_reason(calls):
     calls.answers[STD] = "found"
-    a, r = models.ask("sector", "s", "u", A, check=lambda a: None if a.value else "empty")
+    a, r = models.ask("easy", "s", "u", A, check=lambda a: None if a.value else "empty")
     assert a.value == "found" and calls.seen == [SMALL, STD]
-    assert r.meta() == {"task": "sector", "tier": "standard", "model": STD,
+    assert r.meta() == {"task": "easy", "tier": "standard", "model": STD,
                         "moved_up_from": SMALL, "reason": "empty"}
 
 
@@ -131,10 +148,12 @@ def test_hard_input_starts_on_deep(calls):
 
 
 @pytest.mark.parametrize("saved, task, ok", [
-    (STD, "sector", True),       # old standard answer serves a small task
-    (None, "sector", True),      # saved before routing: counts as standard
-    (SMALL, "sector", True),
-    (SMALL, "pay", False),       # a small answer never serves a standard task
+    (STD, "easy", True),         # old standard answer serves a small task
+    (None, "easy", True),        # saved before routing: counts as standard
+    (SMALL, "easy", True),
+    (SMALL, "sector", False),    # a small answer never serves a standard task
+    (None, "sector", True),
+    (SMALL, "pay", False),
     (STD, "lti", True),
     (DEEP, "lti", True),
 ])
@@ -223,7 +242,20 @@ def test_pay_roles_no_lines_check():
 
 # --- a real call site: cache reuse and what is saved ----------------------------------
 
+def test_sector_on_standard_asks_once(calls, monkeypatch, tmp_path):
+    monkeypatch.setattr(sector, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(sector, "system_prompt", lambda: "taxonomy")
+    monkeypatch.delenv("LLM_NO_ESCALATE", raising=False)
+    seen = []
+    monkeypatch.setattr(llm, "call_llm", lambda s, u, schema, **kw:
+                        seen.append(kw.get("model", STD)) or SectorPick(code=None, basis="b"))
+    assert sector.classify("Acme", "makes things", []).code is None   # no class found
+    assert seen == [STD]                                               # and no move up
+
+
 def test_sector_cache_round_trip(calls, monkeypatch, tmp_path):
+    """The call site's flow when the task runs on small (it may again one day)."""
+    monkeypatch.setitem(models.TASKS, "sector", models.Task("small", "t", ceiling="standard"))
     monkeypatch.setattr(sector, "CACHE_DIR", tmp_path)
     monkeypatch.setattr(sector, "system_prompt", lambda: "taxonomy")
     code = next(iter(sector.classes()))
