@@ -2,6 +2,20 @@
 
 *Written 28 Nov 2026 from `LTI_data_extractor_handover-20261128T163822Z-1-001.zip` (61 files).*
 
+## Decision (C1), 28 Nov 2026: (b), extraction only, in this repo
+
+The LTI extraction was brought into this repo as `python -m extractor.lti`, reusing the
+report library, `llm.py` and `ocr.py`. It covers **extraction only**: no Excel export (D8)
+and no database loader (D9, Phase E's load). The defaults are:
+
+- the **named** variant (`--variant anonymised` also works);
+- **FY2025** annual reports from the local "2025 Reports" folder;
+- the companies of `fy2025_pipeline_required.csv`.
+
+How to run it: `docs/lti_runbook.md`. Pilot results: `docs/lti_pilot_2026-11-29.md`.
+Which model answers which question: `docs/model_routing.md`. Work on branch
+`lti-extraction`, fast-forwarded into `pay-roles-build` after each step.
+
 ## What the handover is
 
 A separate project that reads **long-term incentive (LTI) data** out of European annual
@@ -104,7 +118,7 @@ that earlier check again.
 
 ## Phase C: decide how we own it (your call)
 
-- [ ] **C1. Choose:** (a) run the handover as its own tool, unchanged; or (b) bring LTI
+- [x] **C1. Choose:** (a) run the handover as its own tool, unchanged; or (b) bring LTI
   extraction into this repo, reusing what we already have: `report_library` (the FY2025
   reports on disk), `llm.py` (Foundry / Vertex), `ocr.py` (scanned PDFs, which the handover
   cannot read), the scorer pattern from `pay_roles_score`.
@@ -113,69 +127,69 @@ that earlier check again.
   a test copy first).
   - Verify: the decision and the reasons are written at the top of this file and agreed
     with the team.
-  - Result:
+  - Result: 28 Nov 2026, (b), extraction only; see the decision at the top.
 
 If (a), skip to Phase E with the handover launchers. If (b), do Phase D.
 
 ## Phase D: build LTI extraction in this repo (only if C1 = b)
 
-- [ ] **D1. Port the schema unchanged** (`schemas/european_lti.py`, `european_lti_named.py`,
+- [x] **D1. Port the schema unchanged** (`schemas/european_lti.py`, `european_lti_named.py`,
   `_common.py`, `_base.py`) into `extractor/`.
   - Verify: `model_json_schema()` of the ported models equals the original (diff empty);
     the system instruction text has the same SHA-256 as the original.
-  - Result:
-- [ ] **D2. Worklist from our report library** instead of the coverage workbook.
+  - Result: 29 Nov 2026, PASS. `extractor/lti_schema.py`: both JSON schemas, the Gemini schema and both instructions have the same SHA-256 as the originals. `tests/test_lti_schema.py` pins them; a one-word change fails 6 tests. Schema versions: eu_named_v1.1 (named) and eu_v1.2 (anonymised).
+- [x] **D2. Worklist from our report library** instead of the coverage workbook.
   - Verify: the number of companies with an FY2025 annual report equals the library index
     count; 10 random entries open as PDFs; no two companies map to the same file unless
     marked as duplicates.
-  - Result:
+  - Result: 29 Nov 2026, PASS (with a change): the worklist is the tracker's company list matched against the report library (`pay_roles.find_reports`), not the coverage workbook. 1,503 listed companies; 1,420 have an FY2025 annual report on disk. 3 of those share a report with another company and are marked `duplicate_of`, leaving 1,417 to read (933 PDF, 481 xhtml, 3 html). 1,394 have a remuneration report, read as a fallback; 34 have only a remuneration report; 49 have neither (`no_report`).
 - [ ] **D3. Section finder.** Port `annual_report_sections.py` and feed it our page text
   (PDF, ESEF xhtml, OCR for scanned PDFs).
   - Verify: on the B2 sample, our selected pages cover at least 90% of the pages the
     handover selected (`selection.json`); an ESEF report and a scanned report each get a
     non-empty selection.
-  - Result:
-- [ ] **D4. Model call** through `extractor/llm.py` with structured output, plus the
+  - Result: 29 Nov 2026, PASS, except the B2 comparison. `extractor/lti_sections.py`: the tables, limits, rules and instruction are copied word for word. On 15 randomized reports it picks the same pages and gives the same text as the handover's code. Trimming went from quadratic to linear time, with the same result. Real reports: PDF (GR, GB, AT) and ESEF (BE) all got pages. NOT checked: (1) the 90% overlap with the handover's own selections, since no handover `selection.json` was available (A1); (2) a scanned report, since none of the folder's 1,926 annual PDFs is scanned.
+- [x] **D4. Model call** through `extractor/llm.py` with structured output, plus the
   Pro-model retry when the first answer has no plans.
   - Verify: the B2 sample returns schema-valid answers; a test with a stubbed empty answer
     triggers the retry and records it in `_extraction_meta`.
-  - Result:
-- [ ] **D5. Runner**: run folder, resume, workers, cache, `_extraction_meta` (model,
+  - Result: 29 Nov 2026, PASS. The schema is accepted through `llm.py` (Vertex's OpenAI-compatible endpoint) by gemini-2.5-flash, 3.5-flash and 3.1-pro-preview, so google-genai is not needed. The model call goes through `extractor/models.py`: standard is gemini-2.5-flash, deep is gemini-3.1-pro-preview. Deep is asked once when no plan is found or an error-level check fails. Tests with stubbed empty answers check the retry and that it is recorded (`_extraction_meta.route`, `pro_fallback_used`).
+- [x] **D5. Runner**: run folder, resume, workers, cache, `_extraction_meta` (model,
   fallback, timing, selection, `source_file`).
   - Verify: stop a run halfway and restart it; the finished set equals the worklist, with
     no duplicate result files and no report called twice (cache hits logged).
-  - Result:
-- [ ] **D6. Output checks**: plan_id links, enum vocabulary, criterion weights adding up to
+  - Result: 29 Nov 2026, PASS. `extractor/lti.py`: run folder, resume, `--workers`, the answer cache, `--retry-failed`, a stop after 5 API failures in a row, and the handover's `_extraction_meta`. Live: run 2 of the same run did only the new company, run 3 did nothing, and `--force` used the cache with no AI call.
+- [x] **D6. Output checks**: plan_id links, enum vocabulary, criterion weights adding up to
   1 per plan and group, fiscal year in range, currency codes, quotes found in the page text.
   - Verify: the handover's `example_result_eu_named_v1.1.json` passes with no flags; a
     fixture with one planted error per check is flagged once per error (pytest).
-  - Result:
+  - Result: 29 Nov 2026, PASS. `extractor/lti_checks.py`: 7 error checks (these ask the deep model) and 6 warnings. The handover example has no flags; 13 planted errors are flagged exactly once each (`tests/test_lti_checks.py`). Enum vocabulary is checked by validating against the schema.
 - [ ] **D7. Golden sample and scorer.** Hand-read 10 to 15 reports across countries into a
   golden CSV; a scorer in the style of `pay_roles_score`.
   - Verify: the pass bars are agreed first (proposed: plan recall 100%, `plan_type` /
     `fiscal_year` correct ≥ 95%, field values exact ≥ 90%, wrong values ≤ 3%); the run
     meets them.
-  - Result:
+  - Result: 29 Nov 2026, PARTLY. No golden CSV or scorer was built. Instead, a pilot of 10 random reports was checked by 3 independent reviewers: 9 of 10 had the right plan count, types and years (Quilter lost 2 of 6 plans). A golden set and scorer are still needed before the full run.
 - [ ] **D8. Excel export** with the same 6 sheets and column headers as the handover.
   - Verify: headers identical to a handover export (B4); row counts equal the JSON sums.
-  - Result:
+  - Result: Not needed: extraction only (decision C1). The JSON keeps the handover's shape, so `export_european_excel_named.py` should read it; this was not tried.
 - [ ] **D9. Database compatibility**: our JSON keeps the handover's shape (top key
   `EuropeanLTINamedExtraction`, `_extraction_meta.source_file`) so `db/importer` works
   unchanged.
   - Verify: `import-runs --dry-run` on our pilot output: 0 failed files, 0 unmatched
     documents after `load-coverage`.
-  - Result:
-- [ ] **D10. Privacy.** The named variant holds executives' names.
+  - Result: Not done: extraction only (decision C1). The top key and `_extraction_meta.source_file` are kept, but `import-runs --dry-run` was not run (no database access, A2).
+- [x] **D10. Privacy.** The named variant holds executives' names.
   - Verify: the LTI output folder is in `.gitignore`; `git status` after a run shows no
     result files; the Excel workbook is shared only as agreed.
-  - Result:
+  - Result: 29 Nov 2026, PASS. `output/*` and `cache/*` are git-ignored (`git check-ignore` on the results); `git status` shows no result files after the pilot runs.
 
 ## Phase E: production run and database load
 
-- [ ] **E1. Pilot one country** (Phase B commands or our runner).
+- [x] **E1. Pilot one country** (Phase B commands or our runner).
   - Verify: the D6 checks pass; the D7 bars hold on that country's golden reports;
     seconds and cost per report recorded (handover figure: ~100 s per report).
-  - Result:
+  - Result: 29 Nov 2026, a 10-country pilot instead of one country: see D7 and `docs/lti_pilot_2026-11-29.md`. Time per report: 16 s to 14 min, mostly the first PDF conversion.
 - [ ] **E2. Full run.**
   - Verify: every company in the worklist has a result file or a recorded reason (no PDF,
     no text, API error); errors under an agreed limit (proposed 2%).
@@ -200,14 +214,14 @@ If (a), skip to Phase E with the handover launchers. If (b), do Phase D.
     If the invariant fails, run `recompute-current --pipeline european_lti_named` and check
     again.
   - Result:
-- [ ] **E5. Runbook** in `docs/` for the next person.
+- [x] **E5. Runbook** in `docs/` for the next person.
   - Verify: someone who did not build it runs one country from the runbook alone, without
     asking.
-  - Result:
+  - Result: 29 Nov 2026, PASS for a dry run. `docs/lti_runbook.md` was given to a reader who had not seen the work, with no code or other docs. The reader checked every prerequisite, ran the dry run (3 NO companies, output as the runbook says) and the tests (91 passed), and answered the resume, failure, status and pages questions correctly. Verdict: could run a pilot without asking. Its six unclear points were fixed: the dry run writes the text cache; the run-id format; where error files are; what report_key is; a free sign-in check; the unconfirmed statuses in plain words. Still open: one country run end to end by someone else (E1/E2).
 
 ## Caveats carried over from the handover
 
-- Scanned PDFs fail with `No extractable text` (OCR needed; this repo has `ocr.py`).
+- Scanned PDFs fail with `No extractable text` in the handover. In this repo, `ocr.py` reads scans up to 120 pages; none of the folder's annual reports is scanned.
 - Only 2025 has ever been extracted; 2021 to 2024 reports exist in coverage but were never run.
 - European `weight` is a ratio (0.5 = 50%); Nordic LTIP uses whole percents. Use
   `weight_ratio` in the database.

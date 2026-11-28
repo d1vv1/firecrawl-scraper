@@ -473,6 +473,35 @@ source not on this machine keeps its saved result (`output_checks.rescore`). Fie
 severity and requirement come from the benchmarking severity workbook
 (`python accuracy/benchmark_rank_from_excel.py <xlsx>`).
 
+### LTI plans from the reports on disk
+
+`python -m extractor.lti` reads each listed company's **long-term incentive plans** from
+its FY2025 annual report in the local folder (`LOCAL_REPORTS_DIR`). Its output is the
+LTI_data_extractor handover's three tables: Plan Structure, Participation and Performance
+Criteria, with source quotes. The run:
+
+1. finds the LTI pages: keyword scoring, then an AI page locator, then the whole report;
+2. asks the AI with the handover's schema and instruction;
+3. checks the answer (plan links, weights, the "No LTIP" rules);
+4. asks the deep model once when no plan was found or a check failed;
+5. also reads the remuneration report when the annual report gives no plan.
+
+It covers extraction only; there is no Excel export or database loader. The named variant
+(the default) holds executives' names, and `output/` is not in git.
+
+```bash
+python -m extractor.lti --countries SE --limit 5 --dry-run       # find and read, no AI
+python -m extractor.lti --only <company_id>,<company_id> --run-id pilot-1
+python -m extractor.lti --workers 4 --run-id full-2025           # the same command resumes
+```
+
+Results go to `output/lti/<run_id>/`: `companies/<id>.json`, `summary.csv` and
+`run.json`.
+
+- Setup, options, statuses and review: [docs/lti_runbook.md](docs/lti_runbook.md)
+- Pilot results (9 of 10 correct by hand check): [docs/lti_pilot_2026-11-29.md](docs/lti_pilot_2026-11-29.md)
+- Which model answers which question: [docs/model_routing.md](docs/model_routing.md)
+
 ## ESEF route (tried first)
 
 EU, EEA and UK companies listed on a regulated market file their annual report in ESEF
