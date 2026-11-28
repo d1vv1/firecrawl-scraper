@@ -1,0 +1,468 @@
+"""European LTI data points from the annual reports on disk.
+
+    python -m extractor.lti [--variant named|anonymised] [--companies CSV]
+        [--countries SE,DK] [--only company_id,...] [--limit N] [--run-id ID]
+        [--workers N] [--force] [--retry-failed] [--dry-run] [--model M]
+        [--no-escalate] [--no-llm-locator]
+
+The extraction of the LTI_data_extractor handover (main_annual_reports.py), run the way
+pay_roles runs: the company list (default ../fy2025_pipeline_required.csv), each company's
+annual report from the local reports folder (report_library), the LTI pages picked by
+lti_sections, one AI call with the handover's schema and instruction (lti_schema), and
+the deep model asked again when no plan was found (the handover's Pro fallback, here
+models' move-up rule).
+
+Output, per run in output/lti/<run_id>/:
+  companies/<company_id>.json   the handover's result: {"EuropeanLTINamedExtraction": {...},
+                                "_extraction_meta": {...}} (named variant; the anonymised
+                                variant's key is "EuropeanLTIExtraction")
+  companies/<company_id>.error.json   a company that failed (asked again with --retry-failed)
+  summary.csv                   one row per company
+  run.json                      the request: variant, schema version, models, list, commit
+
+A company is done when its result has at least one plan, or the deep model also found
+none (the handover's rule). Otherwise it is asked again on the next run of the same
+--run-id; the AI's answers are cached by request, so asking again costs nothing unless
+something changed.
+
+NOTE: the named variant's results hold executives' names; output/ is not in git.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import logging
+import os
+import re
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+from . import llm, lti_schema, lti_sections, models
+from . import report_library as rl
+from .config import CACHE_DIR, OUTPUT_DIR, ConfigError
+from .pay_roles import (DEFAULT_COMPANIES, Company, _Tokens, find_reports, git_commit,
+                        read_companies)
+
+log = logging.getLogger(__name__)
+
+RUNS_DIR = OUTPUT_DIR / "lti"
+# Stop after this many API failures in a row (expired sign-in, quota): the handover's
+# circuit breaker, so an unattended run does not race through its list failing.
+MAX_CONSECUTIVE_CALL_ERRORS = 5
+SUMMARY_COLUMNS = ["company_id", "company_name", "country", "also_listed_as", "status", "note",
+                   "match_type", "source_file", "format", "fiscal_year", "method",
+                   "pages_selected", "total_pages", "chars", "plans", "participation",
+                   "criteria", "model", "moved_up", "prompt_tokens", "completion_tokens",
+                   "cached", "seconds"]
+
+
+# --- one company ----------------------------------------------------------------------------
+
+def fiscal_year(report: dict) -> str:
+    """The report's fiscal year: its period end, else 'FY2025' in the file name."""
+    if report.get("period_end"):
+        return str(report["period_end"])[:4]
+    m = re.search(r"FY(\d{4})", report.get("file_name") or "")
+    return m.group(1) if m else ""
+
+
+def metadata(company: str, year: str, language: str, source_file: str) -> str:
+    """The handover's document metadata line (main_annual_reports.run_batch)."""
+    return (f"company={company}; annual report for fiscal year {year}; "
+            f"source language={language}; source file={source_file}")
+
+
+def build_prompt(text: str, meta: str) -> str:
+    """The handover's user prompt (extraction_agent.ExtractionAgent._build_prompt)."""
+    parts: list[str] = []
+    if meta:
+        parts.append(f"Document metadata: {meta}")
+    parts.append(f"Document content:\n{text}")
+    return "\n\n".join(parts)
+
+
+def has_plans(answer: dict | None) -> bool:
+    return isinstance(answer, dict) and bool(answer.get("plans"))
+
+
+def lti_problem(answer) -> str | None:
+    """Ask the deep model again when the standard one found no plan (the handover's Pro
+    fallback). Step 6 adds the LTI checks here."""
+    return None if answer.plans else "no LTI plan found"
+
+
+def ask(variant: str, user: str, dry_run: bool = False) -> tuple[dict, dict, _Tokens, bool]:
+    """The AI's answer for one report, from the cache when asked before.
+    Returns (answer dict, route, tokens, cached)."""
+    schema, instruction, _, version = lti_schema.VARIANTS[variant]
+    key = hashlib.sha1(f"{version}\n{instruction}\n{user}".encode()).hexdigest()[:20]
+    cache = CACHE_DIR / f"lti_{key}.json"
+    tokens = _Tokens()
+    saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else None
+    if saved and not models.reusable(saved.get("model"), "lti"):
+        saved = None
+    if saved:
+        tokens.prompt = saved.get("prompt_tokens", 0)
+        tokens.completion = saved.get("completion_tokens", 0)
+        route = saved.get("route") or {}
+        if has_plans(saved["answer"]) or route.get("tier") == "deep":
+            return saved["answer"], route, tokens, True
+    llm_log = logging.getLogger(llm.__name__)
+    level = llm_log.level
+    llm_log.setLevel(logging.INFO)              # the token line is INFO, whatever the setup
+    llm_log.addHandler(tokens)
+    try:
+        if saved:
+            # a cached standard answer with no plan, saved when moving up was off: ask
+            # only the deep model now (when moving up is on), never standard again
+            again = models.retry("lti", instruction, user, schema, from_model=saved["model"],
+                                 reason="no LTI plan found")
+            if again is None:
+                return saved["answer"], saved.get("route") or {}, tokens, True
+            parsed, route = again
+        else:
+            parsed, route = models.ask("lti", instruction, user, schema, check=lti_problem)
+    finally:
+        llm_log.removeHandler(tokens)
+        llm_log.setLevel(level)
+    answer = parsed.model_dump()
+    CACHE_DIR.mkdir(exist_ok=True)
+    cache.write_text(json.dumps({"model": route.model, "route": route.meta(), "request_key": key,
+                                 "prompt_tokens": tokens.prompt,
+                                 "completion_tokens": tokens.completion, "answer": answer},
+                                ensure_ascii=False, indent=1), encoding="utf-8")
+    return answer, route.meta(), tokens, False
+
+
+FINAL = ("no_annual_report", "no_text", "duplicate_of")   # nothing an AI call can change
+
+
+def is_done(path: Path) -> bool:
+    """The handover's completion rule: a plan found, or the deep model confirmed none.
+    A company with no report, no text or a shared report is done once written."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if "_extraction_meta" not in doc:
+        return str(doc.get("status", "")).startswith(FINAL)
+    meta = doc["_extraction_meta"]
+    return has_plans(doc.get(meta.get("section_key", ""), {})) or bool(meta.get("pro_confirmed_empty"))
+
+
+@models.company()
+def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
+                use_llm_locator: bool = True) -> dict:
+    """One company, start to end. Returns its summary row; writes companies/<id>.json."""
+    started = time.monotonic()
+    report = c.report or {}
+    row = {"company_id": c.company_id, "company_name": c.company_name, "country": c.country,
+           "also_listed_as": "; ".join(c.also_listed_as), "match_type": c.match_type,
+           "source_file": report.get("file_name", ""), "format": report.get("format", "")}
+    out = run_dir / "companies" / f"{c.company_id}.json"
+    err = out.with_suffix(".error.json")
+
+    def finish(status: str, note: str = "", doc: dict | None = None, **extra) -> dict:
+        row.update(status=status, note=note, seconds=round(time.monotonic() - started, 1), **extra)
+        if not dry_run:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(doc if doc is not None else row, ensure_ascii=False,
+                                      indent=1), encoding="utf-8")
+            err.unlink(missing_ok=True)
+        return row
+
+    if not c.report:
+        return finish("no_annual_report")
+    if c.duplicate_of:
+        return finish(f"duplicate_of:{c.duplicate_of}", "same annual report")
+
+    schema, instruction, section_key, version = lti_schema.VARIANTS[variant]
+    language = lti_sections.language_for(c.country)
+    year = fiscal_year(report)
+    text, selection, report_key = lti_sections.find_lti_sections(
+        report["path"], report["format"], c.company_name, c.country,
+        use_llm_fallback=use_llm_locator and not dry_run)
+    sel = {"method": selection.method, "pages_selected": len(selection.selected_pages),
+           "total_pages": selection.total_pages, "chars": len(text or ""), "fiscal_year": year}
+    if text is None:
+        return finish("no_text", selection.notes, **sel)
+    user = build_prompt(text, metadata(c.company_name, year, language, report["file_name"]))
+    if dry_run:
+        return finish("dry_run", f"{selection.method}, {sel['pages_selected']} page(s)",
+                      prompt_tokens=(len(instruction) + len(user)) // 4, **sel)
+
+    answer, route, tokens, cached = ask(variant, user)
+    plans = has_plans(answer)
+    deep_used = route.get("tier") == "deep"
+    doc = {section_key: answer,
+           "_extraction_meta": {
+               # the handover's fields
+               "schema_version": version, "model": route.get("model"),
+               "pro_fallback_used": bool(route.get("moved_up_from")),
+               "pro_confirmed_empty": deep_used and not plans,
+               "company": c.company_name, "year": int(year) if year.isdigit() else year,
+               "language": language, "source_file": report["file_name"],
+               "selection": selection.to_dict(),
+               "elapsed_seconds": round(time.monotonic() - started, 1),
+               # this repo's
+               "variant": variant, "section_key": section_key, "company_id": c.company_id,
+               "country": c.country, "match_type": c.match_type,
+               "report_path": report["path"], "report_key": report_key, "route": route,
+               "prompt_tokens": tokens.prompt, "completion_tokens": tokens.completion,
+               "cached": cached}}
+    status = "ok" if plans else ("no_plans" if deep_used else "no_plans_unconfirmed")
+    note = f"deep model asked: {route['reason']}" if route.get("moved_up_from") else ""
+    return finish(status, note, doc,
+                  plans=len(answer.get("plans") or []),
+                  participation=len(answer.get("participation") or []),
+                  criteria=len(answer.get("performance_criteria") or []),
+                  model=route.get("model", ""), moved_up="yes" if route.get("moved_up_from") else "",
+                  prompt_tokens=tokens.prompt, completion_tokens=tokens.completion,
+                  cached=cached, **sel)
+
+
+def summary_row(doc: dict) -> dict:
+    """A summary row from a saved companies/<id>.json."""
+    meta = doc.get("_extraction_meta")
+    if meta is None:                                   # no report, duplicate: the row itself
+        return doc
+    answer = doc.get(meta.get("section_key", ""), {})
+    sel = meta.get("selection") or {}
+    plans = has_plans(answer)
+    return {"company_id": meta.get("company_id"), "company_name": meta.get("company"),
+            "country": meta.get("country"), "match_type": meta.get("match_type"),
+            "status": "ok" if plans else ("no_plans" if meta.get("pro_confirmed_empty")
+                                          else "no_plans_unconfirmed"),
+            "source_file": meta.get("source_file"), "fiscal_year": meta.get("year"),
+            "method": sel.get("method"), "pages_selected": len(sel.get("selected_pages") or []),
+            "total_pages": sel.get("total_pages"), "plans": len(answer.get("plans") or []),
+            "participation": len(answer.get("participation") or []),
+            "criteria": len(answer.get("performance_criteria") or []),
+            "model": meta.get("model"), "moved_up": "yes" if meta.get("pro_fallback_used") else "",
+            "prompt_tokens": meta.get("prompt_tokens"),
+            "completion_tokens": meta.get("completion_tokens"), "cached": meta.get("cached"),
+            "seconds": meta.get("elapsed_seconds")}
+
+
+# --- the run --------------------------------------------------------------------------------
+
+def _worker(c: Company, variant: str, run_dir: Path, dry_run: bool, locator: bool) -> dict:
+    try:
+        return run_company(c, variant, run_dir, dry_run, locator)
+    except Exception as e:  # noqa: BLE001 - one company's failure must not stop the run
+        log.exception("%s failed", c.company_id)
+        if not dry_run:
+            err = run_dir / "companies" / f"{c.company_id}.error.json"
+            err.parent.mkdir(parents=True, exist_ok=True)
+            err.write_text(json.dumps({"company_id": c.company_id, "error": repr(e)[:2000],
+                                       "api_error": _api_error(e)},
+                                      ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"company_id": c.company_id, "company_name": c.company_name,
+                "country": c.country, "status": "error", "note": repr(e)[:300],
+                "api_error": _api_error(e)}
+
+
+def _api_error(e: Exception) -> bool:
+    """The AI call itself failed (sign-in, quota, network), not the report: the handover's
+    ExtractionCallError. A failed answer is not an empty one, so it is never saved as done."""
+    import openai
+    kinds: tuple = (openai.APIError, ConfigError)
+    try:
+        from google.auth.exceptions import GoogleAuthError
+        kinds += (GoogleAuthError,)
+    except ImportError:
+        pass
+    return isinstance(e, kinds)
+
+
+def _worker_init(dry_run: bool = False) -> None:
+    _setup_logging()
+    if dry_run:
+        from . import ocr
+        ocr.ENABLED = False
+
+
+def _setup_logging() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    for noisy in ("httpx", "openai", "urllib3", "google"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+
+
+def write_summary(run_dir: Path, companies: list[Company], rows: dict[str, dict]) -> Path:
+    path = run_dir / "summary.csv"
+    with path.open("w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.DictWriter(fh, fieldnames=SUMMARY_COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        for c in companies:
+            row = rows.get(c.company_id)
+            if row is None:
+                done = run_dir / "companies" / f"{c.company_id}.json"
+                failed = done.with_suffix(".error.json")
+                if done.exists():
+                    row = summary_row(json.loads(done.read_text(encoding="utf-8")))
+                elif failed.exists():
+                    row = {"company_id": c.company_id, "company_name": c.company_name,
+                           "country": c.country, "status": "error",
+                           "note": json.loads(failed.read_text(encoding="utf-8"))["error"][:300]}
+                else:
+                    row = {"company_id": c.company_id, "company_name": c.company_name,
+                           "country": c.country, "status": "not_run"}
+            w.writerow(row)
+    return path
+
+
+def to_do(companies: list[Company], run_dir: Path, force: bool, retry_failed: bool) -> list[Company]:
+    """The companies this run still has to do: not done (the handover's rule), not failed
+    (unless --retry-failed); a company without a report or a duplicate is done once written."""
+    out = []
+    for c in companies:
+        done = run_dir / "companies" / f"{c.company_id}.json"
+        failed = done.with_suffix(".error.json")
+        if not force:
+            if done.exists() and is_done(done):
+                continue
+            if failed.exists() and not retry_failed:
+                continue
+        out.append(c)
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="python -m extractor.lti",
+                                description="European LTI data points from the annual reports on disk.")
+    p.add_argument("--variant", choices=sorted(lti_schema.VARIANTS), default="named",
+                   help="named (default; participants by name, as the handover ran it) or "
+                        "anonymised (participant groups only)")
+    p.add_argument("--companies", type=Path, default=DEFAULT_COMPANIES)
+    p.add_argument("--countries", default="", help="ISO-2 codes, comma-separated (default: all)")
+    p.add_argument("--only", default="", help="company_ids, comma-separated")
+    p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--run-id", default="", help="resume this run (default: a new one)")
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--force", action="store_true", help="run companies already done again")
+    p.add_argument("--retry-failed", action="store_true")
+    p.add_argument("--dry-run", action="store_true",
+                   help="find and read the reports and pick the pages by keyword, but ask no AI")
+    p.add_argument("--model", default="",
+                   help="one Vertex model for every question of this run (turns moving up off)")
+    p.add_argument("--no-escalate", action="store_true",
+                   help="never ask the deep model again when no plan is found")
+    p.add_argument("--no-llm-locator", action="store_true",
+                   help="pick pages by keyword only, else read the whole report")
+    args = p.parse_args(argv)
+    if args.model:                  # before any AI client exists; workers inherit it
+        os.environ["VERTEX_MODEL_OVERRIDE"] = args.model
+    if args.no_escalate:
+        os.environ["LLM_NO_ESCALATE"] = "1"
+    _setup_logging()
+
+    root = rl.default_root()
+    if not root:
+        print("ERROR: LOCAL_REPORTS_DIR is not set: the reports folder is the only source",
+              file=sys.stderr)
+        return 1
+    if not args.companies.is_file():
+        print(f"ERROR: no company list at {args.companies}", file=sys.stderr)
+        return 1
+    if args.dry_run:
+        from . import ocr
+        ocr.ENABLED = False         # OCR reads scans with the AI: a dry run reports them instead
+
+    countries = {c.strip().upper() for c in args.countries.split(",") if c.strip()}
+    only = {c.strip() for c in args.only.split(",") if c.strip()}
+    companies = read_companies(args.companies, countries, only, args.limit)
+    find_reports(companies, rl.ReportRetriever(root), "annual")
+    found = [c for c in companies if c.report]
+    print(f"{len(companies)} companies; annual report on disk for {len(found)}; "
+          f"{sum(1 for c in companies if c.duplicate_of)} share a report with another")
+    for c in companies:
+        if c.report and c.report["country"] != c.country:
+            print(f"  check: {c.company_name} ({c.country}) -> {c.report['file_name']} "
+                  f"[{c.match_type}]")
+
+    run_id = args.run_id or f"{dt.datetime.now():%Y%m%d-%H%M}_{args.variant}"
+    run_dir = RUNS_DIR / run_id
+    todo = companies if args.dry_run else to_do(companies, run_dir, args.force, args.retry_failed)
+    schema, instruction, section_key, version = lti_schema.VARIANTS[args.variant]
+    meta = {"run_id": run_id, "variant": args.variant, "schema_version": version,
+            "section_key": section_key,
+            "instruction_sha": hashlib.sha1(instruction.encode()).hexdigest()[:12],
+            "companies_file": str(args.companies), "countries": sorted(countries),
+            "only": sorted(only), "reports_folder": root,
+            "models": {t: models.model_for_tier(t) for t in models.TIERS},
+            "escalation": models.escalation_on(), "llm_locator": not args.no_llm_locator,
+            "git_commit": git_commit(),
+            "started": dt.datetime.now().isoformat(timespec="seconds")}
+    if not args.dry_run:
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "run.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"run {run_id}: {len(todo)} to do, {len(companies) - len(todo)} already done"
+          + (" (dry run: no AI calls, nothing written)" if args.dry_run else ""))
+
+    rows: dict[str, dict] = {}
+    locator = not args.no_llm_locator
+    errors_in_a_row = 0
+    stopped = False
+
+    def record(row: dict) -> bool:
+        """Keep the row; True when the run should stop (the circuit breaker)."""
+        nonlocal errors_in_a_row
+        rows[row["company_id"]] = row
+        _progress(row, len(rows), len(todo))
+        errors_in_a_row = errors_in_a_row + 1 if row.get("api_error") else 0
+        return errors_in_a_row >= MAX_CONSECUTIVE_CALL_ERRORS
+
+    if max(1, args.workers) == 1:
+        for c in todo:
+            if record(_worker(c, args.variant, run_dir, args.dry_run, locator)):
+                stopped = True
+                break
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers, initializer=_worker_init,
+                                 initargs=(args.dry_run,)) as pool:
+            futures = [pool.submit(_worker, c, args.variant, run_dir, args.dry_run, locator)
+                       for c in todo]
+            for f in as_completed(futures):
+                if record(f.result()):
+                    stopped = True
+                    for other in futures:
+                        other.cancel()
+                    break
+    if stopped:
+        print(f"\nSTOPPED: {MAX_CONSECUTIVE_CALL_ERRORS} AI calls failed in a row; usually an "
+              "expired sign-in. Run `gcloud auth application-default login`, then the same "
+              f"command with --run-id {run_id} --retry-failed resumes.")
+
+    statuses: dict[str, int] = {}
+    for row in rows.values():
+        s = row.get("status", "").split(":")[0]
+        statuses[s] = statuses.get(s, 0) + 1
+    print("statuses: " + ", ".join(f"{k} {v}" for k, v in sorted(statuses.items())))
+    if args.dry_run:
+        tokens = sum(int(r.get("prompt_tokens") or 0) for r in rows.values())
+        print(f"estimated prompt tokens: {tokens:,} for {statuses.get('dry_run', 0)} AI call(s) "
+              "(output tokens, the page locator and deep retries not estimated)")
+        return 0
+    meta["finished"] = dt.datetime.now().isoformat(timespec="seconds")
+    meta["statuses"] = statuses
+    meta["stopped_after_api_errors"] = stopped
+    (run_dir / "run.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"summary: {write_summary(run_dir, companies, rows)}")
+    return 1 if statuses.get("error") or stopped else 0
+
+
+def _progress(row: dict, n: int, total: int) -> None:
+    extra = (f" {row.get('plans', 0)} plan(s), {row.get('participation', 0)} participation, "
+             f"{row.get('criteria', 0)} criteria" if row.get("status") == "ok" else "")
+    print(f"[{n}/{total}] {row.get('company_name')}: {row.get('status')}{extra}"
+          + (f" ({row['note']})" if row.get("note") else ""), flush=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

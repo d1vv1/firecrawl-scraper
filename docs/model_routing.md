@@ -34,8 +34,9 @@ An easy task may run on **small** only after it passes the agreement check: on a
 2. **Failed checks**: the answer fails the code checks (a quote not in the text, weights
    that don't add up, a plan stated without a target).
 3. **Hard input from the start**: scanned pages, or linked tables built from more than
-   about 60 pages. The caller passes `start_tier="deep"`. Today only the LTI runner does
-   this; the other modes start on their task's tier.
+   about 60 pages. The caller passes `start_tier="deep"`. No mode does this today: none
+   of the 1,926 annual-report PDFs in the local folder is scanned (checked 2026-11-29),
+   and the LTI runner starts on standard and moves up as the handover's Pro fallback did.
 
 ## Every task, mode by mode
 
