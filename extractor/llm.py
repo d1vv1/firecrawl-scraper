@@ -39,6 +39,15 @@ def model_name() -> str | None:
     return s.vertex_model if s.llm_provider == "vertex" else s.foundry_deployment
 
 
+def resolve_model(model: str) -> str:
+    """A model name as the provider expects it. Vertex's OpenAI-compatible endpoint
+    wants the publisher prefix, so 'gemini-2.5-pro' becomes 'google/gemini-2.5-pro'."""
+    model = model.strip()
+    if load_settings().llm_provider == "vertex" and "/" not in model:
+        return f"google/{model}"
+    return model
+
+
 @lru_cache(maxsize=1)
 def _client() -> tuple[OpenAI, str]:
     s = load_settings()
@@ -163,9 +172,13 @@ def _log_retry(retry_state) -> None:
                                       openai.APITimeoutError, openai.InternalServerError)),
        stop=stop_after_attempt(8), wait=_wait, before_sleep=_log_retry, reraise=True)
 def call_llm(system_prompt: str, user_prompt: str, schema: type[T],
-             images: list[bytes] | None = None) -> T:
-    """`images`: PNG pages shown to the model next to the text (pay tables)."""
+             images: list[bytes] | None = None, model: str | None = None) -> T:
+    """`images`: PNG pages shown to the model next to the text (pay tables).
+    `model`: use this model for this one call instead of the configured one (e.g. the
+    LTI extractor's retry on a stronger model); same provider and sign-in."""
     client, deployment = _client()
+    if model:
+        deployment = resolve_model(model)
     try:
         completion = _parse(client, deployment, system_prompt, user_prompt, schema, images)
     except openai.BadRequestError as e:
