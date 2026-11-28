@@ -43,8 +43,16 @@ def env(tmp_path, monkeypatch):
             w.writerow([cid, name, "SE", ""])
     reports = {"Acme AB": report("Acme"), "Acme B": report("Acme"), "Beta AB": report("Beta"),
                "Gamma AB": report("Gamma")}
-    monkeypatch.setattr(pr.rl, "local_reports", lambda lib, name, country, lei:
-                        ({"Annual": reports[name]}, "name-exact") if name in reports else ({}, ""))
+    rems: dict = {}                      # remuneration reports: per test (state.rems)
+
+    def local_reports(lib, name, country, lei):
+        found = {}
+        if name in reports:
+            found["Annual"] = reports[name]
+        if name in rems:
+            found["Remuneration"] = rems[name]
+        return found, "name-exact" if found else ""
+    monkeypatch.setattr(pr.rl, "local_reports", local_reports)
     monkeypatch.setattr(rl, "default_root", lambda: str(tmp_path / "reports"))
     monkeypatch.setattr(rl, "ReportRetriever", lambda root: None)
     monkeypatch.setattr(lti_sections, "read_report", lambda path, fmt: (
@@ -61,7 +69,7 @@ def env(tmp_path, monkeypatch):
               "VERTEX_MODEL_OVERRIDE", "LLM_NO_ESCALATE"):
         monkeypatch.delenv(k, raising=False)
 
-    state = SimpleNamespace(calls=[], fail=set())
+    state = SimpleNamespace(calls=[], fail=set(), rems=rems, reports=reports)
     answers = state.answers = {("Acme AB", STD): PLANS, ("Beta AB", DEEP): PLANS}
 
     def call_llm(system, user, schema, **kw):
@@ -70,6 +78,8 @@ def env(tmp_path, monkeypatch):
             state.calls.append((user.split("Company: ")[1].splitlines()[0] + " pages", model))
             return schema(ranges=[])
         company = user.split("company=")[1].split(";")[0]
+        if "remuneration report for fiscal year" in user:          # the remuneration report
+            company += " rem"
         state.calls.append((company, model))
         if company in state.fail:
             raise openai.APIConnectionError(request=None)
@@ -107,7 +117,7 @@ def test_run_end_to_end(env):
     rows = {r["company_id"]: r for r in csv.DictReader(
         (env.dir / "summary.csv").open(encoding="utf-8-sig"))}
     assert {k: r["status"] for k, r in rows.items()} == {
-        "acme": "ok", "beta": "ok", "gamma": "no_plans", "noreport": "no_annual_report",
+        "acme": "ok", "beta": "ok", "gamma": "no_plans", "noreport": "no_report",
         "acme-b": "duplicate_of:acme"}
     assert rows["acme"]["plans"] == "1" and rows["acme"]["participation"] == "10"
     assert rows["beta"]["moved_up"] == "yes"
@@ -259,3 +269,81 @@ def test_warnings_never_ask_again(env):
     env.run("--only", "acme")
     assert env.calls == [("Acme AB", STD)]
     assert env.doc("acme")["_checks"]["summary"]["currency_not_iso"] == 1
+
+
+# --- the remuneration report when the annual report gives no plan ---------------------------
+
+def rem_report(name):
+    r = report(name)
+    return rl.Report(**{**r.__dict__, "report_type": "Remuneration",
+                        "file_name": f"SE_{name}_FY2025_Remuneration.pdf",
+                        "path": f"/reports/{name}-rem.pdf"})
+
+
+NO_LTIP = {**EMPTY, "plans": [{**PLANS["plans"][0], "plan_name": "No LTIP",
+                               "plan_type": "No LTIP"}],
+           "source_quotes": [{"field": "plan_type", "quote": "Revenue grew.", "reasoning": "x"}]}
+
+
+def test_no_ltip_in_the_annual_report_reads_the_remuneration_report(env):
+    env.rems["Gamma AB"] = rem_report("Gamma")
+    env.answers[("Gamma AB", STD)] = NO_LTIP                     # quoted: no deep call
+    env.answers[("Gamma AB rem", STD)] = PLANS
+    assert env.run("--only", "gamma") == 0
+    assert env.calls == [("Gamma AB", STD), ("Gamma AB rem", STD)]
+    doc = env.doc("gamma")
+    meta = doc["_extraction_meta"]
+    assert meta["source"] == "remuneration"
+    assert meta["source_file"] == "SE_Gamma_FY2025_Remuneration.pdf"
+    assert len(doc["EuropeanLTINamedExtraction"]["plans"]) == 1
+    assert meta["other_source"]["source"] == "annual"
+    assert meta["other_source"]["plans"][0]["plan_type"] == "No LTIP"
+    row = next(csv.DictReader((env.dir / "summary.csv").open(encoding="utf-8-sig")))
+    assert row["status"] == "ok" and row["source"] == "remuneration"
+    assert "annual report also read" in row["note"]
+
+
+def test_plans_in_the_annual_report_leave_the_remuneration_report_unread(env):
+    env.rems["Acme AB"] = rem_report("Acme")
+    env.run("--only", "acme")
+    assert env.calls == [("Acme AB", STD)]
+    assert env.doc("acme")["_extraction_meta"]["source"] == "annual"
+    assert env.doc("acme")["_extraction_meta"]["other_source"] is None
+
+
+def test_no_ltip_in_both_keeps_the_remuneration_reports(env):
+    env.rems["Gamma AB"] = rem_report("Gamma")
+    env.answers[("Gamma AB", STD)] = env.answers[("Gamma AB rem", STD)] = NO_LTIP
+    env.run("--only", "gamma")
+    assert env.calls == [("Gamma AB", STD), ("Gamma AB rem", STD)]
+    meta = env.doc("gamma")["_extraction_meta"]
+    assert meta["source"] == "remuneration" and meta["other_source"]["source"] == "annual"
+
+
+def test_no_plan_in_either_keeps_the_annual_answer(env):
+    env.rems["Gamma AB"] = rem_report("Gamma")
+    env.run("--only", "gamma")                  # nothing anywhere: deep on both
+    assert env.calls == [("Gamma AB", STD), ("Gamma AB", DEEP), ("Gamma AB rem", STD)]
+    meta = env.doc("gamma")["_extraction_meta"]
+    assert meta["source"] == "annual" and meta["pro_confirmed_empty"] is True
+    assert meta["other_source"]["route"]["tier"] == "standard"   # one deep call per company
+
+
+def test_no_annual_report_reads_the_remuneration_report(env):
+    env.rems["Noreport AB"] = rem_report("Noreport")
+    env.answers[("Noreport AB rem", STD)] = PLANS
+    env.run("--only", "noreport")
+    assert env.calls == [("Noreport AB rem", STD)]
+    meta = env.doc("noreport")["_extraction_meta"]
+    assert meta["source"] == "remuneration" and meta["other_source"] is None
+
+
+def test_a_rerun_asks_nothing_again(env, capsys):
+    env.rems["Gamma AB"] = rem_report("Gamma")
+    env.answers[("Gamma AB", STD)] = NO_LTIP
+    env.answers[("Gamma AB rem", STD)] = PLANS
+    env.run("--only", "gamma")
+    n = len(env.calls)
+    env.run("--only", "gamma", "--force")       # both answers from the cache
+    assert len(env.calls) == n
+    assert env.doc("gamma")["_extraction_meta"]["source"] == "remuneration"

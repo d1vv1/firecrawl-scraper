@@ -20,6 +20,10 @@ Output, per run in output/lti/<run_id>/:
   summary.csv                   one row per company
   run.json                      the request: variant, schema version, models, list, commit
 
+When the annual report gives no real plan (none, or only the 'No LTIP' row), the
+company's remuneration report on disk is read too and the answer with plans is kept
+(a company with no annual report is read from its remuneration report alone).
+
 A company is done when its result has at least one plan, or the deep model also found
 none (the handover's rule). Otherwise it is asked again on the next run of the same
 --run-id; the AI's answers are cached by request, so asking again costs nothing unless
@@ -40,6 +44,7 @@ import os
 import re
 import sys
 import time
+from dataclasses import asdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -56,7 +61,7 @@ RUNS_DIR = OUTPUT_DIR / "lti"
 # circuit breaker, so an unattended run does not race through its list failing.
 MAX_CONSECUTIVE_CALL_ERRORS = 5
 SUMMARY_COLUMNS = ["company_id", "company_name", "country", "also_listed_as", "status", "note",
-                   "match_type", "source_file", "format", "fiscal_year", "method",
+                   "match_type", "source", "source_file", "format", "fiscal_year", "method",
                    "pages_selected", "total_pages", "chars", "plans", "participation",
                    "criteria", "errors", "warnings", "flags", "model", "moved_up",
                    "prompt_tokens", "completion_tokens", "cached", "seconds"]
@@ -148,7 +153,7 @@ def ask(variant: str, user: str, problem) -> tuple[dict, dict, _Tokens, bool]:
     return answer, route.meta(), tokens, False
 
 
-FINAL = ("no_annual_report", "no_text", "duplicate_of")   # nothing an AI call can change
+FINAL = ("no_report", "no_text", "duplicate_of")   # nothing an AI call can change
 
 
 def is_done(path: Path) -> bool:
@@ -167,15 +172,53 @@ def is_done(path: Path) -> bool:
     return has_plans(doc.get(meta.get("section_key", ""), {})) and not meta.get("check_errors")
 
 
+def real_plans(answer: dict | None) -> bool:
+    """At least one plan that is not the 'No LTIP' row."""
+    return any(p.get("plan_type") != "No LTIP" for p in (answer or {}).get("plans") or [])
+
+
+def extract(c: Company, report: dict, source: str, variant: str, use_llm_locator: bool,
+            dry_run: bool) -> dict:
+    """One report of a company: its LTI pages, and (unless a dry run) the AI's answer with
+    its checks. `source`: "annual" or "remuneration"."""
+    language = lti_sections.language_for(c.country)
+    year = fiscal_year(report)
+    text, selection, report_key = lti_sections.find_lti_sections(
+        report["path"], report["format"], c.company_name, c.country,
+        use_llm_fallback=use_llm_locator and not dry_run)
+    got = {"source": source, "report": report, "language": language, "year": year,
+           "text": text, "selection": selection, "report_key": report_key, "answer": None}
+    if text is None or dry_run:
+        return got
+    meta = metadata(c.company_name, year, language, report["file_name"])
+    if source == "remuneration":        # the handover's line, naming the document read
+        meta = meta.replace("annual report for", "remuneration report for")
+    year_n = int(year) if year.isdigit() else None
+    answer, route, tokens, cached = ask(variant, build_prompt(text, meta),
+                                        problem_of(text, year_n, variant))
+    got.update(answer=answer, route=route, tokens=tokens, cached=cached,
+               flags=lti_checks.check(answer, text, year_n, variant))
+    return got
+
+
 @models.company()
 def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
                 use_llm_locator: bool = True) -> dict:
-    """One company, start to end. Returns its summary row; writes companies/<id>.json."""
+    """One company, start to end. Returns its summary row; writes companies/<id>.json.
+
+    The annual report first (the handover's source). When it gives no real plan (none,
+    or only the 'No LTIP' row) and the company's remuneration report is on disk, that is
+    read too: many annual reports leave executive pay to a separate remuneration report
+    (pilot, 29 Nov 2026: Kapsch, Warimpex, Brioschi, KRONES). The answer with real plans
+    is kept; when neither has one, the remuneration report's 'No LTIP' row is kept over the
+    annual report's. The other is summarised under _extraction_meta.other_source."""
     started = time.monotonic()
-    report = c.report or {}
+    annual = None if c.duplicate_of else c.report
+    rem = getattr(c, "rem_report", None)
+    first = annual or rem or {}
     row = {"company_id": c.company_id, "company_name": c.company_name, "country": c.country,
            "also_listed_as": "; ".join(c.also_listed_as), "match_type": c.match_type,
-           "source_file": report.get("file_name", ""), "format": report.get("format", "")}
+           "source_file": first.get("file_name", ""), "format": first.get("format", "")}
     out = run_dir / "companies" / f"{c.company_id}.json"
     err = out.with_suffix(".error.json")
 
@@ -188,60 +231,92 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
             err.unlink(missing_ok=True)
         return row
 
-    if not c.report:
-        return finish("no_annual_report")
     if c.duplicate_of:
         return finish(f"duplicate_of:{c.duplicate_of}", "same annual report")
+    if not annual and not rem:
+        return finish("no_report")
 
     schema, instruction, section_key, version = lti_schema.VARIANTS[variant]
-    language = lti_sections.language_for(c.country)
-    year = fiscal_year(report)
-    text, selection, report_key = lti_sections.find_lti_sections(
-        report["path"], report["format"], c.company_name, c.country,
-        use_llm_fallback=use_llm_locator and not dry_run)
-    sel = {"method": selection.method, "pages_selected": len(selection.selected_pages),
-           "total_pages": selection.total_pages, "chars": len(text or ""), "fiscal_year": year}
-    if text is None:
-        return finish("no_text", selection.notes, **sel)
-    user = build_prompt(text, metadata(c.company_name, year, language, report["file_name"]))
+    tried = []
+    if annual:
+        tried.append(extract(c, annual, "annual", variant, use_llm_locator, dry_run))
+    if rem and not dry_run and not (tried and real_plans(tried[0]["answer"])):
+        tried.append(extract(c, rem, "remuneration", variant, use_llm_locator, dry_run))
     if dry_run:
-        return finish("dry_run", f"{selection.method}, {sel['pages_selected']} page(s)",
-                      prompt_tokens=(len(instruction) + len(user)) // 4, **sel)
+        g = tried[0] if tried else extract(c, rem, "remuneration", variant, use_llm_locator, True)
+        s = g["selection"]
+        return finish("dry_run", f"{g['source']}: {s.method}, {len(s.selected_pages)} page(s)"
+                      + (", remuneration report too if no plan" if annual and rem else ""),
+                      method=s.method, pages_selected=len(s.selected_pages),
+                      total_pages=s.total_pages, chars=len(g["text"] or ""),
+                      prompt_tokens=(len(instruction) + len(g["text"] or "")) // 4)
+    answered = [g for g in tried if g["answer"] is not None]
+    if not answered:
+        s = tried[-1]["selection"]
+        return finish("no_text", s.notes, method=s.method, total_pages=s.total_pages)
+    # the answer with real plans; else the remuneration report's 'No LTIP' (the document
+    # that has to disclose the plans states it there: Warimpex, Kapsch, Brioschi); else
+    # the annual report's answer
+    chosen = (next((g for g in answered if real_plans(g["answer"])), None)
+              or next((g for g in answered if g["source"] == "remuneration"
+                       and has_plans(g["answer"])), None)
+              or answered[0])
+    other = next((g for g in answered if g is not chosen), None)
 
-    year_n = int(year) if year.isdigit() else None
-    answer, route, tokens, cached = ask(variant, user, problem_of(text, year_n, variant))
+    answer, route, report = chosen["answer"], chosen["route"], chosen["report"]
+    selection, year, flags = chosen["selection"], chosen["year"], chosen["flags"]
     plans = has_plans(answer)
     deep_used = route.get("tier") == "deep"
-    flags = lti_checks.check(answer, text, year_n, variant)
     n_err = len(lti_checks.errors(flags))
-    doc = {section_key: answer,
-           "_extraction_meta": {
-               # the handover's fields
-               "schema_version": version, "model": route.get("model"),
-               "pro_fallback_used": bool(route.get("moved_up_from")),
-               "pro_confirmed_empty": deep_used and not plans,
-               "company": c.company_name, "year": int(year) if year.isdigit() else year,
-               "language": language, "source_file": report["file_name"],
-               "selection": selection.to_dict(),
-               "elapsed_seconds": round(time.monotonic() - started, 1),
-               # this repo's
-               "variant": variant, "section_key": section_key, "company_id": c.company_id,
-               "country": c.country, "match_type": c.match_type,
-               "report_path": report["path"], "report_key": report_key, "route": route,
-               "prompt_tokens": tokens.prompt, "completion_tokens": tokens.completion,
-               "cached": cached, "check_errors": n_err, "check_warnings": len(flags) - n_err},
+    sel = {"method": selection.method, "pages_selected": len(selection.selected_pages),
+           "total_pages": selection.total_pages, "chars": len(chosen["text"]), "fiscal_year": year}
+    meta = {
+        # the handover's fields
+        "schema_version": version, "model": route.get("model"),
+        "pro_fallback_used": bool(route.get("moved_up_from")),
+        "pro_confirmed_empty": deep_used and not plans,
+        "company": c.company_name, "year": int(year) if year.isdigit() else year,
+        "language": chosen["language"], "source_file": report["file_name"],
+        "selection": selection.to_dict(),
+        "elapsed_seconds": round(time.monotonic() - started, 1),
+        # this repo's
+        "variant": variant, "section_key": section_key, "company_id": c.company_id,
+        "country": c.country, "match_type": c.match_type,
+        "source": chosen["source"], "other_source": _other(other),
+        "report_path": report["path"], "report_key": chosen["report_key"], "route": route,
+        "prompt_tokens": sum(g["tokens"].prompt for g in answered),
+        "completion_tokens": sum(g["tokens"].completion for g in answered),
+        "cached": all(g["cached"] for g in answered),
+        "check_errors": n_err, "check_warnings": len(flags) - n_err}
+    doc = {section_key: answer, "_extraction_meta": meta,
            "_checks": {"summary": lti_checks.summary(flags),
                        "flags": [f.as_dict() for f in flags]}}
     status = status_of(plans, n_err, deep_used)
-    note = f"deep model asked: {route['reason']}" if route.get("moved_up_from") else ""
-    return finish(status, note, doc,
+    notes = []
+    if route.get("moved_up_from"):
+        notes.append(f"deep model asked: {route['reason']}")
+    if other:
+        notes.append(f"{chosen['source']} report used; {other['source']} report also read")
+    row.update(source_file=report["file_name"], format=report["format"])
+    return finish(status, "; ".join(notes), doc, source=chosen["source"],
                   plans=len(answer.get("plans") or []),
                   participation=len(answer.get("participation") or []),
                   criteria=len(answer.get("performance_criteria") or []),
                   errors=n_err, warnings=len(flags) - n_err, flags=_flag_text(flags),
                   model=route.get("model", ""), moved_up="yes" if route.get("moved_up_from") else "",
-                  prompt_tokens=tokens.prompt, completion_tokens=tokens.completion,
-                  cached=cached, **sel)
+                  prompt_tokens=meta["prompt_tokens"], completion_tokens=meta["completion_tokens"],
+                  cached=meta["cached"], **sel)
+
+
+def _other(g: dict | None) -> dict | None:
+    """The report read but not used, in short: what it gave and which model answered."""
+    if g is None:
+        return None
+    return {"source": g["source"], "source_file": g["report"]["file_name"],
+            "report_key": g["report_key"], "method": g["selection"].method,
+            "plans": [{"plan_name": p.get("plan_name"), "plan_type": p.get("plan_type"),
+                       "fiscal_year": p.get("fiscal_year")} for p in g["answer"].get("plans") or []],
+            "route": g["route"], "checks": lti_checks.summary(g["flags"])}
 
 
 def status_of(plans: bool, errors: int, deep_used: bool) -> str:
@@ -274,6 +349,7 @@ def summary_row(doc: dict) -> dict:
                                 (meta.get("route") or {}).get("tier") == "deep"),
             "errors": meta.get("check_errors"), "warnings": meta.get("check_warnings"),
             "flags": "; ".join(f"{k} {v}" for k, v in (checks.get("summary") or {}).items()),
+            "source": meta.get("source", "annual"),
             "source_file": meta.get("source_file"), "fiscal_year": meta.get("year"),
             "method": sel.get("method"), "pages_selected": len(sel.get("selected_pages") or []),
             "total_pages": sel.get("total_pages"), "plans": len(answer.get("plans") or []),
@@ -286,6 +362,15 @@ def summary_row(doc: dict) -> dict:
 
 
 # --- the run --------------------------------------------------------------------------------
+
+def find_lti_reports(companies: list[Company], lib) -> None:
+    """Each company's annual report (c.report, pay_roles.find_reports) and remuneration
+    report (c.rem_report), both from the local folder."""
+    find_reports(companies, lib, "annual")
+    for c in companies:
+        reports, _ = rl.local_reports(lib, c.company_name, c.country, c.lei or None)
+        r = reports.get("Remuneration")
+        c.rem_report = asdict(r) if r else None
 
 def _worker(c: Company, variant: str, run_dir: Path, dry_run: bool, locator: bool) -> dict:
     try:
@@ -412,10 +497,12 @@ def main(argv: list[str] | None = None) -> int:
     countries = {c.strip().upper() for c in args.countries.split(",") if c.strip()}
     only = {c.strip() for c in args.only.split(",") if c.strip()}
     companies = read_companies(args.companies, countries, only, args.limit)
-    find_reports(companies, rl.ReportRetriever(root), "annual")
+    find_lti_reports(companies, rl.ReportRetriever(root))
     found = [c for c in companies if c.report]
-    print(f"{len(companies)} companies; annual report on disk for {len(found)}; "
-          f"{sum(1 for c in companies if c.duplicate_of)} share a report with another")
+    rem = [c for c in companies if getattr(c, "rem_report", None)]
+    print(f"{len(companies)} companies; annual report on disk for {len(found)}, remuneration "
+          f"report for {len(rem)} (read when the annual report gives no plan, or there is "
+          f"none); {sum(1 for c in companies if c.duplicate_of)} share a report with another")
     for c in companies:
         if c.report and c.report["country"] != c.country:
             print(f"  check: {c.company_name} ({c.country}) -> {c.report['file_name']} "
