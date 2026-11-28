@@ -62,7 +62,7 @@ def env(tmp_path, monkeypatch):
         monkeypatch.delenv(k, raising=False)
 
     state = SimpleNamespace(calls=[], fail=set())
-    answers = {("Acme AB", STD): PLANS, ("Beta AB", DEEP): PLANS}
+    answers = state.answers = {("Acme AB", STD): PLANS, ("Beta AB", DEEP): PLANS}
 
     def call_llm(system, user, schema, **kw):
         model = kw.get("model", STD)
@@ -197,3 +197,65 @@ def test_one_deep_call_per_company(env, monkeypatch):
         [Page(i, "Revenue grew.") for i in range(1, 30)], [], "pdf_x"))
     env.run("--only", "gamma")
     assert [m for c, m in env.calls] == [STD, STD, DEEP]          # locator, lti, lti deep
+
+
+# --- the checks (step 6) -----------------------------------------------------------------
+
+def broken(plans=PLANS):
+    """PLANS with a participation row pointing at a plan that does not exist."""
+    a = json.loads(json.dumps(plans))
+    a["participation"][0]["plan_id"] = 99
+    return a
+
+
+def test_a_failed_check_asks_the_deep_model(env):
+    env.answers[("Acme AB", STD)] = broken()
+    env.answers[("Acme AB", DEEP)] = PLANS
+    assert env.run("--only", "acme") == 0
+    assert env.calls == [("Acme AB", STD), ("Acme AB", DEEP)]
+    doc = env.doc("acme")
+    assert doc["_extraction_meta"]["route"]["reason"].startswith("LTI check: plan_id_orphan")
+    assert doc["_extraction_meta"]["check_errors"] == 0 and doc["_checks"]["summary"].get(
+        "plan_id_orphan") is None
+    row = next(csv.DictReader((env.dir / "summary.csv").open(encoding="utf-8-sig")))
+    assert row["status"] == "ok" and row["errors"] == "0" and row["moved_up"] == "yes"
+
+
+def test_the_deep_answer_is_final_even_with_errors(env, capsys):
+    env.answers[("Acme AB", STD)] = env.answers[("Acme AB", DEEP)] = broken()
+    env.run("--only", "acme")
+    doc = env.doc("acme")
+    assert doc["_checks"]["summary"]["plan_id_orphan"] == 1
+    flag = next(f for f in doc["_checks"]["flags"] if f["code"] == "plan_id_orphan")
+    assert flag == {"code": "plan_id_orphan", "severity": "error", "table": "participation",
+                    "row": 0, "field": "plan_id",
+                    "message": "plan_id 99 is not in the plans table"}
+    row = next(csv.DictReader((env.dir / "summary.csv").open(encoding="utf-8-sig")))
+    assert row["status"] == "ok_with_errors" and row["errors"] == "1"
+    assert "plan_id_orphan 1" in row["flags"]
+    n = len(env.calls)
+    capsys.readouterr()
+    env.run("--only", "acme")                      # done: the deep model answered
+    assert len(env.calls) == n and "0 to do" in capsys.readouterr().out
+
+
+def test_errors_without_the_deep_model_are_asked_again(env, monkeypatch):
+    env.answers[("Acme AB", STD)] = broken()
+    env.answers[("Acme AB", DEEP)] = PLANS
+    env.run("--only", "acme", "--no-escalate")
+    assert env.calls == [("Acme AB", STD)]
+    assert next(csv.DictReader((env.dir / "summary.csv").open(encoding="utf-8-sig")))[
+        "status"] == "check_errors_unconfirmed"
+    monkeypatch.delenv("LLM_NO_ESCALATE", raising=False)
+    env.run("--only", "acme")                      # standard from the cache, deep only
+    assert env.calls[1:] == [("Acme AB", DEEP)]
+    assert env.doc("acme")["_extraction_meta"]["check_errors"] == 0
+
+
+def test_warnings_never_ask_again(env):
+    a = json.loads(json.dumps(PLANS))
+    a["participation"][0]["currency"] = "Euro"
+    env.answers[("Acme AB", STD)] = a
+    env.run("--only", "acme")
+    assert env.calls == [("Acme AB", STD)]
+    assert env.doc("acme")["_checks"]["summary"]["currency_not_iso"] == 1

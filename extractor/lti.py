@@ -43,7 +43,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from . import llm, lti_schema, lti_sections, models
+from . import llm, lti_checks, lti_schema, lti_sections, models
 from . import report_library as rl
 from .config import CACHE_DIR, OUTPUT_DIR, ConfigError
 from .pay_roles import (DEFAULT_COMPANIES, Company, _Tokens, find_reports, git_commit,
@@ -58,8 +58,8 @@ MAX_CONSECUTIVE_CALL_ERRORS = 5
 SUMMARY_COLUMNS = ["company_id", "company_name", "country", "also_listed_as", "status", "note",
                    "match_type", "source_file", "format", "fiscal_year", "method",
                    "pages_selected", "total_pages", "chars", "plans", "participation",
-                   "criteria", "model", "moved_up", "prompt_tokens", "completion_tokens",
-                   "cached", "seconds"]
+                   "criteria", "errors", "warnings", "flags", "model", "moved_up",
+                   "prompt_tokens", "completion_tokens", "cached", "seconds"]
 
 
 # --- one company ----------------------------------------------------------------------------
@@ -91,14 +91,20 @@ def has_plans(answer: dict | None) -> bool:
     return isinstance(answer, dict) and bool(answer.get("plans"))
 
 
-def lti_problem(answer) -> str | None:
-    """Ask the deep model again when the standard one found no plan (the handover's Pro
-    fallback). Step 6 adds the LTI checks here."""
-    return None if answer.plans else "no LTI plan found"
+def problem_of(text: str | None, year: int | None, variant: str):
+    """What makes the deep model be asked again about an answer (a dict): no plan found
+    (the handover's Pro fallback), or an error-level LTI check (lti_checks). None: fine."""
+    def problem(answer: dict) -> str | None:
+        if not has_plans(answer):
+            return "no LTI plan found"
+        errs = lti_checks.errors(lti_checks.check(answer, text, year, variant))
+        return f"LTI check: {errs[0].code} ({errs[0].message})" if errs else None
+    return problem
 
 
-def ask(variant: str, user: str, dry_run: bool = False) -> tuple[dict, dict, _Tokens, bool]:
-    """The AI's answer for one report, from the cache when asked before.
+def ask(variant: str, user: str, problem) -> tuple[dict, dict, _Tokens, bool]:
+    """The AI's answer for one report, from the cache when asked before. `problem` (from
+    problem_of) decides whether the standard answer goes to the deep model.
     Returns (answer dict, route, tokens, cached)."""
     schema, instruction, _, version = lti_schema.VARIANTS[variant]
     key = hashlib.sha1(f"{version}\n{instruction}\n{user}".encode()).hexdigest()[:20]
@@ -111,7 +117,8 @@ def ask(variant: str, user: str, dry_run: bool = False) -> tuple[dict, dict, _To
         tokens.prompt = saved.get("prompt_tokens", 0)
         tokens.completion = saved.get("completion_tokens", 0)
         route = saved.get("route") or {}
-        if has_plans(saved["answer"]) or route.get("tier") == "deep":
+        reason = problem(saved["answer"])
+        if reason is None or route.get("tier") == "deep":
             return saved["answer"], route, tokens, True
     llm_log = logging.getLogger(llm.__name__)
     level = llm_log.level
@@ -119,15 +126,16 @@ def ask(variant: str, user: str, dry_run: bool = False) -> tuple[dict, dict, _To
     llm_log.addHandler(tokens)
     try:
         if saved:
-            # a cached standard answer with no plan, saved when moving up was off: ask
-            # only the deep model now (when moving up is on), never standard again
+            # a cached standard answer with a problem, saved when moving up was off (or
+            # before a check existed): ask only the deep model now, never standard again
             again = models.retry("lti", instruction, user, schema, from_model=saved["model"],
-                                 reason="no LTI plan found")
+                                 reason=reason)
             if again is None:
                 return saved["answer"], saved.get("route") or {}, tokens, True
             parsed, route = again
         else:
-            parsed, route = models.ask("lti", instruction, user, schema, check=lti_problem)
+            parsed, route = models.ask("lti", instruction, user, schema,
+                                       check=lambda m: problem(m.model_dump()))
     finally:
         llm_log.removeHandler(tokens)
         llm_log.setLevel(level)
@@ -144,8 +152,9 @@ FINAL = ("no_annual_report", "no_text", "duplicate_of")   # nothing an AI call c
 
 
 def is_done(path: Path) -> bool:
-    """The handover's completion rule: a plan found, or the deep model confirmed none.
-    A company with no report, no text or a shared report is done once written."""
+    """The handover's completion rule, with the checks: a clean answer (a plan found, no
+    error-level check), or the deep model's answer whatever it holds. A company with no
+    report, no text or a shared report is done once written."""
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -153,7 +162,9 @@ def is_done(path: Path) -> bool:
     if "_extraction_meta" not in doc:
         return str(doc.get("status", "")).startswith(FINAL)
     meta = doc["_extraction_meta"]
-    return has_plans(doc.get(meta.get("section_key", ""), {})) or bool(meta.get("pro_confirmed_empty"))
+    if (meta.get("route") or {}).get("tier") == "deep" or meta.get("pro_confirmed_empty"):
+        return True
+    return has_plans(doc.get(meta.get("section_key", ""), {})) and not meta.get("check_errors")
 
 
 @models.company()
@@ -197,9 +208,12 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
         return finish("dry_run", f"{selection.method}, {sel['pages_selected']} page(s)",
                       prompt_tokens=(len(instruction) + len(user)) // 4, **sel)
 
-    answer, route, tokens, cached = ask(variant, user)
+    year_n = int(year) if year.isdigit() else None
+    answer, route, tokens, cached = ask(variant, user, problem_of(text, year_n, variant))
     plans = has_plans(answer)
     deep_used = route.get("tier") == "deep"
+    flags = lti_checks.check(answer, text, year_n, variant)
+    n_err = len(lti_checks.errors(flags))
     doc = {section_key: answer,
            "_extraction_meta": {
                # the handover's fields
@@ -215,16 +229,34 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
                "country": c.country, "match_type": c.match_type,
                "report_path": report["path"], "report_key": report_key, "route": route,
                "prompt_tokens": tokens.prompt, "completion_tokens": tokens.completion,
-               "cached": cached}}
-    status = "ok" if plans else ("no_plans" if deep_used else "no_plans_unconfirmed")
+               "cached": cached, "check_errors": n_err, "check_warnings": len(flags) - n_err},
+           "_checks": {"summary": lti_checks.summary(flags),
+                       "flags": [f.as_dict() for f in flags]}}
+    status = status_of(plans, n_err, deep_used)
     note = f"deep model asked: {route['reason']}" if route.get("moved_up_from") else ""
     return finish(status, note, doc,
                   plans=len(answer.get("plans") or []),
                   participation=len(answer.get("participation") or []),
                   criteria=len(answer.get("performance_criteria") or []),
+                  errors=n_err, warnings=len(flags) - n_err, flags=_flag_text(flags),
                   model=route.get("model", ""), moved_up="yes" if route.get("moved_up_from") else "",
                   prompt_tokens=tokens.prompt, completion_tokens=tokens.completion,
                   cached=cached, **sel)
+
+
+def status_of(plans: bool, errors: int, deep_used: bool) -> str:
+    """ok: a plan and no error-level check. A problem the deep model was asked about is
+    final (no_plans, ok_with_errors); one it was not asked about yet is *_unconfirmed
+    and asked again on the next run."""
+    if not plans:
+        return "no_plans" if deep_used else "no_plans_unconfirmed"
+    if errors:
+        return "ok_with_errors" if deep_used else "check_errors_unconfirmed"
+    return "ok"
+
+
+def _flag_text(flags) -> str:
+    return "; ".join(f"{k} {v}" for k, v in lti_checks.summary(flags).items())
 
 
 def summary_row(doc: dict) -> dict:
@@ -235,10 +267,13 @@ def summary_row(doc: dict) -> dict:
     answer = doc.get(meta.get("section_key", ""), {})
     sel = meta.get("selection") or {}
     plans = has_plans(answer)
+    checks = doc.get("_checks") or {}
     return {"company_id": meta.get("company_id"), "company_name": meta.get("company"),
             "country": meta.get("country"), "match_type": meta.get("match_type"),
-            "status": "ok" if plans else ("no_plans" if meta.get("pro_confirmed_empty")
-                                          else "no_plans_unconfirmed"),
+            "status": status_of(plans, meta.get("check_errors") or 0,
+                                (meta.get("route") or {}).get("tier") == "deep"),
+            "errors": meta.get("check_errors"), "warnings": meta.get("check_warnings"),
+            "flags": "; ".join(f"{k} {v}" for k, v in (checks.get("summary") or {}).items()),
             "source_file": meta.get("source_file"), "fiscal_year": meta.get("year"),
             "method": sel.get("method"), "pages_selected": len(sel.get("selected_pages") or []),
             "total_pages": sel.get("total_pages"), "plans": len(answer.get("plans") or []),
@@ -459,7 +494,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def _progress(row: dict, n: int, total: int) -> None:
     extra = (f" {row.get('plans', 0)} plan(s), {row.get('participation', 0)} participation, "
-             f"{row.get('criteria', 0)} criteria" if row.get("status") == "ok" else "")
+             f"{row.get('criteria', 0)} criteria" if row.get("plans") else "")
+    if row.get("flags"):
+        extra += f" [{row['flags']}]"
     print(f"[{n}/{total}] {row.get('company_name')}: {row.get('status')}{extra}"
           + (f" ({row['note']})" if row.get("note") else ""), flush=True)
 

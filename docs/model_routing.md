@@ -55,7 +55,7 @@ An easy task may run on **small** only after it passes the agreement check: on a
 | pay | `pay`: pay per role, with page images | standard | deep | no executive pay found |
 | pay | `opportunities`: STI/LTI targets | standard | deep | a plan stated but no target found |
 | pay_roles | `pay_roles`: pay per role from reports on disk | standard | deep | no pay line found (not in a gap-fill run) |
-| lti | `lti`: plans, participation, criteria | standard | deep | no plans found, or the LTI checks fail |
+| lti | `lti`: plans, participation, criteria | standard | deep | no plans found, or an error-level LTI check (`lti_checks`: plan links, weights, the No LTIP rules); warnings never move up |
 
 The easy tasks have a ceiling of standard. So today they cost exactly what they did
 before routing, and they never use up the company's one deep call before the main
