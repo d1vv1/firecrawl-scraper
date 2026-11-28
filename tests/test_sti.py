@@ -171,3 +171,24 @@ def test_run_json(env):
     run = json.loads((env.dir / "run.json").read_text(encoding="utf-8"))
     assert run["kind"] == "sti" and run["sources"] == ["remuneration", "annual"]
     assert run["section_key"] == "RemunerationBenchmark"
+
+
+def test_a_failed_check_asks_the_deep_model(env):
+    broken = json.loads(json.dumps(WITH_STI))
+    broken["plans"][0]["max_pct_of_salary"] = 60              # percent form
+    env.answers[("Acme-Remuneration", STD)] = broken
+    env.answers[("Acme-Remuneration", DEEP)] = WITH_STI
+    env.run("--only", "acme")
+    assert env.calls == [("Acme-Remuneration", STD), ("Acme-Remuneration", DEEP)]
+    meta = env.doc("acme")["_extraction_meta"]
+    assert meta["route"]["reason"].startswith("STI check: ratio_percent_form")
+    assert meta["check_errors"] == 0 and env.rows()["acme"]["status"] == "ok"
+
+
+def test_warnings_never_ask_again(env):
+    na = json.loads(json.dumps(WITH_STI))
+    na["criteria"][0]["paid_max_level"] = "N/A"
+    env.answers[("Acme-Remuneration", STD)] = na
+    env.run("--only", "acme")
+    assert env.calls == [("Acme-Remuneration", STD)]
+    assert env.doc("acme")["_checks"]["summary"] == {"na_as_text": 1}

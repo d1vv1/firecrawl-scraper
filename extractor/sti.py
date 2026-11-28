@@ -14,7 +14,7 @@ The LTI runner (extractor.lti) with the handover's remuneration benchmark schema
   - a plan is found when the answer has at least one STI row (the schema also returns
     the report's LTI plans; they are kept, labelled LTI);
   - the deep model is asked once when no STI plan is found or an error-level check
-    fails (the checks come in step 5).
+    fails (sti_checks: plan links, weights, ratios in percent form).
 
 Output, per run in output/sti/<run_id>/: companies/<id>.json ({"RemunerationBenchmark":
 {...}, "_extraction_meta": {...}, "_checks": {...}}), summary.csv, run.json; the same
@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from .config import OUTPUT_DIR
 from .lti import Kind, main as _main
-from . import sti_schema, sti_sections
+from . import sti_checks, sti_schema, sti_sections
 
 RUNS_DIR = OUTPUT_DIR / "sti"
 VARIANTS = {"benchmark": (sti_schema.RemunerationExtraction, sti_schema.INSTRUCTION,
@@ -38,8 +38,8 @@ def sti_plans(answer: dict | None) -> bool:
 
 
 def checks(answer: dict, text: str | None, year: int | None, variant: str) -> list:
-    """The STI checks (sti_checks, step 5). None yet."""
-    return []
+    """The STI checks (sti_checks): error-level ones send the answer to the deep model."""
+    return sti_checks.check(answer, text, year, variant)
 
 
 def _find(report: dict, source: str, company: str, country: str, locator: bool):
