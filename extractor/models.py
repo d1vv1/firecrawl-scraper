@@ -68,6 +68,7 @@ TASKS: dict[str, Task] = {
     "board_columns": Task("standard", "map a board pay table's columns", ceiling="standard"),
     "requote": Task("standard", "find the passage as printed for a quote", ceiling="standard"),
     "lti_pages": Task("standard", "pick the LTI pages from a page digest", ceiling="standard"),
+    "sti_pages": Task("standard", "pick the STI pages from a page digest", ceiling="standard"),
     # standard: many values read from selected pages; deep when the check fails
     "financials": Task("standard", "financial figures"),
     "qualitative": Task("standard", "revenue model, business structure"),
@@ -76,6 +77,7 @@ TASKS: dict[str, Task] = {
     "opportunities": Task("standard", "STI/LTI targets and maximums"),
     "pay_roles": Task("standard", "pay per role from a report on disk"),
     "lti": Task("standard", "LTI plans, participation, performance criteria"),
+    "sti": Task("standard", "STI (and LTI) plans and criteria from a remuneration report"),
     "ocr": Task("standard", "copy the text of scanned pages from their images",
                 ceiling="standard"),
 }

@@ -8,7 +8,7 @@ governance. Three stages, cheapest first:
 
   1 "keyword"  multilingual keyword scoring per page, boosted by PDF bookmarks (no AI)
   2 "llm"      when scoring is not confident: one AI call over a per-page digest
-               (models task "lti_pages", small tier; standard once if it picks nothing)
+               (models task "lti_pages", standard tier)
   3 "full"     the whole report, trimmed to MAX_SECTION_CHARS
 
 Copied word for word from the handover: the limits, the keyword and bookmark tables, the
@@ -245,11 +245,12 @@ def pages_to_markdown(pages: list[PageText]) -> str:
 # Stage 1 -- keyword scoring
 # ============================================================================
 
-def _compile_terms(language: str) -> list[tuple[re.Pattern, str, int]]:
+def _compile_terms(language: str, keywords: dict | None = None
+                   ) -> list[tuple[re.Pattern, str, int]]:
     """Word-boundary regexes for the EN list plus the report's language list."""
     terms: dict[str, int] = {}
     for lang in ("EN", *(language or "EN").upper().split("+")):
-        for term, weight in _KEYWORDS.get(lang, []):
+        for term, weight in (keywords or _KEYWORDS).get(lang, []):
             terms[term] = max(weight, terms.get(term, 0))
     compiled = []
     for term, weight in terms.items():
@@ -262,9 +263,11 @@ def score_pages(
     pages: list[PageText],
     language: str,
     bookmarks: list[tuple[int, str, int]],
+    keywords: dict | None = None,
+    toc_patterns: list[str] | None = None,
 ) -> tuple[dict[int, int], dict[str, int]]:
     """Keyword score per page plus total hit counts per term."""
-    compiled = _compile_terms(language)
+    compiled = _compile_terms(language, keywords)
     scores: dict[int, int] = {}
     hits: dict[str, int] = {}
 
@@ -283,7 +286,7 @@ def score_pages(
     total = len(pages)
     for i, (_lvl, title, start) in enumerate(bookmarks):
         t = title.lower()
-        if not any(p in t for p in _TOC_PATTERNS):
+        if not any(p in t for p in (toc_patterns or _TOC_PATTERNS)):
             continue
         end = total
         for _lvl2, _t2, next_start in bookmarks[i + 1:]:
@@ -323,9 +326,11 @@ def select_by_keywords(
     pages: list[PageText],
     language: str,
     bookmarks: list[tuple[int, str, int]],
+    keywords: dict | None = None,
+    toc_patterns: list[str] | None = None,
 ) -> tuple[list[tuple[int, int]], SelectionMeta]:
     """Stage 1. Returns ([], meta) when the scoring is not confident."""
-    scores, hits = score_pages(pages, language, bookmarks)
+    scores, hits = score_pages(pages, language, bookmarks, keywords, toc_patterns)
     selected = sorted(p for p, s in scores.items() if s >= SCORE_THRESHOLD)
 
     # If far too many pages qualify, keep the strongest ones.
@@ -408,8 +413,21 @@ def build_sections_text(
 
 
 # ============================================================================
-# This repo: language, reading, locator, entry point
+# This repo: profiles, language, reading, locator, entry point
 # ============================================================================
+
+@dataclass(frozen=True)
+class Profile:
+    """What the page finder looks for. LTI_PROFILE is the handover's; sti_sections has
+    the STI one."""
+    name: str                       # "lti": cache/lti/<key>/, ltipages_*.json
+    keywords: dict                  # {language: [(term, weight), ...]}
+    toc_patterns: list              # bookmark titles worth a boost
+    locator_instruction: str        # the stage 2 system instruction
+    locator_task: str               # its models task
+
+
+LTI_PROFILE = Profile("lti", _KEYWORDS, _TOC_PATTERNS, _LOCATOR_INSTRUCTION, "lti_pages")
 
 # Keyword languages per country (ISO 3166 alpha-2). EN is always added (score_pages).
 COUNTRY_LANGUAGE = {
@@ -453,21 +471,23 @@ def digest(pages: list) -> str:
                      for p in pages)
 
 
-def select_by_llm(pages: list, company: str, language: str) -> tuple[list[tuple[int, int]], str]:
+def select_by_llm(pages: list, company: str, language: str,
+                  profile: Profile = LTI_PROFILE) -> tuple[list[tuple[int, int]], str]:
     """Stage 2: one AI call over a compact per-page digest. Returns (ranges, note).
     Cached by the prompt and digest, as the other AI answers are."""
     prompt = (f"Company: {company}\nReport language: {language}\n"
               f"Total pages: {len(pages)}\n\nPer-page digest:\n{digest(pages)}")
-    key = hashlib.sha1((_LOCATOR_INSTRUCTION + prompt).encode()).hexdigest()[:16]
-    path = CACHE_DIR / f"ltipages_{key}.json"
+    key = hashlib.sha1((profile.locator_instruction + prompt).encode()).hexdigest()[:16]
+    path = CACHE_DIR / f"{profile.name}pages_{key}.json"
     result = None
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if models.reusable(saved.get("model"), "lti_pages"):
+        if models.reusable(saved.get("model"), profile.locator_task):
             result = SectionRanges.model_validate(saved["ranges"])
     if result is None:
         try:
-            result, route = models.ask("lti_pages", _LOCATOR_INSTRUCTION, prompt, SectionRanges,
+            result, route = models.ask(profile.locator_task, profile.locator_instruction,
+                                       prompt, SectionRanges,
                                        check=lambda r: None if r.ranges else "no pages picked")
         except Exception as exc:  # noqa: BLE001 - the whole report is read instead
             logger.error("LLM locator failed: %s", exc)
@@ -507,8 +527,8 @@ def select_by_llm(pages: list, company: str, language: str) -> tuple[list[tuple[
 
 
 def select_sections(pages: list, language: str = "EN", company: str = "",
-                    bookmarks: list | None = None, use_llm_fallback: bool = True
-                    ) -> tuple[Optional[str], SelectionMeta]:
+                    bookmarks: list | None = None, use_llm_fallback: bool = True,
+                    profile: Profile = LTI_PROFILE) -> tuple[Optional[str], SelectionMeta]:
     """The three stages on pages already read (handover find_lti_sections, minus the
     reading). Returns (sections_text, meta); text None when the pages hold no text."""
     bookmarks = bookmarks or []
@@ -519,11 +539,12 @@ def select_sections(pages: list, language: str = "EN", company: str = "",
         return None, meta
 
     # Stage 1: keyword scoring
-    ranges, meta = select_by_keywords(pages, language, bookmarks)
+    ranges, meta = select_by_keywords(pages, language, bookmarks, profile.keywords,
+                                      profile.toc_patterns)
 
     # Stage 2: LLM locator
     if not ranges and use_llm_fallback:
-        llm_ranges, note = select_by_llm(pages, company, language)
+        llm_ranges, note = select_by_llm(pages, company, language, profile)
         if not llm_ranges and note:     # kept for the audit (the handover dropped it)
             meta.notes = (meta.notes + " | " if meta.notes else "") + f"llm: {note}"
         if llm_ranges:
@@ -544,19 +565,39 @@ def select_sections(pages: list, language: str = "EN", company: str = "",
     return build_sections_text(pages, ranges, meta.page_scores), meta
 
 
-def find_lti_sections(path: str | Path, fmt: str, company: str = "", country: str = "",
-                      use_llm_fallback: bool = True
-                      ) -> tuple[Optional[str], SelectionMeta, str]:
-    """Read one annual report and select its LTI pages. Returns (sections_text, meta,
-    report key); the selection is written to cache/lti/<report key>/ for auditing."""
+def find_sections(path: str | Path, fmt: str, company: str = "", country: str = "",
+                  use_llm_fallback: bool = True, profile: Profile = LTI_PROFILE,
+                  whole: bool = False) -> tuple[Optional[str], SelectionMeta, str]:
+    """Read one report and select its pages for `profile`. `whole`: send the whole
+    report (method "whole") when it fits in MAX_SECTION_CHARS, as the handover's
+    remuneration pipeline did; a longer one has its pages selected. Returns
+    (sections_text, meta, report key); the selection is written to
+    cache/<profile.name>/<report key>/ for auditing."""
     path = Path(path)
     pages, bookmarks, key = read_report(path, fmt)
-    text, meta = select_sections(pages, language_for(country), company, bookmarks,
-                                 use_llm_fallback)
-    audit = CACHE_DIR / "lti" / key
+    text = meta = None
+    if whole and pages and sum(len(p.text.strip()) for p in pages) >= 200:
+        full = pages_to_markdown(pages)
+        if len(full) <= MAX_SECTION_CHARS:
+            text = full
+            meta = SelectionMeta(method="whole", total_pages=len(pages),
+                                 selected_pages=[p.number for p in pages],
+                                 ranges=[(pages[0].number, pages[-1].number)],
+                                 language=language_for(country))
+    if meta is None:
+        text, meta = select_sections(pages, language_for(country), company, bookmarks,
+                                     use_llm_fallback, profile)
+    audit = CACHE_DIR / profile.name / key
     audit.mkdir(parents=True, exist_ok=True)
     (audit / "selection.json").write_text(
         json.dumps(meta.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
     if text is not None:
         (audit / "sections.md").write_text(text, encoding="utf-8")
     return text, meta, key
+
+
+def find_lti_sections(path: str | Path, fmt: str, company: str = "", country: str = "",
+                      use_llm_fallback: bool = True
+                      ) -> tuple[Optional[str], SelectionMeta, str]:
+    """Read one annual report and select its LTI pages (find_sections, LTI profile)."""
+    return find_sections(path, fmt, company, country, use_llm_fallback, LTI_PROFILE)

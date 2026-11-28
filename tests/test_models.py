@@ -70,7 +70,8 @@ def test_foundry_uses_its_one_deployment(monkeypatch):
     assert {models.model_for_tier(t) for t in models.TIERS} == {"gpt-4.1"}
 
 
-EASY = {"sector", "report_identity", "pay_columns", "board_columns", "requote", "lti_pages"}
+EASY = {"sector", "report_identity", "pay_columns", "board_columns", "requote", "lti_pages",
+        "sti_pages"}
 
 
 def test_task_table_is_well_formed():
