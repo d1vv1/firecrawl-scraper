@@ -12,6 +12,9 @@ def no_ai_calls(request, monkeypatch):
     if request.node.fspath.basename == "test_live.py":
         return
 
+    # no moving up to a stronger model unless a test asks for it (tests/test_models.py)
+    monkeypatch.setenv("LLM_NO_ESCALATE", "1")
+
     def refuse(*a, **k):
         raise llm.LLMRefusalError("no AI calls in tests: give the test a fake answer")
     monkeypatch.setattr(llm, "call_llm", refuse)

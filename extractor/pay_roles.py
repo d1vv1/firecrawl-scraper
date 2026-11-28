@@ -50,7 +50,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import llm, pay, ref_roles
+from . import llm, models, pay, ref_roles
 from . import pay_roles_output as output
 from . import pay_roles_prompts as prompts
 from . import pay_roles_tables as tables
@@ -194,6 +194,7 @@ class _Tokens(logging.Handler):
     def __init__(self):
         super().__init__(logging.INFO)
         self.prompt = self.completion = 0
+        self.route: dict | None = None     # which model answered (models.Route.meta)
 
     def emit(self, record):
         if record.msg.startswith("LLM %s:") and len(record.args or ()) == 3:
@@ -381,6 +382,7 @@ def build_request(c: Company, req: Request, ref: ref_roles.RefRoles,
     return origin, chunks, system, user, shown, key
 
 
+@models.company()
 def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) -> dict:
     """One company, start to end. Returns its summary row; writes companies/<id>.json."""
     started = time.monotonic()
@@ -439,7 +441,8 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
               "roles": req.roles, "model": llm.model_name(), "request_key": key,
               "ref_roles_version": ref.version, "image_pages": shown,
               "report": c.report, "annual_file": c.annual_file,
-              "chunk_pages": chunk_pages, "table_check": table_counts, "lines": lines}
+              "chunk_pages": chunk_pages, "table_check": table_counts,
+              "model_route": tokens.route, "lines": lines}
     return finish("ok" if lines else "no_lines", "" if lines else "the AI found no pay line",
                   fiscal_year=fy or "", period_end=answer.get("period_end") or "",
                   lines=len(lines), mapped_auto=count["auto"],
@@ -448,28 +451,38 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
                   completion_tokens=tokens.completion, cached=cached, _detail=detail)
 
 
-def ask(key: str, system: str, user: str, origin, shown: list[int], schema) -> tuple:
+def _no_lines(answer) -> str | None:
+    return None if answer.lines else "no pay line found"
+
+
+def ask(key: str, system: str, user: str, origin, shown: list[int], schema,
+        check=_no_lines) -> tuple:
     """The AI's answer to one request, from the cache when it was asked before.
-    Returns (answer dict, _Tokens, cached)."""
+    Returns (answer dict, _Tokens, cached). `check`: when it names a problem with the
+    standard answer, the deep model is asked once (models.ask)."""
     cache = CACHE_DIR / f"payroles_{key}.json"
     tokens = _Tokens()
     if cache.exists():
         saved = json.loads(cache.read_text(encoding="utf-8"))
-        tokens.prompt = saved.get("prompt_tokens", 0)
-        tokens.completion = saved.get("completion_tokens", 0)
-        return saved["answer"], tokens, True
+        if models.reusable(saved.get("model"), "pay_roles"):
+            tokens.prompt = saved.get("prompt_tokens", 0)
+            tokens.completion = saved.get("completion_tokens", 0)
+            tokens.route = saved.get("route")
+            return saved["answer"], tokens, True
     images = pay.page_images(Path(origin.pdf), shown) if shown else None
     llm_log = logging.getLogger(llm.__name__)
     level = llm_log.level
     llm_log.setLevel(logging.INFO)          # the token line is INFO, whatever the setup
     llm_log.addHandler(tokens)
     try:
-        answer = llm.call_llm(system, user, schema, images=images).model_dump()
+        parsed, route = models.ask("pay_roles", system, user, schema, images=images, check=check)
+        answer = parsed.model_dump()
     finally:
         llm_log.removeHandler(tokens)
         llm_log.setLevel(level)
+    tokens.route = route.meta()
     CACHE_DIR.mkdir(exist_ok=True)
-    cache.write_text(json.dumps({"model": llm.model_name(), "request_key": key,
+    cache.write_text(json.dumps({"model": route.model, "route": route.meta(), "request_key": key,
                                  "prompt_tokens": tokens.prompt,
                                  "completion_tokens": tokens.completion, "answer": answer},
                                 ensure_ascii=False, indent=1), encoding="utf-8")
@@ -671,6 +684,7 @@ def summary_row(doc: dict) -> dict:
     return row
 
 
+@models.company()
 def run_gapfill(doc: dict, req: Request, run_dir: Path, dry_run: bool = False) -> dict:
     """One company of a gap-fill run: its earlier result, with the flagged cells asked again
     (or copied as it is when nothing is flagged)."""
@@ -685,7 +699,7 @@ def run_gapfill(doc: dict, req: Request, run_dir: Path, dry_run: bool = False) -
         doc = json.loads(json.dumps(doc))       # a copy: the earlier run stays as it was
         try:
             answer, tokens, cached = ask(key, system, user, origin, shown,
-                                         prompts.answer_schema("gapfill", []))
+                                         prompts.answer_schema("gapfill", []), check=None)
         except Exception as e:  # noqa: BLE001 - a failed re-ask keeps the first pass
             # (Eukedos: a 274k-token prompt ran out of output room twice). Without this the
             # company's lines dropped out of the gap-fill run.

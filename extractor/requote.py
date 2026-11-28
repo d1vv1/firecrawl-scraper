@@ -23,7 +23,7 @@ from typing import Iterator, Optional
 import openai
 from pydantic import BaseModel
 
-from . import llm
+from . import llm, models
 from .config import CACHE_DIR, fold
 from .sections import Chunk
 from .validate import figure_in_quote
@@ -150,7 +150,13 @@ def repair(facts: BaseModel, origin, name: str, cache_key: str) -> int:
               "chunk_id_given": obj.chunk_id} for i, (label, obj) in enumerate(failing)]
     user = (f"Company legal name: {name}\n\nParts of the text (tables are in markdown):\n\n{body}"
             f"\n\nItems:\n{json.dumps(items, ensure_ascii=False, indent=1)}")
-    answer = _ask(user, cache_key)
+    def check(ans: Requotes) -> str | None:
+        """Move up when the small model placed fewer than half of the quotes."""
+        ok = sum(1 for r in ans.items if r.quote and 0 <= r.id < len(failing)
+                 and sound(failing[r.id][1], origin, r.quote, r.chunk_id))
+        return None if 2 * ok >= len(failing) else f"{ok} of {len(failing)} quotes placed"
+
+    answer = _ask(user, cache_key, check)
     if answer is None:
         return 0
     done = 0
@@ -168,7 +174,7 @@ def repair(facts: BaseModel, origin, name: str, cache_key: str) -> int:
     return done
 
 
-def _ask(user: str, cache_key: str) -> Requotes | None:
+def _ask(user: str, cache_key: str, check=None) -> Requotes | None:
     """The call, cached by everything it was given. None when the AI gave no answer:
     the values then stay as they were."""
     prompt = llm.load_prompt("quote_repair_system")
@@ -176,10 +182,10 @@ def _ask(user: str, cache_key: str) -> Requotes | None:
     path = CACHE_DIR / f"{cache_key}_requote_llm.json"
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if saved.get("digest") == digest:
+        if saved.get("digest") == digest and models.reusable(saved.get("model"), "requote"):
             return Requotes.model_validate(saved["answer"])
     try:
-        answer = llm.call_llm(prompt, user, Requotes)
+        answer, route = models.ask("requote", prompt, user, Requotes, check=check)
     except llm.StructuredOutputsUnsupportedError:
         raise
     except (openai.OpenAIError, llm.LLMRefusalError) as e:
@@ -187,7 +193,7 @@ def _ask(user: str, cache_key: str) -> Requotes | None:
                     str(e)[:150])
         return None
     CACHE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps({"digest": digest, "model": llm.model_name(),
+    path.write_text(json.dumps({"digest": digest, "model": route.model, "route": route.meta(),
                                 "answer": answer.model_dump()}, ensure_ascii=False, indent=1),
                     encoding="utf-8")
     return answer

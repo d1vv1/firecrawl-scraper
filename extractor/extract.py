@@ -5,7 +5,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 
-from . import llm
+from . import llm, models
 from .schemas import (UNIT_MULTIPLIERS, FinancialsResult, MoneyFigure,
                       QualitativeResult)
 from .sections import Chunk, is_statement_table
@@ -58,6 +58,14 @@ def tagged_figure(tag) -> MoneyFigure:
                        chunk_id=None, not_found_reason=None)
 
 
+def _financials_problem(fin: FinancialsResult, tags: dict) -> str | None:
+    """Move up when the report gave neither revenue nor total assets (and no XBRL tag
+    stands in for them): a financial report should state at least one of the two."""
+    missing = [k for k in ("revenue", "total_assets")
+               if k not in tags and getattr(fin, k).value is None]
+    return "no revenue and no total assets found" if len(missing) == 2 else None
+
+
 def extract(legal_name: str, source_url: str, financial_chunks: list[Chunk],
             qualitative_chunks: list[Chunk], tags: dict | None = None,
             period_end: str | None = None, qualitative: bool = True) -> Extraction:
@@ -73,11 +81,12 @@ def extract(legal_name: str, source_url: str, financial_chunks: list[Chunk],
                                **{k: tagged_figure(tags[k]) for k in _FIGURES})
     else:
         log.info("LLM call 1/2: financials (%d chunks)", len(financial_chunks))
-        fin = llm.call_llm(llm.load_prompt("financials_system"),
-                           build_user_prompt(legal_name, source_url, financial_chunks,
-                                             [c.id for c in financial_chunks
-                                              if is_statement_table(c.text)]),
-                           FinancialsResult)
+        fin, _ = models.ask("financials", llm.load_prompt("financials_system"),
+                            build_user_prompt(legal_name, source_url, financial_chunks,
+                                              [c.id for c in financial_chunks
+                                               if is_statement_table(c.text)]),
+                            FinancialsResult,
+                            check=lambda f: _financials_problem(f, tags or {}))
         for k in _FIGURES:
             if k in tags:
                 setattr(fin, k, tagged_figure(tags[k]))
@@ -86,9 +95,9 @@ def extract(legal_name: str, source_url: str, financial_chunks: list[Chunk],
     qual = None
     if qualitative:
         log.info("LLM call 2/2: qualitative (%d chunks)", len(qualitative_chunks))
-        qual = llm.call_llm(llm.load_prompt("qualitative_system"),
-                            build_user_prompt(legal_name, source_url, qualitative_chunks),
-                            QualitativeResult)
+        qual, _ = models.ask("qualitative", llm.load_prompt("qualitative_system"),
+                             build_user_prompt(legal_name, source_url, qualitative_chunks),
+                             QualitativeResult)
     return Extraction(fin, qual, financial_chunks, qualitative_chunks,
                       {k: tags[k].concept for k in _FIGURES if k in tags})
 

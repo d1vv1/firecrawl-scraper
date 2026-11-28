@@ -21,7 +21,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from . import llm
+from . import llm, models
 from .config import CACHE_DIR, PROJECT_ROOT
 from .schemas import SectorPick
 
@@ -58,6 +58,15 @@ def system_prompt() -> str:
     return llm.load_prompt("sector_system").replace("{taxonomy}", lines)
 
 
+def _sector_problem(pick: SectorPick) -> str | None:
+    """Move up when the small model gave no class or one that is not in the taxonomy."""
+    if not pick.code:
+        return "no class picked"
+    if pick.code not in classes():
+        return f"class {pick.code!r} not in the taxonomy"
+    return None
+
+
 def classify(name: str, description: str, segments: list[str]) -> SectorPick:
     """The AI's class for one description, cached by the inputs, prompt and taxonomy."""
     system = system_prompt()
@@ -66,10 +75,13 @@ def classify(name: str, description: str, segments: list[str]) -> SectorPick:
     key = hashlib.sha1((system + user).encode()).hexdigest()[:16]
     path = CACHE_DIR / f"sector_{key}.json"
     if path.exists():
-        return SectorPick.model_validate(json.loads(path.read_text(encoding="utf-8"))["pick"])
-    pick = llm.call_llm(system, user, SectorPick)
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if models.reusable(saved.get("model"), "sector"):
+            return SectorPick.model_validate(saved["pick"])
+    pick, route = models.ask("sector", system, user, SectorPick, check=_sector_problem)
     CACHE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps({"user": user, "model": llm.model_name(), "pick": pick.model_dump()},
+    path.write_text(json.dumps({"user": user, "model": route.model, "route": route.meta(),
+                                "pick": pick.model_dump()},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     return pick
 

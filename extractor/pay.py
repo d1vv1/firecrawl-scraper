@@ -30,7 +30,7 @@ import os
 import re
 from pathlib import Path
 
-from . import llm
+from . import llm, models
 from .apis import Found
 from .config import CACHE_DIR
 from .extract import _QUOTE_NUMBER, _quote_numbers, full_value_quoted, printed_figure
@@ -139,7 +139,8 @@ def ask_pay(name: str, url: str, chunks: list[Chunk], what: str, cache_key: str,
         saved = json.loads(path.read_text(encoding="utf-8"))
         if (saved.get("chunk_ids") == ids and saved.get("prompt") == prompt
                 and saved.get("image_pages", []) == shown
-                and saved.get("image_note") == (IMAGE_NOTE if shown else None)):
+                and saved.get("image_note") == (IMAGE_NOTE if shown else None)
+                and models.reusable(saved.get("model"), "pay")):
             return RemunerationFacts.model_validate(saved["facts"])
     body = "\n\n".join(f'<chunk id="{c.id}">\n{c.text.strip()}\n</chunk>' for c in chunks)
     user = (f"Company legal name: {name}\nSource: {url}\n\nExcerpts from {what} (tables are "
@@ -154,13 +155,24 @@ def ask_pay(name: str, url: str, chunks: list[Chunk], what: str, cache_key: str,
     if images:
         log.info("Pay: showing PDF page(s) %s as images", ", ".join(map(str, shown)))
         user += IMAGE_NOTE.format(pages=", ".join(map(str, shown)))
-    facts = llm.call_llm(prompt, user, RemunerationFacts, images=images or None)
+    facts, route = models.ask("pay", prompt, user, RemunerationFacts, images=images or None,
+                              check=lambda f: None if f.roles else "no executive pay found")
     CACHE_DIR.mkdir(exist_ok=True)
     path.write_text(json.dumps({"chunk_ids": ids, "prompt": prompt, "image_pages": shown,
                                 "image_note": IMAGE_NOTE if shown else None,
-                                "model": llm.model_name(), "facts": facts.model_dump()},
+                                "model": route.model, "route": route.meta(),
+                                "facts": facts.model_dump()},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     return facts
+
+
+def opportunity_problem(o: Opportunities) -> str | None:
+    """Move up when the text says a plan exists but no target was found for it."""
+    for plan, field in (("sti", "sti_target"), ("lti", "lti_target")):
+        if getattr(o, f"{plan}_plan").exists and not any(
+                getattr(i, field).value is not None for i in o.items):
+            return f"{plan.upper()} plan stated but no target found"
+    return None
 
 
 def ask_opportunities(name: str, url: str, chunks: list[Chunk], roles: list[str], what: str,
@@ -176,15 +188,18 @@ def ask_opportunities(name: str, url: str, chunks: list[Chunk], roles: list[str]
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
         if (saved.get("chunk_ids") == ids and saved.get("prompt") == prompt
-                and saved.get("roles") == roles):
+                and saved.get("roles") == roles
+                and models.reusable(saved.get("model"), "opportunities")):
             return Opportunities.model_validate(saved["facts"])
     body = "\n\n".join(f'<chunk id="{c.id}">\n{c.text.strip()}\n</chunk>' for c in chunks)
     user = (f"Company legal name: {name}\nSource: {url}\n\nExecutive roles disclosed: "
             f"{'; '.join(roles)}\n\nExcerpts from {what} (tables are in markdown):\n\n{body}")
-    facts = llm.call_llm(prompt, user, Opportunities)
+    facts, route = models.ask("opportunities", prompt, user, Opportunities,
+                              check=opportunity_problem)
     CACHE_DIR.mkdir(exist_ok=True)
     path.write_text(json.dumps({"chunk_ids": ids, "prompt": prompt, "roles": roles,
-                                "model": llm.model_name(), "facts": facts.model_dump()},
+                                "model": route.model, "route": route.meta(),
+                                "facts": facts.model_dump()},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     return facts
 

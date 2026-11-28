@@ -30,6 +30,7 @@ from firecrawl import PaymentRequiredError, UnauthorizedError
 
 from .config import CACHE_DIR, OUTPUT_DIR, PROJECT_ROOT, ConfigError, clean_name, load_settings, slugify
 from .firecrawl_client import FirecrawlClient
+from . import models
 from .llm import StructuredOutputsUnsupportedError
 from .pipeline import identify_lei, run
 from .monday import load_golden, pick_sample, write_sample, write_table
@@ -434,6 +435,7 @@ def _worker_init(workers: int) -> None:
     wikidata._MIN_INTERVAL_S *= workers
 
 
+@models.company()
 def process_company(c: Company, force: bool, per_company_cap: int,
                     qualitative: bool = True) -> dict:
     """Run one company, waiting out internet outages. Returns

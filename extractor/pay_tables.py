@@ -29,7 +29,7 @@ import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import llm
+from . import llm, models
 from .config import CACHE_DIR
 from .extract import printed_figure
 from .schemas import ColumnMap, LtiAmount, PayAmount, RemunerationFacts, RolePay
@@ -179,14 +179,19 @@ def map_columns(grid: Grid, name: str, page_text: str = "") -> ColumnMap:
     key = hashlib.sha1(f"{prompt}\n{text}\n{page}".encode()).hexdigest()[:16]
     path = CACHE_DIR / f"paytable_{key}.json"
     if path.exists():
-        return ColumnMap.model_validate(json.loads(path.read_text(encoding="utf-8"))["map"])
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if models.reusable(saved.get("model"), "pay_columns"):
+            return ColumnMap.model_validate(saved["map"])
     user = (f"Company: {name}\n\nPDF page {grid.page} as text, for the table's caption, year "
             f"and unit (its tables may be garbled here):\n\n{page}\n\nThe table, by row and "
             f"column number:\n\n{text}")
-    m = llm.call_llm(prompt, user, ColumnMap)
+    width = grid.width()
+    m, route = models.ask("pay_columns", prompt, user, ColumnMap,
+                          check=lambda m: mapping_problem(m, width) if m.is_pay_table else None)
     CACHE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps({"page": grid.page, "grid": text, "model": llm.model_name(),
-                                "map": m.model_dump()}, ensure_ascii=False, indent=1),
+    path.write_text(json.dumps({"page": grid.page, "grid": text, "model": route.model,
+                                "route": route.meta(), "map": m.model_dump()},
+                               ensure_ascii=False, indent=1),
                     encoding="utf-8")
     return m
 

@@ -72,7 +72,7 @@ import httpx
 import openai
 from firecrawl import PaymentRequiredError
 
-from . import apis, edgar, fx, listing, llm, pay, pay_tables, requote, sector
+from . import apis, edgar, fx, listing, llm, models, pay, pay_tables, requote, sector
 from . import fields as selection
 from . import gcs
 from .apis import Found
@@ -685,6 +685,17 @@ def _user_prompt(name: str, url: str, chunks: list[Chunk], what: str,
             + (f"\n\n{only.strip()}" if only else ""))
 
 
+# Facts every annual report states. When the standard answer misses more than half of
+# those asked for, the deep model is asked again for the missing ones only.
+CORE_FACTS = ("revenue", "total_assets", "legal_name", "fiscal_year_end", "reporting_currency")
+
+
+def core_missing(facts: DataPointFacts, wanted: list[str] | None) -> list[str]:
+    asked = [k for k in CORE_FACTS if wanted is None or k in wanted]
+    missing = [k for k in asked if getattr(facts, k).value is None]
+    return missing if asked and 2 * len(missing) > len(asked) else []
+
+
 def ask(name: str, url: str, chunks: list[Chunk], what: str, cache_key: str,
         wanted: list[str] | None = None) -> DataPointFacts:
     """The data-point LLM call, cached by the document, the chunks it was given and the
@@ -694,14 +705,27 @@ def ask(name: str, url: str, chunks: list[Chunk], what: str, cache_key: str,
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
         if (saved.get("chunk_ids") == ids and saved.get("wanted") == wanted
-                and saved.get("prompt") == llm.load_prompt("datapoints_system")):
+                and saved.get("prompt") == llm.load_prompt("datapoints_system")
+                and models.reusable(saved.get("model"), "datapoints")):
             return DataPointFacts.model_validate(saved["facts"])
-    facts = llm.call_llm(llm.load_prompt("datapoints_system"),
-                         _user_prompt(name, url, chunks, what, wanted), DataPointFacts)
+    system = llm.load_prompt("datapoints_system")
+    facts, route = models.ask("datapoints", system, _user_prompt(name, url, chunks, what, wanted),
+                              DataPointFacts)
+    missing = core_missing(facts, wanted) if "annual report" in what else []
+    if missing:
+        again = models.retry("datapoints", system, _user_prompt(name, url, chunks, what, missing),
+                             DataPointFacts, from_model=route.model,
+                             reason=f"core facts not found: {', '.join(missing)}")
+        if again:
+            for k in missing:
+                if getattr(again[0], k).value is not None:
+                    setattr(facts, k, getattr(again[0], k))
+            route = again[1]
     CACHE_DIR.mkdir(exist_ok=True)
     path.write_text(json.dumps({"chunk_ids": ids, "wanted": wanted,
                                 "prompt": llm.load_prompt("datapoints_system"),
-                                "model": llm.model_name(), "facts": facts.model_dump()},
+                                "model": route.model, "route": route.meta(),
+                                "facts": facts.model_dump()},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     return facts
 
@@ -1970,6 +1994,7 @@ def year_of_report(result: dict, origin: Origin | None, have: list[Found]) -> li
                   retrieved_at=result.get("extracted_at") or "")]
 
 
+@models.company()
 def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS,
             error: str | None = None, flags: set | None = None,
             meter: dict | None = None, use_apis: bool = True) -> list[Found]:

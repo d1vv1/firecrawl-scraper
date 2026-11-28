@@ -42,7 +42,7 @@ def answers(monkeypatch, tmp_path):
     given: dict[int, tuple] = {}
     calls = []
 
-    def call_llm(system, user, schema, images=None):
+    def call_llm(system, user, schema, images=None, **kw):
         calls.append(user)
         return requote.Requotes(items=[requote.Requote(id=i, quote=q, chunk_id=c)
                                        for i, (q, c) in given.items()])

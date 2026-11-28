@@ -47,7 +47,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from . import llm, pay, pay_tables
+from . import llm, models, pay, pay_tables
 from .config import CACHE_DIR
 from .schemas import MappedRow, Unit
 
@@ -92,6 +92,21 @@ class TableRow:
     used: bool = field(default=False, compare=False)
 
 
+def board_problem(m: BoardColumnMap, width: int) -> str | None:
+    """Why a board mapping can't be used (the same rules as _rows), or None. A table that
+    is not a board pay table is a fine answer, not a problem."""
+    if not m.is_board_table:
+        return None
+    if not m.rows:
+        return "a board table with no rows mapped"
+    used = [c for f in BOARD_FIELDS for c in getattr(m, f)] + ([m.total] if m.total is not None else [])
+    if len(used) != len(set(used)):
+        return "a column is mapped to two fields"
+    if any(not 0 <= c < width for c in used):
+        return "a column number is outside the table"
+    return None
+
+
 def map_board(grid: pay_tables.Grid, name: str, page_text: str = "") -> BoardColumnMap:
     """The board mapping call, cached like pay_tables.map_columns."""
     prompt = llm.load_prompt("pay_columns_board_system")
@@ -100,14 +115,19 @@ def map_board(grid: pay_tables.Grid, name: str, page_text: str = "") -> BoardCol
     key = hashlib.sha1(f"{prompt}\n{text}\n{page}".encode()).hexdigest()[:16]
     path = CACHE_DIR / f"boardtable_{key}.json"
     if path.exists():
-        return BoardColumnMap.model_validate(json.loads(path.read_text(encoding="utf-8"))["map"])
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if models.reusable(saved.get("model"), "board_columns"):
+            return BoardColumnMap.model_validate(saved["map"])
     user = (f"Company: {name}\n\nPDF page {grid.page} as text, for the table's caption, year "
             f"and unit (its tables may be garbled here):\n\n{page}\n\nThe table, by row and "
             f"column number:\n\n{text}")
-    m = llm.call_llm(prompt, user, BoardColumnMap)
+    width = grid.width()
+    m, route = models.ask("board_columns", prompt, user, BoardColumnMap,
+                          check=lambda m: board_problem(m, width))
     CACHE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps({"page": grid.page, "grid": text, "model": llm.model_name(),
-                                "map": m.model_dump()}, ensure_ascii=False, indent=1),
+    path.write_text(json.dumps({"page": grid.page, "grid": text, "model": route.model,
+                                "route": route.meta(), "map": m.model_dump()},
+                               ensure_ascii=False, indent=1),
                     encoding="utf-8")
     return m
 

@@ -24,6 +24,7 @@ Writes output/<name>_companies.csv (and, with --collect, <name>_datapoints.csv).
 import argparse
 import csv
 import hashlib
+import json
 import logging
 import re
 import sys
@@ -34,7 +35,7 @@ from pathlib import Path
 import httpx
 
 from . import lei as gleif
-from . import llm, ocr
+from . import llm, models, ocr
 from .config import CACHE_DIR, OUTPUT_DIR, fold, slugify
 from .documents import ANNUAL_TITLE
 from .output_checks import isin_ok, lei_ok
@@ -196,6 +197,17 @@ def by_identifiers(pages: list[Page]) -> tuple[gleif.LeiRecord | None, list[str]
 
 # --- the AI fallback -----------------------------------------------------------------------
 
+def _identity_problem(got: ReportIdentity) -> str | None:
+    """Move up when a report's cover gave no company or no year."""
+    if got.document_type == "other":
+        return None
+    if not got.legal_name:
+        return "no company on the cover"
+    if not got.fiscal_year:
+        return "no fiscal year on the cover"
+    return None
+
+
 def by_cover(pages: list[Page]) -> ReportIdentity:
     """One AI call on the first pages: whose report, which country, which kind. Cached
     by the text and the prompt, so the same files cost nothing again."""
@@ -203,10 +215,17 @@ def by_cover(pages: list[Page]) -> ReportIdentity:
     prompt = llm.load_prompt("report_identity_system")
     path = CACHE_DIR / f"identity_{hashlib.sha1((prompt + text).encode()).hexdigest()[:16]}.json"
     if path.exists():
-        return ReportIdentity.model_validate_json(path.read_text(encoding="utf-8"))
-    got = llm.call_llm(prompt, text, ReportIdentity)
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if "identity" not in saved:                 # saved before routing: the answer only
+            saved = {"model": None, "identity": saved}
+        if models.reusable(saved.get("model"), "report_identity"):
+            return ReportIdentity.model_validate(saved["identity"])
+    got, route = models.ask("report_identity", prompt, text, ReportIdentity,
+                            check=_identity_problem)
     CACHE_DIR.mkdir(exist_ok=True)
-    path.write_text(got.model_dump_json(), encoding="utf-8")
+    path.write_text(json.dumps({"model": route.model, "route": route.meta(),
+                                "identity": got.model_dump()}, ensure_ascii=False),
+                    encoding="utf-8")
     return got
 
 
