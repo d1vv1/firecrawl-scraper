@@ -9,9 +9,11 @@ non-executive: the board fee (the basic fee for sitting on the board,
 including the chair's or vice chair's fee); committee fees go to
 `committee_fees`. Leave out benefits, holiday-pay adjustments, allowances
 and salary additions (e.g. a fixed salary addition paid instead of
-pension): those belong to benefits or pension_allowance, or nowhere. Only
-if the table gives no separate base figure, give the combined one and name
-what it includes in `includes`.
+pension): those belong to benefits or pension_allowance, or nowhere. A
+combined figure is allowed only when the report prints it as ONE number;
+then name what it includes in `includes`. Never add two printed cells
+yourself (a fee as director and a salary for executive work): give the
+main cell and list the other, with its figure, in `includes`.
 
 ### committee_fees
 For a board member: the fees for board committee work (audit,

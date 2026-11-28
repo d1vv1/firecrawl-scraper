@@ -6,6 +6,7 @@ deployment doesn't support them we stop; we never fall back to parsing free text
 
 import base64
 import logging
+import os
 from functools import lru_cache
 from typing import TypeVar
 
@@ -122,12 +123,14 @@ def _user_content(user_prompt: str, images: list[bytes] | None):
 
 
 def _parse(client: OpenAI, deployment: str, system_prompt: str, user_prompt: str,
-           schema: type[T], images: list[bytes] | None = None):
+           schema: type[T], images: list[bytes] | None = None, reasoning: str | None = None):
     """temperature=0 for repeatable extractions. Some models (reasoning models)
     reject the parameter; then we retry once without it and remember that."""
     kwargs = dict(model=deployment, response_format=schema,
                   messages=[{"role": "system", "content": system_prompt},
                             {"role": "user", "content": _user_content(user_prompt, images)}])
+    if reasoning:
+        kwargs["reasoning_effort"] = reasoning
     if deployment not in _no_temperature:
         try:
             return client.chat.completions.parse(temperature=0, **kwargs)
@@ -137,6 +140,47 @@ def _parse(client: OpenAI, deployment: str, system_prompt: str, user_prompt: str
             log.info("Deployment %s doesn't accept temperature; retrying without", deployment)
             _no_temperature.add(deployment)
     return client.chat.completions.parse(**kwargs)
+
+
+# Reasoning cap (29 Nov 2026). A thinking model can spend its whole output budget on
+# reasoning and return nothing (gemini-2.5-flash on QinetiQ and N. Varveris: 63k and 66k
+# reasoning tokens, LengthFinishReasonError, the same at temperature 0 on every retry).
+# Such a call is asked again with less reasoning: "medium", then "low". LLM_REASONING_EFFORT
+# (low / medium / high) caps every call from the start; empty = the model's default.
+REASONING_STEPS = ("medium", "low")
+
+
+def _reasoning_ok(deployment: str) -> bool:
+    """Models that take reasoning_effort: Gemini on Vertex, and OpenAI reasoning models."""
+    d = deployment.lower()
+    return "gemini" in d or d.startswith(("o1", "o3", "o4", "gpt-5"))
+
+
+def _parse_capped(client: OpenAI, deployment: str, system_prompt: str, user_prompt: str,
+                  schema: type[T], images: list[bytes] | None = None):
+    """_parse with the reasoning cap: the standing LLM_REASONING_EFFORT, and on running out
+    of output a retry with less reasoning."""
+    standing = (os.getenv("LLM_REASONING_EFFORT") or "").strip().lower() or None
+    if standing and not _reasoning_ok(deployment):
+        standing = None
+    try:
+        return _parse(client, deployment, system_prompt, user_prompt, schema, images, standing)
+    except openai.LengthFinishReasonError as e:
+        if not _reasoning_ok(deployment):
+            raise
+        # only steps below the standing cap ("high" or none: medium, then low)
+        steps = [s for s in REASONING_STEPS if standing not in REASONING_STEPS
+                 or REASONING_STEPS.index(s) > REASONING_STEPS.index(standing)]
+        last = e
+        for effort in steps:
+            log.warning("LLM %s ran out of output (%s); asking again with reasoning_effort=%s",
+                        deployment, type(last).__name__, effort)
+            try:
+                return _parse(client, deployment, system_prompt, user_prompt, schema, images,
+                              effort)
+            except openai.LengthFinishReasonError as again:
+                last = again
+        raise last
 
 
 _backoff = wait_exponential(multiplier=2, min=5, max=65)
@@ -180,7 +224,7 @@ def call_llm(system_prompt: str, user_prompt: str, schema: type[T],
     if model:
         deployment = resolve_model(model)
     try:
-        completion = _parse(client, deployment, system_prompt, user_prompt, schema, images)
+        completion = _parse_capped(client, deployment, system_prompt, user_prompt, schema, images)
     except openai.BadRequestError as e:
         msg = str(e).lower()
         if any(k in msg for k in ("response_format", "json_schema", "structured output")):

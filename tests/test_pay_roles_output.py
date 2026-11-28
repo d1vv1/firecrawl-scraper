@@ -257,3 +257,84 @@ def test_unscale_sets_a_pre_multiplied_value_back_to_the_printed_figure():
         assert not out.unscale(cell)
     m = {"value": 1500000.0, "printed": "EUR 1,5", "unit": "millions"}
     assert out.unscale(m) and m["value"] == 1.5
+
+
+# --- check_printed / relabel_units (docs/md_conversion_issues.md, 29 Nov) ---------------------
+
+def test_check_printed_keeps_a_printed_figure():
+    for c in ({"value": 258.7, "printed": "258,7"},                 # decimal comma
+              {"value": 8187193.0, "printed": "8.187.193"},         # dots group thousands
+              {"value": 88666.16, "printed": "88.666,16"},
+              {"value": -250.0, "printed": "(250)"},
+              {"value": 0.0, "printed": "—"},                        # a dash read as 0 stays
+              {"value": 45000.0, "printed": "45,000"}):
+        assert out.check_printed(c) is None and c["value"] is not None
+
+
+def test_check_printed_blanks_added_or_foreign_values():
+    cases = [{"value": 53.0, "printed": "16\n37"},                   # Bertrandt: 16 + 37
+             {"value": 1347.0, "printed": "373"},                    # DWS: award parts added
+             {"value": 61.0, "printed": "20|5|9|5|22"},              # Liontrust: committees
+             {"value": 1375.0, "printed": "1,375,000 euros"},        # Acciona: divided by 1000
+             {"value": 66.67, "printed": "200%"}]                    # AJ Bell: worked out
+    for c in cases:
+        assert out.check_printed(c) == "value_not_printed", c
+        assert c["value"] is None and c["not_printed_value"] is not None
+
+
+def test_check_printed_takes_a_unit_printed_with_the_figure():
+    c = {"value": 20000000.0, "printed": "£20m", "unit": None}
+    assert out.check_printed(c) == "unit_from_printed"
+    assert c["value"] == 20 and c["unit"] == "millions"
+    k = {"value": 66000.0, "printed": "€ 66 mila", "unit": None}
+    assert out.check_printed(k) == "unit_from_printed" and k["value"] == 66 and k["unit"] == "thousands"
+
+
+def _item(f, value, printed, unit="thousands", role="non_executive_director", unit_printed=None):
+    return {"line": {f: {"value": value, "printed": printed, "unit": unit,
+                         "unit_printed": unit_printed, "currency_printed": "€"},
+                     "is_aggregate": False},
+            "mapping": {"role_code": role, "role_detail": role}}
+
+
+def test_relabel_units_fixes_a_unit_from_another_table():
+    # FACC: a board fee table in full euros read with the next table's "EUR thousand"
+    fee = _item("base_salary", 45000.0, "45,000")
+    small = _item("meeting_fees", 2400.0, "2,400")      # not 10x over: R3, same printed unit
+    exe = _item("base_salary", 2850.0, "2.850", role="ceo")   # a real EUR thousand figure
+    assert out.relabel_units([fee, small, exe], "AT") == 2
+    assert fee["line"]["base_salary"]["unit"] == "units"
+    assert fee["line"]["base_salary"]["unit_from_ai"] == "thousands"
+    assert small["line"]["meeting_fees"]["unit"] == "units"
+    assert exe["line"]["base_salary"]["unit"] == "thousands"
+
+
+def test_relabel_units_leaves_groups_and_plausible_values():
+    group = _item("total", 947000.0, "947.000", role="executive_management_group")
+    group["line"]["is_aggregate"] = True
+    sek = _item("base_salary", 15000.0, "15,000", role="ceo")   # SEB: SEK 15m is real
+    sek["line"]["base_salary"]["currency_printed"] = "SEK"
+    assert out.relabel_units([group, sek], "SE") == 0
+
+
+def test_review_flags_the_blanked_and_relabelled_cells():
+    item = _item("base_salary", 45000.0, "45,000")
+    item["line"]["committee_fees"] = {"value": 53.0, "printed": "16\n37", "unit": "thousands"}
+    out.check_printed_line(item["line"])
+    out.relabel_units([item], "AT")
+    item.update(pay_line_id="x", quote_check={})
+    item["line"]["printed_title"] = "Member"
+    item["mapping"].update(mapping_source="auto", mapping_confidence="high")
+    kinds = {(f.kind, f.field, f.gap) for f in out.check_company(
+        {"company_id": "c", "company_name": "C", "lines": [item], "status": "ok"})}
+    assert ("value_not_printed", "committee_fees", True) in kinds
+    assert ("unit_relabelled", "base_salary", False) in kinds
+
+
+def test_check_printed_accepts_the_same_full_amount_rounded():
+    # Banca Ifis: "14,111" read as 14.1 in a EUR thousand table is EUR 14,111 either way
+    c = {"value": 14.1, "printed": "14,111", "unit": "thousands"}
+    assert out.check_printed(c) is None and c["value"] == 14.1
+    # but not when the unit is units (Acciona: 1,375,000 stored as 1,375)
+    a = {"value": 1375.0, "printed": "1,375,000 euros", "unit": "units"}
+    assert out.check_printed(a) == "value_not_printed"

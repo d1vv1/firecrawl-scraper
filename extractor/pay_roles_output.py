@@ -135,7 +135,11 @@ def comparison_year(quote: str | None, fiscal_year: int | None) -> bool:
 
 CURRENCY_WORDS = {"€": "EUR", "eur": "EUR", "euro": "EUR", "euros": "EUR", "eura": "EUR",
                   "ευρώ": "EUR", "$": "USD", "us$": "USD", "usd": "USD", "£": "GBP",
-                  "gbp": "GBP", "kr": "KR", "kr.": "KR", "chf": "CHF", "fr.": "CHF"}
+                  "gbp": "GBP", "kr": "KR", "kr.": "KR", "chf": "CHF", "fr.": "CHF",
+                  "teur": "EUR", "keur": "EUR", "euroa": "EUR", "ευρω": "EUR", "ευρώ": "EUR",
+                  "pound sterling": "GBP", "pounds sterling": "GBP", "sterling": "GBP",
+                  "swiss francs": "CHF", "francs suisses": "CHF", "franken": "CHF",
+                  "schweizer franken": "CHF", "tchf": "CHF", "kchf": "CHF"}
 
 
 def currency_code(printed: str | None) -> str:
@@ -172,6 +176,115 @@ def unscale(cell) -> bool:
 def unscale_line(line: dict) -> int:
     """unscale every cell of one AI line; the number of cells changed."""
     return sum(unscale(c) for c in line.values() if isinstance(c, dict))
+
+
+# A unit printed with the figure itself ("€0.854 million", "66 mila", "£20m").
+_PRINTED_SCALE = [
+    (re.compile(r"milli?on|millones|milioni|milh(?:ão|ões)|\bmio\b|\bmn\b|\d\s?m\b", re.I),
+     "millions", 1_000_000),
+    (re.compile(r"thousand|\bmila\b|\bmil\b|tausend|\btsd\b|\d\s?k\b", re.I), "thousands", 1_000),
+]
+
+
+def check_printed(cell) -> str | None:
+    """The value must be a figure printed in `printed` (docs/md_conversion_issues.md, 29 Nov).
+    Run after unscale. When the AI added cells ("16 | 37" stored as 53), took a figure from
+    another cell, or divided or multiplied it, the value is moved to `not_printed_value` and
+    blanked, so the cell is flagged and asked again rather than sent. A figure printed with
+    its own unit word and stored in full ("€20m" as 20000000) becomes 20, unit millions.
+    A printed dash or nil read as 0 stays. Returns what was done, or None."""
+    if not isinstance(cell, dict) or cell.get("value") is None or not cell.get("printed"):
+        return None
+    from .pay_tables import parse_figure
+    printed = str(cell["printed"])
+    figures = [p for p in (parse_figure(t) for t in _NUMBER.findall(printed)) if p is not None]
+    if not figures:
+        return None
+    v = float(cell["value"])
+    if any(abs(abs(v) - abs(p)) <= 0.005 * max(1.0, abs(p)) for p in figures):
+        return None
+    # the same amount in full units, rounded: "14,111" read as 14.1 in a thousands table
+    # (an Italian "14,111" can be 14.111 thousand or 14,111 units: either way EUR 14,111)
+    k = SCALE.get(cell.get("unit") or "")
+    if k and any(p and abs(abs(v) * k - abs(p)) <= 0.01 * abs(p) for p in figures):
+        return None
+    for pattern, unit, k in _PRINTED_SCALE:
+        if pattern.search(printed):
+            for p in figures:
+                if p and abs(abs(v) - abs(p) * k) <= 0.005 * abs(v):
+                    cell["scaled_by_ai"] = cell["value"]
+                    cell["value"], cell["unit"] = p, unit
+                    return "unit_from_printed"
+    cell["not_printed_value"] = cell["value"]
+    cell["value"] = None
+    return "value_not_printed"
+
+
+def check_printed_line(line: dict) -> int:
+    """check_printed on every cell of one AI line; the number of cells blanked."""
+    return sum(check_printed(c) == "value_not_printed" for c in line.values() if isinstance(c, dict))
+
+
+# Size limits for one person, in USD (as correct_values.py, 28 Nov). Approximate rates are
+# enough: a relabel needs the figure to be 10x over the limit in the table's unit.
+SIZE_LIMIT_USD = {"base_salary": 6e6, "committee_fees": 5e5, "meeting_fees": 3e5,
+                  "benefits": 1e6, "pension": 3e6, "pension_allowance": 1e6, "sti_paid": 15e6,
+                  "sti_deferred": 15e6, "lti_vested": 4e7, "lti_granted": 4e7,
+                  "other_pay": 15e6, "total": 6e7}
+BOARD_SIZE_LIMIT_USD = {"base_salary": 2e6, "lti_vested": 1e6, "lti_granted": 1e6}
+USD_PER = {"EUR": 1.08, "GBP": 1.27, "CHF": 1.13, "SEK": 0.095, "NOK": 0.093, "DKK": 0.145,
+           "ISK": 0.0072, "USD": 1.0, "PLN": 0.25, "CZK": 0.043, "HUF": 0.0027}
+COUNTRY_CURRENCY = {**{c: "EUR" for c in ("AT", "BE", "DE", "ES", "FI", "FR", "GR", "IE", "IT",
+                                           "LU", "NL", "PT", "CY", "MT", "EE", "LV", "LT")},
+                    "GB": "GBP", "CH": "CHF", "LI": "CHF", "SE": "SEK", "NO": "NOK",
+                    "DK": "DKK", "IS": "ISK", "PL": "PLN", "CZ": "CZK", "HU": "HUF"}
+BOARD_ROLE_CODES = {"board_chair", "board_vice_chair", "non_executive_director",
+                    "supervisory_board_member", "board_group", "employee_representative",
+                    "senior_independent_director", "audit_committee_chair",
+                    "remuneration_committee_chair", "nomination_committee_chair",
+                    "committee_chair_member", "former_board_member", "deputy_board_member"}
+
+
+def relabel_units(lines: list[dict], country: str | None) -> int:
+    """A "thousands" or "millions" unit taken from another table (docs/md_conversion_issues.md
+    D3: FACC's fee table in full euros read with the next table's "EUR thousand").
+      R2  one person's figure is 10x over the size limit in the stated unit, but between 100
+          and the limit as full units -> unit "units";
+      R3  the same printed unit in the same report, a figure over the limit in that unit and
+          under it as full units -> the same fix.
+    The AI's unit is kept as `unit_from_ai`. Totals of a group are left alone. Returns the
+    number of cells relabelled."""
+    relabelled: set[tuple] = set()
+    n = 0
+    for second_pass in (False, True):
+        for item in lines:
+            line, m = item["line"], item.get("mapping") or {}
+            if line.get("is_aggregate"):
+                continue
+            board = (m.get("role_code") in BOARD_ROLE_CODES
+                     or m.get("role_detail") in BOARD_ROLE_CODES)
+            for f, usd_limit in SIZE_LIMIT_USD.items():
+                c = line.get(f)
+                if not filled(c) or c.get("unit") not in SCALE or c.get("form") in (
+                        "number_of_instruments", "accounting_expense"):
+                    continue
+                rate = (USD_PER.get(currency_code(c.get("currency_printed")))
+                        or USD_PER.get(COUNTRY_CURRENCY.get((country or "").upper(), "")))
+                if not rate:
+                    continue
+                lim = BOARD_SIZE_LIMIT_USD.get(f, usd_limit) if board else usd_limit
+                v, k = abs(float(c["value"])), SCALE[c["unit"]]
+                key = (c.get("unit_printed"), c["unit"])
+                r2 = v * k * rate > 10 * lim and 100 <= v * rate <= lim
+                r3 = second_pass and key in relabelled and v >= 1000 and v * rate <= lim < v * k * rate
+                if r2 or r3:
+                    relabelled.add(key)
+                    c["unit_from_ai"] = c["unit"]
+                    c["unit"] = "units"
+                    c["unit_note"] = ("R2: figure only plausible in full units" if r2 else
+                                      "R3: same printed unit as an R2 fix in this report")
+                    n += 1
+    return n
 
 
 def filled(cell) -> bool:
@@ -281,6 +394,13 @@ def check_company(doc: dict) -> list[Finding]:
         fy = fiscal_year_int(doc.get("fiscal_year"), doc.get("period_end"))
         for f in FIELDS:
             cell = line.get(f)
+            if isinstance(cell, dict) and cell.get("not_printed_value") is not None:
+                add(item, "value_not_printed", f"the AI gave {_num(cell['not_printed_value'])} "
+                    f"but printed {cell.get('printed')!r}: not one printed figure (added cells, "
+                    "another cell, or worked out); blanked", f, True)
+            if filled(cell) and cell.get("unit_from_ai"):
+                add(item, "unit_relabelled", f"{cell.get('printed')}: unit {cell['unit_from_ai']} "
+                    f"-> units ({cell.get('unit_note')})", f, False)
             if not filled(cell):
                 continue
             if item.get("quote_check", {}).get(f) in (False, "missing"):
@@ -396,7 +516,8 @@ def fact_row(doc: dict, item: dict, run_id: str, flags: list[str]) -> dict:
 
 def evidence_rows(doc: dict, item: dict) -> list[dict]:
     line, m = item["line"], item["mapping"]
-    pages = doc.get("chunk_pages", {})
+    # a line merged in from another run (combined dataset) carries that run's chunk pages
+    pages = item.get("chunk_pages") or doc.get("chunk_pages", {})
     out = []
     for name, f in FIELDS.items():
         cell = line.get(name)

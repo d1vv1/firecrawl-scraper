@@ -27,7 +27,31 @@ are often damaged. Expect these faults and read past them:
 - A table that runs over a gap, a page break or a long wrapped label can be
   cut into two tables. The second part then shows its first data row as if
   it were the header row. Treat that "header" as a data row and use the
-  column headers of the first part.
+  column headers of the first part. The same holds when the PDF repeats the
+  header on the next page: page furniture (a page number, "Annual Report
+  2025", "continued", "Table of contents") can be mixed into that repeated
+  header ("Positio<br>Table of | n Name"); read it as the first part's
+  header. A table cut this way keeps the first part's unit.
+- A word can be cut over two cells ("Compen|si", "full-tim|e equivalent"):
+  the column boundary is then shifted, so line the figures up with the
+  header by counting columns from the right.
+- A figure can be cut over two cells: "786." followed by "655", or "280."
+  followed by "000", is ONE figure (786.655, read as 786655). A year header
+  cut as "2024/" + "2025" is ONE column (2024/2025).
+- A footnote marker is not a figure: "0 (2)", "4,980,927<br>(3)",
+  "45<sup>1</sup>" are 0, 4980927 and 45. When one cell holds two real
+  figures ("925<br>€68.450"), give null and quote both in `includes`.
+- Separators can be mixed or broken. Read a figure with the separators the
+  rest of its column and the report's language use: "29.500" in a column
+  of "33,500" is 29500; "8.187.193" is 8187193, never 8187.193. A figure
+  with broken separators ("31 00,0", "29 500,") cannot be read: null, with
+  the printed text in `includes`.
+- A table can come out as plain text (no "|", names run together:
+  "BeguinOlivier Administrateurnon-exécutif 6.000 4 6.000"), and a chart
+  can come out as a row of axis figures. Use such figures only when each one
+  can be tied to one person and one column; otherwise null.
+- Characters can be lost and show as "�", often the currency sign. "�" is
+  not a currency: take the currency from the table's header or caption.
 - A header that wraps over two lines can lose its second line, or two
   neighbouring columns can be merged into one cell ("Fixed salary
   Benefits" over "1 050 120"). Use the column order of the other rows and
@@ -52,7 +76,21 @@ rather than guess, and say why in `includes`.
   "tkr", "TSEK", "SEK thousand", "T€", "MNOK", "EUR", "in thousands of
   euros". `unit` is the scale that unit stands for (tkr, TSEK, T€, "000" ->
   thousands; MSEK, MNOK, "mio." -> millions; a plain currency -> units).
+- The unit belongs to ONE table. Take it from this table's header, its
+  caption or the line just above it, never from another table on the page
+  or earlier in the report: a board-fee table printed "45,000" next to an
+  executive table "in € thousand" is in full euros. If this table prints no
+  unit, give `unit` "units" and say "no unit printed for this table" in
+  `includes`. A figure in running text ("1,375,000 euros", "€0.854
+  million") has the unit printed with it: 1375000 units, 0.854 millions.
+  Never divide or multiply a figure to make it fit a unit.
 - `currency_printed` is the currency as printed: "SEK", "kr", "€", "EUR".
+- ONE cell per field, never a sum. When the report prints a field in two or
+  more cells (a fee as director and a salary for executive work; a
+  committee chair fee and a committee membership fee; "8 | 5"), do not add
+  them: give the main cell as `value`, and name the others with their
+  figures in `includes`. `printed` is always the one cell `value` is read
+  from, so `value` is exactly `printed` read as a number.
 - Never convert currencies, never add, subtract, multiply, annualise or work
   out a figure. Every value is ONE number printed in its quote. If the text
   gives a value only in parts (two awards with no total) or only as a
@@ -139,4 +177,8 @@ too, either as columns ("2025 | 2024") or as rows: one row per person and
 year ("Jane Doe | 2025 | 550 | 662" then "| 2024 | 535 | 545"), or a 2024
 block under the 2025 one. Every figure and quote must come from the most
 recent year's column or row; a quote that shows the comparison year is
-wrong.
+wrong. Where every person has a "Prior year" (or "2024") row under their
+current row, the current row is the one above it, often in bold; a "—" in
+the current row is the current figure, even when the prior-year row has
+one. A policy table that sets fee levels for the next year ("fees for
+FY26: Chair £138,375") is not pay for the year.

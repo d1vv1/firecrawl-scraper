@@ -424,9 +424,11 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
     lines = []
     for line in answer.get("lines", []):
         output.unscale_line(line)          # values as printed, never pre-multiplied
+        output.check_printed_line(line)    # a value that is not a printed figure is blanked
         lines.append({"pay_line_id": pay_line_id(c.company_id, fy, line),
                       "mapping": map_role(ref, line, c.country, cdp_ids), "line": line,
                       "quote_check": quote_checks(line, texts)})
+    output.relabel_units(lines, c.country)  # a unit taken from another table (R2/R3)
     chunk_pages = {str(ch.id): ch.pages for ch in chunks}
     table_counts = (tables.check_lines(c.company_name, fy, lines, origin, chunks, chunk_pages)
                     if req.tables else {})
@@ -580,13 +582,17 @@ def table_check(run_dir: Path) -> dict[str, int]:
 
 def fix_scale(run_dir: Path) -> dict[str, int]:
     """Set values the AI multiplied by the table's unit back to the printed figure
-    (pay_roles_output.unscale), in an existing run, and rewrite its files. No AI call."""
+    (pay_roles_output.unscale), blank values that are not a printed figure (check_printed)
+    and relabel units taken from another table (relabel_units), in an existing run, and
+    rewrite its files. No AI call."""
     cells = companies = 0
     for path in sorted((run_dir / "companies").glob("*.json")):
         if path.name.endswith(".error.json"):
             continue
         doc = json.loads(path.read_text(encoding="utf-8"))
-        n = sum(output.unscale_line(it["line"]) for it in doc.get("lines", []))
+        n = sum(output.unscale_line(it["line"]) + output.check_printed_line(it["line"])
+                for it in doc.get("lines", []))
+        n += output.relabel_units(doc.get("lines", []), doc.get("country"))
         if n:
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
             cells += n
@@ -666,7 +672,9 @@ def merge_gaps(doc: dict, answer: dict, gaps: list[prompts.Gap], texts: dict[int
         new["previous"] = {k: old.get(k) for k in keys} if old else None
         new["gapfill_note"] = f"rechecked: {asked[key].reason}"
         output.unscale(new)
+        output.check_printed(new)
         item["line"][key[1]] = new
+        output.relabel_units([item], doc.get("country"))
         item.setdefault("quote_check", {}).pop(key[1], None)
         grade = output.quote_grade(new.get("quote"), new.get("printed"), new.get("chunk_id"), texts)
         if grade is not None:

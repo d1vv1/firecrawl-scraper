@@ -74,6 +74,26 @@ class TestAnswerModels:
         assert "never the\n  person's name" in base or "never the person's name" in base
         assert "as rows" in base                        # comparison year as rows
 
+    def test_prompt_md_conversion_rules(self):
+        # docs/md_conversion_issues.md section 4: one rule per damage pattern
+        base = " ".join(llm.load_prompt("pay_base_system").split())
+        for phrase in ("keeps the first part's unit",           # split table keeps its unit
+                       "counting columns from the right",       # word cut over two cells
+                       "is ONE figure (786.655",                # figure cut over two cells
+                       "A footnote marker is not a figure",
+                       "8187193, never 8187.193",               # separators
+                       "can come out as plain text",            # flattened table / chart
+                       "is not a currency",                     # lost characters
+                       "The unit belongs to ONE table",
+                       "Never divide or multiply a figure",
+                       "ONE cell per field, never a sum",
+                       '"Prior year"',
+                       "is not pay for the year"):              # policy fee table
+            assert phrase in base, phrase
+        fields = " ".join(llm.load_prompt("pay_fields").split())
+        assert "Never add two printed cells" in fields
+        assert "give the combined one" not in fields             # the old base_salary rule
+
     def test_by_field_model_has_only_those_fields(self):
         line = answer_model(["base_salary"]).model_fields["lines"].annotation.__args__[0]
         assert "base_salary" in line.model_fields and "pension" not in line.model_fields
