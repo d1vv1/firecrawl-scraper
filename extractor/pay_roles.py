@@ -548,6 +548,10 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
         return finish("dry_run", f"{len(chunks)} chunk(s), {len(shown)} image page(s)"
                       + (f"; {target}" if target else ""), prompt_tokens=est)
 
+    if c.report.get("format") in ("html", "xhtml") and report_listing(origin.pages):
+        return finish("report_listing", "selected Markdown lists remuneration disclosures "
+                      "but does not contain the pay report")
+
     answer, tokens, cached = ask(key, system, user, origin, shown,
                                  prompts.answer_schema(req.mode,
                                                        prompts.fields_for(req.mode, req.fields)))
@@ -585,6 +589,17 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
                   mapped_suggestion=count["suggestion"], unmapped=count["unmapped"],
                   cells=cells, prompt_tokens=tokens.prompt,
                   completion_tokens=tokens.completion, cached=cached, _detail=detail)
+
+
+def report_listing(pages) -> bool:
+    """Recognize short filing indexes with dated remuneration document entries."""
+    text = "\n".join(page.text for page in pages)
+    if len(text) > 8000 or any(row.count("|") >= 3 for row in text.splitlines()):
+        return False
+    entries = re.findall(
+        r"(?im)^.*(?:relazione.*remunerazion|remuneration report).*"
+        r"\((?:pubblicato|published)\s+\d{1,2}[/-]\d{1,2}[/-]\d{4}\)", text)
+    return len(entries) >= 2
 
 
 def _no_lines(answer) -> str | None:

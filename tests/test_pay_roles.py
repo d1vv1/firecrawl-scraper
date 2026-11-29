@@ -512,3 +512,12 @@ class TestMapRoleNov29:
         assert "proposed membership title" in m["note"]
         ln = line("Member of the Management Board", suggested="ceo")   # an agreed title stands
         assert pr.map_role(ref, ln, "NL", set())["role_detail"] == "exco_member"
+
+def test_report_listing_distinguishes_index_from_pay_table():
+    from extractor.scraper import Page
+
+    index = ("Relazione sulla remunerazione Sezione I (pubblicato 26/03/2026)\n"
+             "Relazione sulla remunerazione Sezione II (pubblicato 26/03/2026)")
+    assert pr.report_listing([Page(1, index)])
+    assert not pr.report_listing([Page(1, index + "\n|Name|CEO|Salary|")])
+    assert not pr.report_listing([Page(1, "Executive report\nCEO salary")])

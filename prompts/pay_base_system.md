@@ -146,6 +146,15 @@ and statutory auditors, and board totals.
   "aggregate" exactly when `is_aggregate` is true; "not_disclosed" when the
   text says the role exists but does not give its pay (then all pay fields
   are null and `quote` is the sentence that says so).
+- Check the reporting-year column and dated footnotes for each former holder.
+  A person who left before the reporting period and appears only in a prior-year
+  comparison is out of scope. Keep any separately disclosed current-year payment
+  for a former holder distinct from service in the current year. A dash in the
+  current-year column does not establish service.
+- When a person holds concurrent titles, read the footnotes before creating
+  separate rows. If a chair supplement is included in the same person's CEO
+  compensation, keep one individual executive pay row with the printed CEO
+  title. Keep genuinely distinct role periods and separately disclosed pay.
 - `period_coverage`: "joined_in_year", "left_in_year" or "joined_and_left"
   when the text says the person started or left the role during the year
   (a former CEO, a new CFO from 1 June); "full_year" when nothing in the text
