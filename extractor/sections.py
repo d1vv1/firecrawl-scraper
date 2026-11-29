@@ -117,6 +117,10 @@ REMUNERATION = [
     "variable vergütung", "höchste vergütung", "pensionskasse", "vorsorge",
     "rapport de rémunération", "conseil d'administration", "direction générale",
     "rémunération", "prévoyance", "rapporto di remunerazione", "consiglio di amministrazione",
+    # Greek reports (29 Nov 2026: Greek ESEF annual reports gave 0-3 pay excerpts)
+    "αμοιβές", "αμοιβή", "αποδοχές", "έκθεση αποδοχών", "πολιτική αποδοχών",
+    "διοικητικού συμβουλίου", "διευθύνων σύμβουλος", "εκτελεστικά μέλη", "μπόνους",
+    "σταθερές αποδοχές", "μεταβλητές αποδοχές", "παροχές",
 ]
 GEOGRAPHY = [
     "geographical information", "geographic information", "geographical areas",
