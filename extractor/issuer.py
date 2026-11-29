@@ -135,4 +135,23 @@ def match(report_name: str | None, names: list[str | None]) -> str:
         return VARIANT                       # initials: SEB
     if any(_non_latin(n) and words(n)[0] == report[0] for n in known):
         return VARIANT                       # "Mevaco Metallurgical ..." for "MEVACO ΜΕΤΑΛΛΟΥΡΓΙΚΗ ..."
+    if _renamed(report, known, vocab, spelled):
+        return VARIANT                       # the former name with a word of the new one
     return OTHER
+
+
+def _renamed(report: list[str], known: list[str], vocab: set[str], spelled: list[str]) -> bool:
+    """The report opens with the first two words of one of the company's names and has
+    another of its words: Euronext Athens's report as "HELLENIC EXCHANGES-ATHENS STOCK
+    EXCHANGE S.A." (former name "Hellenic Exchanges S.A. Holding ..."), but not "Great
+    Southern Development Commission" for Great Southern Copper."""
+    if len(report) < 3:
+        return False
+    lead = [_stem(w, vocab) for w in report[:2]]
+    for n in known:
+        name = words(n)
+        stems = {_stem(w, vocab) for w in name}
+        if len(name) >= 2 and [_stem(w, vocab) for w in name[:2]] == lead and any(
+                _own_word(w, vocab, spelled) and _stem(w, vocab) not in stems for w in report[2:]):
+            return True
+    return False

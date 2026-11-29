@@ -24,6 +24,8 @@ def test_notes_map_to_codes():
             Failure.WEBSITE_NOT_FOUND,
         "not found in: GLEIF, ESMA FIRDS (annual-report route failed: ReportNotFoundError: none)":
             Failure.REPORT_NOT_FOUND,
+        "not found: the annual report was not read (OtherCompanysReport: check: the report "
+        "says the company is in GB, the company list says DE)": Failure.REPORT_NOT_FOUND,
         "not found in: GLEIF, company documents (none usable found)": Failure.DOCUMENTS_NOT_FOUND,
         "not found in: GLEIF, company documents (skipped: Firecrawl is out of credits)":
             Failure.CREDITS_EXHAUSTED,

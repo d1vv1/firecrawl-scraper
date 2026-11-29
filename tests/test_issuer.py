@@ -11,6 +11,8 @@ from extractor.issuer import OTHER, SAME, VARIANT, match
 
 # (the report's legal name, the company's names: input, GLEIF legal name, GLEIF other names)
 ANOTHER_ISSUER = [
+    ("Great Southern Development Commission", ["GREAT SOUTHERN COPPER PLC", "GREAT SOUTHERN COPPER LIMITED"]),
+    ("ATHENS EXCHANGE CLEARING HOUSE S.A.", ["Euronext Athens Holding S.A.", "Hellenic Exchanges S.A. Holding, Clearing Settlement & Registry"]),
     ("ABB Finance B.V.", ["ABB Ltd", "ABB Ltd", "ABB AG", "ABB SA"]),
     ("Telefónica Emisiones, S.A.", ["Telefónica, S.A.", "TELEFONICA SA"]),
     ("Lufthansa Technik Aktiengesellschaft", ["LUFTHANSA AG VNA O.N.", "Deutsche Lufthansa Aktiengesellschaft"]),
@@ -63,6 +65,8 @@ OWN_NAME = [
 # the company's name and more, its initials, or a Greek name in a Latin translation: the
 # company's own unless the report's country says otherwise
 LONGER_FORM = [
+    ("HELLENIC EXCHANGES-ATHENS STOCK EXCHANGE S.A.",          # renamed in 2025
+     ["Euronext Athens Holding S.A.", "Hellenic Exchanges S.A. Holding, Clearing Settlement & Registry"]),
     ("BRØNDBYERNES I.F. FODBOLD A/S", ["Brondbyernes IF"]),
     ("Samhällsbyggnadsbolaget i Norden AB (publ)", ["Samhällsbyggnadsbolag B"]),
     ("EVS Broadcast Equipment SA", ["EVS", "EVS"]),

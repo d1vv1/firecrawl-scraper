@@ -124,6 +124,8 @@ _ROUTE = {
     "NeedsOCRError": Failure.DOCUMENT_UNREADABLE,
     "ScannedPDFError": Failure.DOCUMENT_UNREADABLE,
     "DownloadError": Failure.DOCUMENT_UNREADABLE,
+    # only another issuer's report was found (datapoints.identity_check): not a network error
+    "OtherCompanysReport": Failure.REPORT_NOT_FOUND,
     "CertificateVerifyError": Failure.NETWORK_ERROR,
     "ConnectTimeout": Failure.NETWORK_ERROR,
     "ConnectError": Failure.NETWORK_ERROR,
