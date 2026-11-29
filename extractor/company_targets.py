@@ -271,9 +271,21 @@ def build(args: argparse.Namespace) -> int:
     write_csv(pack / "inputs" / "find_report.csv", runs["find_report"], tcols)
     if before:
         write_csv(pack / "inputs" / "before.csv", before, list(before[0]))
-    log = pack / "issues_log.csv"
-    if not log.exists():
-        write_csv(log, [], ["date", "run", "company_id", "company_name", "field", "kind", "detail", "action"])
+    today = dt.date.today().isoformat()
+    build_issues = []
+    for t in targets:
+        if "LEI differs" in t["matched_by"]:
+            build_issues.append([today, "build", t["company_id"], t["company_name"], "lei", "lei_mismatch",
+                                 t["matched_by"], "check which LEI is right; fix the required list or our data"])
+        elif t["matched_by"] == "none":
+            build_issues.append([today, "build", t["company_id"], t["company_name"], "", "not_in_combined",
+                                 "no earlier data found: every missing field is asked", "none"])
+        if t["run"] == "find_report" or t["fields_after_report_found"]:
+            build_issues.append([today, "build", t["company_id"], t["company_name"],
+                                 t["fields_after_report_found"] or t["fields"], "no_annual_report",
+                                 "report fields needed but no annual report on disk",
+                                 "find the annual report (report_library / sources workbook), then rebuild"])
+    append_issues(pack / "issues_log.csv", build_issues, "build")
     meta = {"built": dt.datetime.now().isoformat(timespec="seconds"),
             "sources": {k: str(v) for k, v in sources.items()},
             "counts": {k: len(v) for k, v in runs.items()}, "companies": len(targets),
