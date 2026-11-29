@@ -6,6 +6,7 @@ PDF parsing costs ~1 credit per page). Only HTML reports go through Firecrawl.
 
 import hashlib
 import logging
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -169,23 +170,75 @@ def download(url: str) -> tuple[bytes, str | None]:
 
 # --- conversion ---------------------------------------------------------------
 
+def pdf_fast() -> bool:
+    """PDF_FAST_PAGES=1: long PDFs get the layout conversion only on their pay pages."""
+    return os.getenv("PDF_FAST_PAGES", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# Words that mark a page about pay, in the report languages (lower case, no accents needed:
+# matched against the page's plain text, case-insensitive).
+PAY_PAGE_WORDS = re.compile(
+    r"remunera|compensation|compensi|retribuci|emolument|vergütung|verguetung|bezoldiging|"
+    r"beloning|ersättning|ersattning|godtgj|godtgør|vederlag|palkki|palkitsemis|αποδοχ|αμοιβ|"
+    r"key management|dirigenti con responsabilit|alta direcci|board fee|directors' fee|"
+    r"honorar|arvode|sindac|conselho fiscal|aufsichtsrat|verwaltungsrat|vorstand|"
+    r"salary|salaries|bonus|pension", re.I)
+FAST_MIN_PAGES = int(os.getenv("PDF_FAST_MIN_PAGES", "60"))   # shorter PDFs: convert in full
+FAST_MIN_HITS = 3          # pay words a page needs to count as a pay page
+FAST_NEIGHBOURS = 1        # pages kept either side of a pay page (tables over a page break)
+
+
+def pay_pages(doc, texts: list[str]) -> list[int]:
+    """0-based pages to convert in full: pages with FAST_MIN_HITS pay words, the pages of
+    table-of-contents entries about pay, and FAST_NEIGHBOURS pages either side."""
+    n = len(texts)
+    keep = {i for i, t in enumerate(texts) if len(PAY_PAGE_WORDS.findall(t)) >= FAST_MIN_HITS}
+    toc = doc.get_toc(simple=True) or []
+    for k, (_lvl, title, start) in enumerate(toc):
+        if start >= 1 and PAY_PAGE_WORDS.search(title or ""):
+            end = next((s for _l, _t, s in toc[k + 1:] if s > start), start + 1)
+            keep.update(range(start - 1, min(end - 1, start + 29, n)))   # at most 30 pages
+    out = set()
+    for i in keep:
+        out.update(range(max(0, i - FAST_NEIGHBOURS), min(n, i + FAST_NEIGHBOURS + 1)))
+    return sorted(out)
+
+
 def pdf_to_pages(pdf_path: Path) -> list[Page]:
     import pymupdf
     import pymupdf4llm
 
     doc = pymupdf.open(pdf_path)
-    log.info("Converting %d-page PDF to markdown locally (this can take a few minutes)",
-             doc.page_count)
+    selected = None
+    if pdf_fast() and doc.page_count >= FAST_MIN_PAGES:
+        # the layout conversion costs ~1-2.5 s a page; plain text ~15 ms. A long annual
+        # report gets the layout conversion only on its pay pages; every other page keeps
+        # its plain text, so page numbers, quotes and the chunk choice still see the whole
+        # report (27 Nov 2026: Banco BPM, 1,236 pages -> 109 pay pages)
+        texts = [p.get_text() for p in doc]
+        selected = pay_pages(doc, texts)
+        log.info("Fast PDF: layout conversion of %d of %d pages (pay pages), plain text for "
+                 "the rest", len(selected), doc.page_count)
+    else:
+        log.info("Converting %d-page PDF to markdown locally (this can take a few minutes)",
+                 doc.page_count)
+    kwargs = {"page_chunks": True, "show_progress": False}
+    if selected is not None:
+        kwargs["pages"] = selected
     try:
-        chunks = pymupdf4llm.to_markdown(doc, page_chunks=True, use_ocr=False,
-                                         show_progress=False)
+        chunks = pymupdf4llm.to_markdown(doc, use_ocr=False, **kwargs) if selected != [] else []
     except TypeError:  # legacy (non-layout) engine has no use_ocr option
-        chunks = pymupdf4llm.to_markdown(doc, page_chunks=True, show_progress=False)
+        chunks = pymupdf4llm.to_markdown(doc, **kwargs) if selected != [] else []
     pages = []
     for i, ch in enumerate(chunks):
         meta = ch.get("metadata", {})
-        number = meta.get("page_number") or meta.get("page") or i + 1
+        number = meta.get("page_number") or meta.get("page") or (
+            selected[i] + 1 if selected is not None else i + 1)
         pages.append(Page(int(number), ch.get("text", "")))
+    if selected is not None:
+        done = {p.number for p in pages}
+        pages += [Page(i + 1, texts[i]) for i in range(doc.page_count) if i + 1 not in done]
+        pages.sort(key=lambda p: p.number)
     return pages
 
 

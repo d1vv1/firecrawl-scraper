@@ -23,7 +23,7 @@ from . import ocr
 from .config import CACHE_DIR, OUTPUT_DIR
 from .datapoints import Origin, _now, from_pay
 from .scraper import (NeedsOCRError, check_not_scanned, markdown_to_pages, pages_to_markdown,
-                      pdf_to_pages)
+                      pdf_fast, pdf_to_pages)
 from .sections import split_chunks
 
 log = logging.getLogger(__name__)
@@ -36,6 +36,8 @@ def pdf_origin(pdf: Path) -> tuple[Origin, str]:
     """The PDF as the document the pay route reads, and its cache key. The text is
     cached by the file's contents, so a second run reads no PDF and asks no AI."""
     key = "pdf_" + hashlib.sha1(pdf.read_bytes()).hexdigest()[:16]
+    if pdf_fast():                  # pay pages only in layout: its own cache, never mixed
+        key += "_fast"
     md = CACHE_DIR / f"{key}.md"
     if md.exists():
         pages = markdown_to_pages(md.read_text(encoding="utf-8"))

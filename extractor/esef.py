@@ -150,12 +150,20 @@ def annual_figures(facts: dict, period_end: str) -> dict[str, TaggedFigure]:
     return out if full_year and ("revenue" in out or "total_assets" in out) else {}
 
 
-def latest_annual_filing(lei: str) -> EsefFiling | None:
-    """The newest annual ESEF filing for this LEI, with its tagged figures."""
+def latest_annual_filing(lei: str, year: int | None = None) -> EsefFiling | None:
+    """The newest annual ESEF filing for this LEI, with its tagged figures; with `year`,
+    the newest one whose period ends in that year (a March year-end company's FY2025 is
+    the year to March 2025, though a 2026 filing may be newer)."""
     tried = set()
-    for attrs in list_filings(lei):
+    # newest period first; of one period's filings in several languages, the English one
+    # (HSBC files in English and Chinese)
+    filings = sorted(list_filings(lei), reverse=True, key=lambda a: (
+        a.get("period_end") or "", report_language(a.get("report_url") or a.get("json_url") or "") == "en"))
+    for attrs in filings:
         period_end = attrs.get("period_end")
         if not period_end or period_end in tried or not attrs.get("json_url"):
+            continue
+        if year and not period_end.startswith(str(year)):
             continue
         tried.add(period_end)
         if len(tried) > MAX_FILINGS_TO_TRY:

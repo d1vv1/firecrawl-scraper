@@ -386,6 +386,33 @@ legal words (the kit's slug rules, `extractor/cdp_slug.py`); the file is the one
 folder's `coverage` names for fy2025 (a PDF over an ESEF `.xhtml`). Nothing is written
 to the bucket.
 
+### Reports already on disk (the FY2025 "2025 Reports" folder)
+
+Set `LOCAL_REPORTS_DIR` in `.env` to the unzipped Google Drive folder "2025 Reports" (the
+one with `00_START_HERE.xlsx`), or pass `--local-reports <folder>`. Before a run,
+`python -m extractor.datapoints` looks each company up in that folder's index
+(`extractor/report_library.py`):
+
+- **Found:** its annual and remuneration reports are read from disk as `file:` links
+  (a PDF before the ESEF `.xhtml`/`.html`): no report search, no Firecrawl credits.
+- **Not found:** nothing changes; the reports are searched for with Firecrawl as before.
+  The same goes for a report type the folder lacks (an annual report on disk but no
+  remuneration report: the remuneration report is searched for).
+
+Links already in the input win. A company is matched by its LEI (when the input has one;
+the country is then ignored), else by name and country, ignoring case, accents,
+punctuation and legal forms (AG, ASA, A/S, plc...). Close-but-different names are never
+used: a wrong company's report costs more than a search. The xlsx's Index and Missing
+sheets are converted to `cache/local_reports_index.json`, rebuilt when the xlsx changes.
+`--no-local-reports` turns it off; `--dry-run` shows "report step (file given)" for the
+companies found.
+
+```bash
+python -m extractor.report_library --company "Kuhne Nagel" --country CH   # look a company up
+python -m extractor.report_library --lei 5493008H3828EMEXB082
+python -m extractor.report_library --rebuild-json
+```
+
 ### What a run could not find, and why
 
 At the end of every run, each empty value of the companies it processed gets a failure

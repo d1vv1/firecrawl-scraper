@@ -75,6 +75,7 @@ from firecrawl import PaymentRequiredError
 from . import apis, edgar, fx, listing, llm, models, pay, pay_tables, requote, sector
 from . import fields as selection
 from . import gcs
+from . import report_library
 from .apis import Found
 from .batch import FATAL, Company, _KeepAwake, _setup_logging, _worker_init, process_company
 from .config import CACHE_DIR, OUTPUT_DIR, SCRAPER_VERSION, fold, load_settings
@@ -1692,14 +1693,15 @@ def restore_files(saved: dict[Path, str | None]) -> None:
             p.write_text(text, encoding="utf-8")
 
 
-def find_annual_report(lib: Library, year: int) -> Document | None:
+def find_annual_report(lib: Library, year: int, tries: int = 2) -> Document | None:
     """The company's annual report for `year` among its documents: a candidate dated
     `year` or later (or undated), fetched, and plainly that report (documents.title_year:
     tens of pages, "Annual report 2025" on its cover). A web page that isn't (a reports
-    page) still adds its links, so the second try can be the PDF it links to."""
+    page) still adds its links, so the second try can be the PDF it links to; `tries` > 2 also
+    follows a report's own landing page (ATOSS: reports page -> '2025' page -> PDF)."""
     def recent(cand: Candidate) -> bool:
         return cand.year is None or cand.year >= year
-    for _ in range(2):
+    for _ in range(tries):
         doc = lib.find("annual_report", accept=recent)
         if doc is None:
             return None
@@ -2767,6 +2769,12 @@ def main(argv: list[str] | None = None) -> int:
                         "('Pay Data': the pay fields only; 'Company Data': the company fields only)")
     p.add_argument("--dry-run", action="store_true",
                    help="Show each company's steps and worst-case Firecrawl credits; run nothing")
+    p.add_argument("--local-reports", type=Path,
+                   help="The FY2025 '2025 Reports' folder (default: LOCAL_REPORTS_DIR in .env). "
+                        "A company's reports found there are read from disk; others are "
+                        "searched for with Firecrawl")
+    p.add_argument("--no-local-reports", action="store_true",
+                   help="Ignore the local reports folder: search every report with Firecrawl")
     args = p.parse_args(argv)
 
     OUTPUT_DIR.mkdir(exist_ok=True)
@@ -2783,6 +2791,16 @@ def main(argv: list[str] | None = None) -> int:
         targets = [t for t in targets if t.company.company_id in wanted]
     if args.limit:
         targets = targets[:args.limit]
+    if not args.no_local_reports:
+        root = args.local_reports or report_library.default_root()
+        if root and (Path(root) / report_library.INDEX_FILE).is_file():
+            s = report_library.attach(targets, str(root))
+            print(f"Local reports ({root}): {s['companies']} companies found on disk "
+                  f"({s['annual']} annual, {s['remuneration']} remuneration reports); "
+                  f"{s['not_found']} not there, searched with Firecrawl")
+        elif args.local_reports:
+            print(f"ERROR: {args.local_reports} has no {report_library.INDEX_FILE}", file=sys.stderr)
+            return 1
     nothing = []
     for t in targets:
         required = None if args.ignore_run_required else selection.from_run_required(t.run_required)

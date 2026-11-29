@@ -16,8 +16,14 @@ Lookup, most exact first:
      only, so the collector never reads another company's report.
 If nothing is found, the "Missing" sheet says why.
 
+Markdown: the folder's 00_MD_INDEX.json lists the .md made from each report (pages
+marked <!-- page N -->). Those rows are reports of format 'md' (find(..., formats=['md'])),
+markdown(report) gives the .md of a report file and find_markdown() the .md files only.
+The collector (local_reports/attach) still picks pdf, xhtml or html, never md.
+
     python -m extractor.report_library --company "Kuhne Nagel" --country CH
     python -m extractor.report_library --lei 5493008H3828EMEXB082
+    python -m extractor.report_library --company "Siemens AG" --country DE --md
     python -m extractor.report_library --rebuild-json
 """
 from __future__ import annotations
@@ -116,6 +122,8 @@ class Report:
     period_end: str | None
     drive_link: str | None
     in_scope_28Oct: str | None
+    source_file: str | None = None     # md only: the report file the markdown was made from
+    pages: int | None = None           # md only: pages marked <!-- page N -->
 
 
 @dataclass
@@ -223,11 +231,42 @@ def _update_additions(root: str, change) -> None:
         os.remove(lock)
 
 
+MD_INDEX_FILE = "00_MD_INDEX.json"      # markdown made from the reports (pay_roles runner)
+REVIEW_DIR = "_review"                  # set aside as doubtful: never returned
+
+
+def md_index_mtime(root: str) -> float | None:
+    p = os.path.join(root, MD_INDEX_FILE)
+    return os.path.getmtime(p) if os.path.exists(p) else None
+
+
+def md_rows(root: str) -> list[dict]:
+    """Index rows for the converted markdown (format 'md'), with their own rel_path;
+    rows filed under _review/ are left out."""
+    p = os.path.join(root, MD_INDEX_FILE)
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        rows = json.load(f).get("index", [])
+    out = []
+    for d in rows:
+        rel = (d.get("rel_path") or "").replace("\\", "/")
+        if not rel or rel.split("/")[0] == REVIEW_DIR:
+            continue
+        row = {k: (v if isinstance(v, (int, float)) and not isinstance(v, bool) else _cell(v))
+               for k, v in d.items()}
+        row["format"] = "md"
+        row["rel_path"] = rel
+        out.append(row)
+    return out
+
+
 def build_json(root: str, out: str = DEFAULT_JSON, index_file: str = INDEX_FILE) -> dict:
     """Convert the Index and Missing sheets of 00_START_HERE.xlsx to JSON.
 
     Each Index row gets 'rel_path' (path under root) found by scanning the folder,
-    or null when the file is not on disk.
+    or null when the file is not on disk. The markdown rows of 00_MD_INDEX.json follow,
+    with the rel_path that file gives.
     """
     import openpyxl
 
@@ -252,8 +291,10 @@ def build_json(root: str, out: str = DEFAULT_JSON, index_file: str = INDEX_FILE)
     index += additions(root)
     for d in index:
         d["rel_path"] = on_disk.get(d.get("file_name") or "")
+    index += md_rows(root)
     doc = {"source": xlsx, "source_mtime": os.path.getmtime(xlsx), "root": os.path.abspath(root),
-           "additions_mtime": additions_mtime(root), "index": index, "missing": missing}
+           "additions_mtime": additions_mtime(root), "md_mtime": md_index_mtime(root),
+           "index": index, "missing": missing}
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     import threading
     import time
@@ -291,7 +332,8 @@ class ReportRetriever:
                 doc = json.load(f)
             stale = (os.path.exists(xlsx) and doc.get("source_mtime") != os.path.getmtime(xlsx)) \
                 or os.path.normcase(doc.get("root", "")) != os.path.normcase(self.root) \
-                or doc.get("additions_mtime") != additions_mtime(self.root)
+                or doc.get("additions_mtime") != additions_mtime(self.root) \
+                or doc.get("md_mtime") != md_index_mtime(self.root)
             if stale:
                 doc = None
         if doc is None:
@@ -302,7 +344,7 @@ class ReportRetriever:
     def _load(self, doc: dict) -> None:
         for d in doc["index"]:
             rel = d.get("rel_path")
-            path = os.path.join(self.root, rel) if rel else None
+            path = os.path.normpath(os.path.join(self.root, rel)) if rel else None
             if not path or not os.path.exists(path):
                 self.not_on_disk.append(d)  # never return a dead path
                 continue
@@ -316,12 +358,51 @@ class ReportRetriever:
                 file_name=d.get("file_name") or "", path=path, lei=(d.get("lei") or "").upper() or None,
                 cdp_company_id=d.get("cdp_company_id"), period_end=d.get("period_end"),
                 drive_link=d.get("drive_link"), in_scope_28Oct=d.get("in_scope_28Oct"),
+                source_file=d.get("source_file") if d.get("format") == "md" else None,
+                pages=d.get("pages") if d.get("format") == "md" else None,
             ))
         self.missing = doc.get("missing", [])
 
         for r in self.reports:
             r._norm = norm_name(r.company)  # type: ignore[attr-defined]
             r._core = core_name(r.company)  # type: ignore[attr-defined]
+        # report file name -> its markdown
+        self._md_by_source = {r.source_file: r for r in self.reports if r.format == "md" and r.source_file}
+
+    # ---------------------------------------------------------------- markdown
+    def markdown(self, report: Report) -> Report | None:
+        """The converted markdown of a report file (itself when it is one); None when the
+        report has not been converted."""
+        if report.format == "md":
+            return report
+        return self._md_by_source.get(report.file_name)
+
+    def read_markdown(self, report: Report) -> str | None:
+        """The markdown text of a report (pages marked <!-- page N -->), or None."""
+        md = self.markdown(report)
+        if md is None:
+            return None
+        with open(md.path, encoding="utf-8") as f:
+            return f.read()
+
+    def find_markdown(self, company: str | None = None, country: str | None = None,
+                      lei: str | None = None, report_type: str | None = None,
+                      min_score: float = 0.85) -> Result:
+        """As find(), but the markdown files only: a report's own .md, or the .md made from
+        any matched report file. Notes say which matched reports have no markdown."""
+        res = self.find(company=company, country=country, lei=lei, report_type=report_type,
+                        min_score=min_score)
+        out, seen, bare = Result(notes=list(res.notes)), set(), []
+        for m in res.matches:
+            md = self.markdown(m.report)
+            if md is None:
+                bare.append(m.report.file_name)
+            elif md.path not in seen:
+                seen.add(md.path)
+                out.matches.append(Match(md, m.score, m.matched_by))
+        if bare and not out.matches:
+            out.notes.append("No markdown for: " + ", ".join(bare[:8]))
+        return self._sorted(out)
 
     # ---------------------------------------------------------------- helpers
     def country_code(self, country: str | None) -> str | None:
@@ -460,7 +541,7 @@ class ReportRetriever:
 
 # -------------------------------------------------------------------- collector hook
 SAFE_MATCHES = {"lei", "name-exact", "name-core"}   # never a fuzzy guess for the collector
-FORMAT_ORDER = ("pdf", "xhtml", "html")              # pdf first: pages for the quotes; no zip
+FORMAT_ORDER = ("pdf", "xhtml", "html")              # pdf first: pages for the quotes; no zip, no md
 
 
 def _local_reports(lib: ReportRetriever, name: str, country: str | None, lei: str | None
@@ -625,7 +706,8 @@ def main(argv=None) -> int:
     p.add_argument("--country", "-k", help="ISO-2 code or name, e.g. DE or Germany")
     p.add_argument("--lei", "-l")
     p.add_argument("--type", "-t", dest="report_type", choices=["Annual", "Remuneration"])
-    p.add_argument("--format", "-f", dest="formats", action="append", help="pdf, xhtml, html, zip (repeatable)")
+    p.add_argument("--format", "-f", dest="formats", action="append", help="pdf, xhtml, html, zip, md (repeatable)")
+    p.add_argument("--md", action="store_true", help="the converted markdown of the matched reports only")
     p.add_argument("--root", default=default_root(), help="the 2025 Reports folder (default: LOCAL_REPORTS_DIR)")
     p.add_argument("--index-json", default=DEFAULT_JSON)
     p.add_argument("--rebuild-json", action="store_true", help="re-convert 00_START_HERE.xlsx to JSON and exit if no query")
@@ -644,7 +726,10 @@ def main(argv=None) -> int:
         p.error("give --company and/or --lei")
 
     r = ReportRetriever(a.root, a.index_json)
-    res = r.find(company=a.company, country=a.country, lei=a.lei, report_type=a.report_type, formats=a.formats)
+    if a.md:
+        res = r.find_markdown(company=a.company, country=a.country, lei=a.lei, report_type=a.report_type)
+    else:
+        res = r.find(company=a.company, country=a.country, lei=a.lei, report_type=a.report_type, formats=a.formats)
 
     if a.json:
         print(json.dumps({"matches": [dict(asdict(m.report), score=m.score, matched_by=m.matched_by) for m in res.matches],
@@ -655,7 +740,7 @@ def main(argv=None) -> int:
         for m in res.matches:
             rp = m.report
             print(f"[{m.matched_by} {m.score:.2f}] {rp.company} | {rp.country} | {rp.report_type} | {rp.format}\n    {rp.path}")
-        if not res and a.company:
+        if not res and a.company and not any(n.startswith("No markdown for") for n in res.notes):
             print("did you mean:", ", ".join(f"{c} ({k})" for c, k, _ in r.suggest(a.company, a.country)))
     if a.copy_to and res:
         os.makedirs(a.copy_to, exist_ok=True)

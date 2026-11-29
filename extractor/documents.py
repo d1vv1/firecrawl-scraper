@@ -54,7 +54,14 @@ class DocType:
 
 
 _POLICY_WORDS = ("policy", "guidelines", "riktlinjer", "retningslinjer", "politik", "politikk",
-                 "politiikka", "vergütungssystem", "beleid", "politique", "política", "politica")
+                 "politiikka", "vergütungssystem", "beleid", "politique", "política", "politica",
+                 "πολιτική", "politiki",
+                 # Nordic compounds: 'policy' inside the word, which a word start misses
+                 "ersättningspolicy", "godtgjørelsespolitikk", "vederlagspolitik", "lønpolitik",
+                 "lønnspolitikk", "palkitsemispolitiikka", "starfskjarastefna",
+                 # DACH compounds: Vergütungspolitik (AT), -richtlinie, -reglement, -grundsätze (CH)
+                 "vergütungspolitik", "vergütungsrichtlinie", "vergütungsreglement",
+                 "vergütungsgrundsätze", "compensation-principles")
 
 DOC_TYPES = {d.key: d for d in [
     DocType("remuneration", "Remuneration report", "remuneration report", (
@@ -62,15 +69,38 @@ DOC_TYPES = {d.key: d for d in [
         "ersättningsrapport", "ersättning", "godtgjørelse", "lederlønn", "lederløn",
         "vederlagsrapport", "palkitsemisraportti", "palkitseminen", "bezoldiging",
         "remuneratie", "rémunération", "remuneraciones", "remunerazione", "iarc",
-        "starfskjarastefna"), avoid=_POLICY_WORDS, pdf_first=True),
+        # Nordics: SE rapport om ersättningar; NO godtgjørelsesrapport, lønnsrapport, rapport
+        # om lønn og annen godtgjørelse; DK vederlag, lønrapport; FI toimielinten
+        # palkitsemisraportti; IS starfskjaraskýrsla (starfskjarastefna is the policy)
+        "rapport-om-ersättningar", "godtgjørelsesrapport", "lønnsrapport", "rapport-om-lønn",
+        "vederlag", "lønrapport", "toimielinten-palkitsemisraportti", "starfskjaraskýrsla",
+        "starfskjara",
+        # Southern Europe: IT relazione sulla remunerazione (section II = compensi corrisposti),
+        # ES IARC / informe de remuneraciones, PT relatório de remunerações, GR Έκθεση Αποδοχών
+        "relazione-sulla-remunerazione", "compensi-corrisposti",
+        "informe-anual-sobre-remuneraciones", "informe-de-remuneraciones",
+        "remunerações", "relatório-de-remunerações", "relatório-sobre-remunerações",
+        "έκθεση-αποδοχών", "αποδοχών", "ekthesi-apodochon", "ekthesi-apodoxon", "ekthesi-amoivon",
+        # DACH: DE/AT Vergütungsbericht (für das Geschäftsjahr), Bericht über die Vergütung;
+        # CH Compensation Report, Rapport de rémunération, Rapporto sulla retribuzione /
+        # remunerazione ('verguetung' in URLs folds to 'vergutung' like 'vergütung')
+        "bericht-über-die-vergütung", "compensation-report", "compensation",
+        "rapport-de-rémunération", "rapport-sur-les-rémunérations", "rapporto-sulla-retribuzione",
+        "rapporto-sulla-remunerazione", "retribuzione"),
+        avoid=_POLICY_WORDS, pdf_first=True),
     DocType("remuneration_policy", "Remuneration policy", "remuneration policy", (
         "remuneration-policy", "compensation-policy", "pay-policy", "vergütungssystem",
         "vergütungspolitik", "riktlinjer-för-ersättning", "ersättningspolicy",
         "retningslinjer-for-lederlønn", "retningslinjer-for-fastsettelse",
         "godtgjørelsespolitikk", "vederlagspolitik", "lønpolitik", "palkitsemispolitiikka",
+        "retningslinjer-for-godtgjørelse", "retningslinjer-for-lønn", "starfskjarastefna",
+        "lønnspolitikk",
         "bezoldigingsbeleid", "remuneratiebeleid", "politique-de-rémunération",
         "política-de-remuneraciones", "politica-di-remunerazione", "politica-sulla-remunerazione",
-        "política-de-remuneração"), pdf_first=True),
+        "política-de-remuneração", "política-de-remunerações", "πολιτική-αποδοχών",
+        "politiki-apodochon", "politiki-apodoxon",
+        "vergütungsrichtlinie", "vergütungsreglement", "vergütungsgrundsätze",
+        "compensation-principles"), pdf_first=True),
     DocType("agm_notice", "AGM notice", "annual general meeting", (
         "notice-of-annual-general-meeting", "notice-of-agm", "agm-notice", "notice-of-meeting",
         "annual-general-meeting", "agm", "kallelse", "årsstämma", "innkalling",
@@ -267,7 +297,13 @@ def _rank(c: Candidate, report_year: int | None) -> tuple:
     for report types a PDF before a web page about it; then the report's year or newer,
     then the newest; then English; then the shortest URL (top-level pages first)."""
     current = bool(c.year and report_year and c.year >= report_year)
-    return (min(c.score, 2), c.is_pdf and c.doc_type.pdf_first, current, c.year or 0, c.score,
+    score = min(c.score, 2)
+    # the year's annual-report PDF in an annual-report folder, its file named otherwise
+    # (ATOSS: /annual-report/2025-unleashing-productivity/assets/2025unleashing....pdf), before
+    # the reports pages that merely link to it
+    if c.doc_type.key == "annual_report" and c.is_pdf and current and score >= 1:
+        score = 2
+    return (score, c.is_pdf and c.doc_type.pdf_first, current, c.year or 0, c.score,
             c.english, -len(c.url))
 
 
@@ -358,8 +394,9 @@ class Library:
     """The company's own documents, found and fetched cheapest first."""
 
     def __init__(self, slug: str, site: str, report_year: int | None, fc: FirecrawlClient,
-                 skip_urls=()):
+                 skip_urls=(), max_docs: int = MAX_DOCS_PER_TYPE):
         self.slug, self.site, self.report_year, self.fc = slug, site, report_year, fc
+        self.max_docs = max_docs                # documents tried per type (the annual-report fetch: 4)
         self.home = registered_domain(urlparse(site).netloc)
         self.pool: dict[str, str] = {}          # url -> link text
         self.mapped: set[str | None] = set()    # map searches done (None: plain map)
@@ -438,7 +475,7 @@ class Library:
         """The best unread candidate of a type: cached URL lists first, then a plain
         map, then a map search for the type (each map only once per company). `accept`
         (Candidate -> bool) leaves out candidates not worth fetching."""
-        if self.tries.get(dt_.key, 0) >= MAX_DOCS_PER_TYPE:
+        if self.tries.get(dt_.key, 0) >= self.max_docs:
             return None
 
         def found():
@@ -465,7 +502,7 @@ class Library:
         _best."""
         if search:
             self._map(DOC_TYPES[key].search)
-        for _ in range(MAX_DOCS_PER_TYPE):
+        for _ in range(self.max_docs):
             c = self._best(DOC_TYPES[key], accept)
             if c is None:
                 return None

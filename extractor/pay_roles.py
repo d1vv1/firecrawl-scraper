@@ -842,6 +842,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--retry-failed", action="store_true")
     p.add_argument("--dry-run", action="store_true",
                    help="find and read the reports and build the prompts, but ask no AI")
+    p.add_argument("--fast-pdf", action="store_true",
+                   help="long PDFs (60+ pages): layout conversion only on the pay pages, plain "
+                        "text for the rest (about 10x faster on annual reports)")
     p.add_argument("--model", default="",
                    help="Vertex model for this run (default: VERTEX_MODEL in .env), "
                         "e.g. google/gemini-2.5-pro")
@@ -858,6 +861,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--from-run", default="",
                    help="mode gapfill: the run whose flagged cells are asked again")
     args = p.parse_args(argv)
+    if getattr(args, "fast_pdf", False):   # long PDFs: layout conversion of pay pages only
+        os.environ["PDF_FAST_PAGES"] = "1"
     if args.model:                  # before any AI client exists; workers inherit it
         os.environ["VERTEX_MODEL_OVERRIDE"] = args.model
     _setup_logging()
