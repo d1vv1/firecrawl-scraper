@@ -48,3 +48,33 @@ def test_no_pay_found_exits_2(tmp_path, monkeypatch):
     monkeypatch.setattr(pf, "from_pay", lambda *a: ([], [], []))
     assert pf.main([str(_pdf(tmp_path / "x.pdf")), "--out", str(tmp_path / "o.csv")]) == 2
     assert pf.main([str(tmp_path / "missing.pdf")]) == 1
+
+
+def test_pdf_origin_reads_indexed_markdown_when_requested(tmp_path, monkeypatch):
+    monkeypatch.setattr(pf, "CACHE_DIR", tmp_path / "cache")
+    pdf = _pdf(tmp_path / "report.pdf")
+
+    class Retriever:
+        def markdown_for_path(self, path):
+            assert path == pdf
+            return (object(), "<!-- page 3 -->\nCEO pay table")
+
+    origin, key = pf.pdf_origin(pdf, md_only=True, retriever=Retriever())
+    assert key.startswith("md_")
+    assert [(p.number, p.text) for p in origin.pages] == [(3, "CEO pay table")]
+    assert origin.pdf == pdf and origin.url.startswith("file:///")
+
+
+def test_pdf_origin_md_only_fails_clearly_without_markdown(tmp_path):
+    pdf = _pdf(tmp_path / "report.pdf")
+
+    class Retriever:
+        def markdown_for_path(self, path):
+            return None
+
+    try:
+        pf.pdf_origin(pdf, md_only=True, retriever=Retriever())
+    except pf.NoMarkdown as exc:
+        assert "No markdown for report.pdf" in str(exc)
+    else:
+        raise AssertionError("missing markdown must stop the local-only run")

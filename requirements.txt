@@ -13,3 +13,6 @@ pytest>=8
 azure-identity>=1.19      # Foundry sign-in when key login is disabled
 google-auth>=2.35         # Vertex AI sign-in (LLM_PROVIDER=vertex)
 requests>=2.32
+openpyxl>=3.1             # Excel in and out (reports index, CDP workbook)
+pandas>=2.2               # pay value checks (extractor/pay_values.py)
+numpy>=1.26

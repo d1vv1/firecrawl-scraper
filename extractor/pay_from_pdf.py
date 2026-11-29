@@ -15,6 +15,7 @@ import argparse
 import csv
 import hashlib
 import logging
+import os
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -32,9 +33,34 @@ COLUMNS = ["company", "grain", "role_row", "data_point", "value", "unit", "perio
            "confidence", "method", "source", "endpoint", "note"]
 
 
-def pdf_origin(pdf: Path) -> tuple[Origin, str]:
+class NoMarkdown(FileNotFoundError):
+    """The selected local report has no indexed markdown conversion."""
+
+
+def pdf_origin(pdf: Path, md_only: bool = False, retriever=None) -> tuple[Origin, str]:
     """The PDF as the document the pay route reads, and its cache key. The text is
     cached by the file's contents, so a second run reads no PDF and asks no AI."""
+    md_only = md_only or os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on")
+    if md_only:
+        from . import report_library as rl
+
+        lib = retriever
+        if lib is None:
+            root = rl.default_root()
+            if not root:
+                raise NoMarkdown(f"LOCAL_REPORTS_DIR is not set for {pdf.name}")
+            lib = rl.ReportRetriever(root)
+        match = lib.markdown_for_path(pdf)
+        if match is None:
+            raise NoMarkdown(f"No markdown for {pdf.name}")
+        _, text = match
+        pages = markdown_to_pages(text)
+        key = "md_" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+        chunks = {c.id: c for c in split_chunks(pages)}
+        origin = Origin("pdf", pdf.resolve().as_uri(), f"{pdf.name} (PDF)", "PARSE", _now(),
+                        pages, chunks, pdf=pdf)
+        return origin, key
+
     key = "pdf_" + hashlib.sha1(pdf.read_bytes()).hexdigest()[:16]
     if pdf_fast():                  # pay pages only in layout: its own cache, never mixed
         key += "_fast"

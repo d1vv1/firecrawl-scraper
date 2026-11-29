@@ -47,15 +47,17 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 from . import llm, models, pay, ref_roles
 from . import pay_roles_output as output
 from . import pay_roles_prompts as prompts
 from . import pay_roles_tables as tables
+from . import run_review
 from . import report_library as rl
 from .config import CACHE_DIR, OUTPUT_DIR, PROJECT_ROOT
+from .input_file import read_rows
 from .pay_roles_schema import FIELDS
 
 log = logging.getLogger(__name__)
@@ -98,15 +100,25 @@ class Company:
     match_type: str = ""
     annual_file: str = ""
     duplicate_of: str = ""
+    roles_spec: str = ""             # the list's `roles` column: this company's roles only
+    fields_spec: str = ""            # the list's `fields` column: this company's pay fields only
     also_listed_as: list[str] = field(default_factory=list)   # same company_id, other rows
+    no_md_file: str = ""
+
+
+ROLE_COLUMNS = ("roles", "pay_roles")         # a company's own roles (role codes or role_details)
+FIELD_COLUMNS = ("fields", "pay_fields")      # a company's own pay fields
 
 
 def read_companies(path: Path, countries: set[str], only: set[str], limit: int) -> list[Company]:
-    with path.open(encoding="utf-8-sig", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    """The company list, a CSV or an Excel workbook (input_file.read_rows). Optional columns
+    `roles` and `fields` target one company: only those roles and/or pay fields are asked for
+    it (company_request); empty, the run's --roles / --fields / --mode apply."""
+    rows = read_rows(path)
     out: list[Company] = []
     by_id: dict[str, Company] = {}
-    for r in rows:
+    for raw in rows:
+        r = {k.strip().lower(): v for k, v in raw.items()}
         cc = (r.get("country") or "").strip().upper()
         name = (r.get("company_name") or "").strip()
         cid = (r.get("company_id") or "").strip() or fallback_id(name, cc)
@@ -119,9 +131,35 @@ def read_companies(path: Path, countries: set[str], only: set[str], limit: int) 
             by_id[cid].also_listed_as.append(name)
             log.info("%s is listed again as %s: read once", by_id[cid].company_name, name)
             continue
-        by_id[cid] = Company(cid, name, cc, (r.get("lei") or "").strip())
+        by_id[cid] = Company(cid, name, cc, (r.get("lei") or "").strip(),
+                             roles_spec=next((r[k] for k in ROLE_COLUMNS if r.get(k)), ""),
+                             fields_spec=next((r[k] for k in FIELD_COLUMNS if r.get(k)), ""))
         out.append(by_id[cid])
     return out[:limit] if limit else out
+
+
+def company_request(c: Company, req: Request, ref: ref_roles.RefRoles) -> Request:
+    """The request for one company: the run's, unless the list gives this company its own
+    `roles` (only those roles, every field), `fields` (those fields, every line) or both (those
+    fields for those roles). A gap-fill keeps its own cells. Raises ValueError on an unknown
+    role or field, naming the company."""
+    if req.mode == "gapfill" or not (c.roles_spec or c.fields_spec):
+        return req
+    try:
+        roles = ref.select(c.roles_spec) if c.roles_spec else []
+        wanted = [f.strip() for f in c.fields_spec.split(",") if f.strip()]
+        mode = "role" if roles else "field"
+        fields = prompts.fields_for(mode, wanted)
+    except (ValueError, ref_roles.RefRolesError) as e:
+        raise ValueError(f"{c.company_name} ({c.company_id}): {e}") from None
+    return replace(req, mode=mode, roles=roles, roles_spec=c.roles_spec if roles else "", fields=fields)
+
+
+def target_note(c: Company) -> str:
+    """'roles cfo · fields base_salary' for a company the list targets, else ''."""
+    parts = ([f"roles {c.roles_spec}"] if c.roles_spec else []) + \
+            ([f"fields {c.fields_spec}"] if c.fields_spec else [])
+    return " · ".join(parts)
 
 
 def fallback_id(name: str, country: str) -> str:
@@ -146,6 +184,9 @@ def find_reports(companies: list[Company], lib: rl.ReportRetriever,
         if not rem:
             continue
         c.report = asdict(rem)
+        if os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on") \
+                and lib.markdown(rem) is None:
+            c.no_md_file = rem.file_name
         key = os.path.normcase(os.path.abspath(rem.path))
         if key in first_by_path:
             c.duplicate_of = first_by_path[key]
@@ -171,18 +212,20 @@ def load_cdp_roles(repo: Path, ref: ref_roles.RefRoles) -> list[tuple[str, str]]
 
 # --- one company -----------------------------------------------------------------------------
 
-def read_origin(report: dict):
+def read_origin(report: dict, md_only: bool = False, retriever=None):
     """The report as the pay route reads it: pages, chunks and (for a PDF) the file."""
     from .datapoints import Origin, _now
     from .pay_from_pdf import pdf_origin
     from .sections import split_chunks
 
     path = Path(report["path"])
+    md_only = md_only or os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on")
     if report["format"] == "pdf":
-        return pdf_origin(path)
+        return pdf_origin(path, md_only=md_only, retriever=retriever)
     from .from_reports import read_pages
-    pages = read_pages(path)
-    key = "file_" + hashlib.sha1(path.read_bytes()).hexdigest()[:16]
+    pages = read_pages(path, md_only=md_only, retriever=retriever)
+    key = ("md_" + hashlib.sha1("\n".join(p.text for p in pages).encode("utf-8")).hexdigest()[:16]
+           if md_only else "file_" + hashlib.sha1(path.read_bytes()).hexdigest()[:16])
     chunks = {c.id: c for c in split_chunks(pages)}
     return Origin(report["format"], path.resolve().as_uri(), f"{path.name} ({report['format']})",
                   "PARSE", _now(), pages, chunks), key
@@ -478,15 +521,19 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
 
     if not c.report:
         return finish("no_local_report", f"annual_only:{c.annual_file}" if c.annual_file else "")
+    if c.no_md_file:
+        return finish("no_md", f"no .md for {c.no_md_file}")
     if c.duplicate_of:
         return finish(f"duplicate_of:{c.duplicate_of}", "same remuneration PDF")
 
     ref = ref_roles.load(req.ref_path)
+    req = company_request(c, req, ref)      # the list's roles / fields for this company
     origin, chunks, system, user, shown, key = build_request(c, req, ref)
     if dry_run:
         est = (len(system) + len(user)) // 4 + IMAGE_TOKENS * len(shown)
-        return finish("dry_run", f"{len(chunks)} chunk(s), {len(shown)} image page(s)",
-                      prompt_tokens=est)
+        target = target_note(c) if req.mode != "gapfill" else ""
+        return finish("dry_run", f"{len(chunks)} chunk(s), {len(shown)} image page(s)"
+                      + (f"; {target}" if target else ""), prompt_tokens=est)
 
     answer, tokens, cached = ask(key, system, user, origin, shown,
                                  prompts.answer_schema(req.mode,
@@ -624,6 +671,8 @@ def table_check(run_dir: Path) -> dict[str, int]:
     """Check an existing run's figures against Camelot's reading of the pay tables, in
     place (a changed cell keeps the AI's figure as "previous"), and rewrite its files. Only
     the small column-mapping calls go to the AI, cached per table."""
+    if os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on"):
+        return {"companies": 0, "skipped_md_only": 1}
     from .datapoints import _pay_chunks
 
     totals: dict[str, int] = {"companies": 0}
@@ -915,6 +964,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--retry-failed", action="store_true")
     p.add_argument("--dry-run", action="store_true",
                    help="find and read the reports and build the prompts, but ask no AI")
+    p.add_argument("--md-only", action="store_true",
+                   help="read the report's indexed .md only; skip reports without one")
     p.add_argument("--fast-pdf", action="store_true",
                    help="long PDFs (60+ pages): layout conversion only on the pay pages, plain "
                         "text for the rest (about 10x faster on annual reports)")
@@ -934,6 +985,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--from-run", default="",
                    help="mode gapfill: the run whose flagged cells are asked again")
     args = p.parse_args(argv)
+    if args.md_only:
+        os.environ["REPORTS_MD_ONLY"] = "1"
     if getattr(args, "fast_pdf", False):   # long PDFs: layout conversion of pay pages only
         os.environ["PDF_FAST_PAGES"] = "1"
     if args.model:                  # before any AI client exists; workers inherit it
@@ -1016,7 +1069,7 @@ def main(argv: list[str] | None = None) -> int:
     images = args.images
     req = Request(args.mode, fields, roles, args.roles if args.mode == "role" else "", images,
                   str(ref.path), None if gapfill else load_cdp_roles(args.cdp_repo, ref),
-                  args.from_run, args.tables == "on")
+                  args.from_run, args.tables == "on" and not args.md_only)
     countries = {c.strip().upper() for c in args.countries.split(",") if c.strip()}
     only = {c.strip() for c in args.only.split(",") if c.strip()}
     if gapfill:
@@ -1028,6 +1081,17 @@ def main(argv: list[str] | None = None) -> int:
                     [Company(d["company_id"], d.get("company_name", ""), d.get("country", ""), "")
                      for d in docs])
     companies = read_companies(args.companies, countries, only, args.limit)
+    bad = []
+    for c in companies:                       # the list's own roles / fields, checked up front
+        try:
+            company_request(c, req, ref)
+        except ValueError as e:
+            bad.append(str(e))
+    if bad:
+        sep = "\n  "
+        print("ERROR: the company list has roles or fields the run does not know:" + sep
+              + sep.join(bad), file=sys.stderr)
+        return 1
     lib = rl.ReportRetriever(root)
     find_reports(companies, lib, args.source)
     return _run(args, req, ref, root, countries, only, companies, companies)
@@ -1043,6 +1107,9 @@ def _run(args, req: Request, ref: ref_roles.RefRoles, root: str, countries: set[
     else:
         print(f"{len(companies)} companies; remuneration report on disk for {len(found)}; "
               f"{sum(1 for c in companies if c.duplicate_of)} share a PDF with another")
+    targeted = [c for c in ([] if gapfill else companies) if c.roles_spec or c.fields_spec]
+    if targeted:
+        print(f"{len(targeted)} companies with their own roles / fields from the list")
     for c in ([] if gapfill else companies):
         if c.match_type == "name-class" or (c.report and c.report["country"] != c.country):
             print(f"  check: {c.company_name} ({c.country}) -> {c.report['file_name']} "
@@ -1057,6 +1124,21 @@ def _run(args, req: Request, ref: ref_roles.RefRoles, root: str, countries: set[
             args.roles if args.mode == "role" else (args.fields or args.mode))
     run_id = args.run_id or run_id_for(args.mode, spec)
     run_dir = RUNS_DIR / run_id
+    if args.md_only and not gapfill:
+        reviews = []
+        for c in companies:
+            report_file = c.no_md_file or (c.annual_file if args.source == "annual" else "")
+            if c.no_md_file:
+                reason = f"no .md for {c.no_md_file}"
+            elif not c.report:
+                reason = "no annual report" if args.source == "annual" else "no remuneration report"
+            else:
+                continue
+            reviews.append({"company_id": c.company_id, "name": c.company_name,
+                            "country": c.country, "mode": "pay", "reason": reason,
+                            "report_file": report_file})
+        run_review.write_csv(run_dir / "not_run_review.csv", reviews)
+        print(f"Review file: {run_dir / 'not_run_review.csv'}")
     todo = []
     for item, c in zip(items, companies):
         done = run_dir / "companies" / f"{c.company_id}.json"

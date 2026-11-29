@@ -6,6 +6,9 @@ The task list it serves is `allshares-tasks/01-data-validation` (1.1 company dat
 1.3 ownership). Section 7 lists the decisions to settle first, in the grill-me format: one
 question each, with a recommended answer.*
 
+**To run it:** `docs/run_commands.md` (every step as `scripts/run_fy2025.ps1 <step>`, in order,
+with when to run it) and `templates/inputs/` (the input file for each mode).
+
 ## 1. Where things stand
 
 **Reports folder** (`LOCAL_REPORTS_DIR`, the "2025 Reports" folder):
@@ -49,29 +52,31 @@ same remuneration report). A run reads them as they are, so settle them first (d
 
 ## 3. The runners
 
-All runners read the reports from the folder. Most read no web and spend no Firecrawl credits;
-the only call out is the AI (Vertex, set in `.env`). All of them resume: run the same
+All runner scripts use official APIs first for company data, then the exact local report's
+indexed `.md` file. Firecrawl remains in the code but is off for these runs; the only call out
+is the AI (Vertex, set in `.env`). All of them resume: run the same
 `--run-id` again and finished companies are skipped. AI answers are cached by request, so asking
 again costs nothing unless the prompt or input changed.
 
 | Runner | Gives | Reads | Output |
 |---|---|---|---|
-| `python -m extractor.datapoints <csv>` | company data (41 fields) and pay per role, one row per value with source, page and quote | annual report (folder first, else Firecrawl), official APIs (GLEIF, registers, SEC), other documents | `<--out>.csv` + `output/datapoints/<id>.json` |
-| `python -m extractor.pay_roles` | pay per role (base, STI, LTI, pension, fees...), role codes from `ref_roles.xlsx` | the remuneration report (or the annual report with `--source annual`) | `output/pay_roles/<run_id>/`: `fact_pay_line.csv`, `evidence.csv`, `role_review.csv`, `summary.csv` |
-| `python -m extractor.lti` | LTI plans, participants, performance criteria | annual report pages picked by `lti_sections`; the remuneration report when no plan is found | `output/lti/<run_id>/companies/*.json`, `summary.csv` |
-| `python -m extractor.sti` | STI plans and criteria (remuneration benchmark schema) | remuneration report whole, then the annual report when needed | `output/sti/<run_id>/` |
+| `python -m extractor.datapoints <csv>` | company data (41 fields) and pay per role, one row per value with source, page and quote | official APIs, then the annual report's `.md` | `<--out>.csv` + `output/datapoints/<id>.json` |
+| `python -m extractor.pay_roles` | pay per role (base, STI, LTI, pension, fees...), role codes from `ref_roles.xlsx` | the remuneration report's `.md` (or annual report `.md` with `--source annual`) | `output/pay_roles/<run_id>/`: `fact_pay_line.csv`, `evidence.csv`, `role_review.csv`, `summary.csv` |
+| `python -m extractor.lti` | LTI plans, participants, performance criteria | annual report `.md`; remuneration report `.md` when no plan is found | `output/lti/<run_id>/companies/*.json`, `summary.csv` |
+| `python -m extractor.sti` | STI plans and criteria (remuneration benchmark schema) | remuneration report `.md`, then annual report `.md` when needed | `output/sti/<run_id>/` |
 
 Runbooks: `docs/lti_runbook.md` (also covers STI), `docs/annual_reports_runbook.md`,
 `docs/remuneration_reports_runbook.md`, `docs/model_routing.md`, `docs/output_checks.md`.
 
 ### How the reports are read (and where the `.md` files come in)
 
-The runners do **not** read the `.md` files in the reports folder. Each converts the PDF itself
-(`pay_from_pdf.pdf_origin`, `from_reports.read_pages` for `.xhtml`) and caches the text as
-`cache/pdf_<sha1 of the file>.md`. The page markers are the same (`<!-- page N -->`), so a folder
-`.md` *could* be copied into the cache under that name to skip a conversion. But the 115 new `.md`
-files came from another converter, and the pay prompt and its table checks were tuned on our own
-conversion (`docs/md_conversion_issues.md`). See decision R1.
+The scripts pass `--local-only` for company data and `--md-only` for pay, LTI and STI. Each mode
+uses `ReportRetriever.markdown()` for the exact report selected by `report_library.local_reports`.
+The `.md` page markers (`<!-- page N -->`) preserve page evidence. A missing report or missing
+`.md` appears in `not_run_review.csv` and the combined `output/not_run_review.xlsx`; that report
+is skipped without web search. Direct Python commands retain their existing behavior unless a
+switch is supplied. The Firecrawl integration remains available to other runs, but these script
+steps do not use it. Camelot table checks that read PDFs are skipped in `--md-only` mode.
 
 ## 4. Modes and switches
 
@@ -97,6 +102,8 @@ Switches that matter:
   cache, so not mixed with full conversions).
 - `--countries SE,NO`, `--only <ids>`, `--limit N`, `--workers 3`, `--run-id`, `--force`,
   `--retry-failed`, `--dry-run` (reads and builds prompts, asks no AI).
+- The FY2025 scripts pass `--md-only`; annual reports without indexed `.md` are listed for
+  review instead of being converted during the run.
 
 No-AI passes on a finished run (free, in place):
 
@@ -114,8 +121,17 @@ No-AI passes on a finished run (free, in place):
   (`--ignore-run-required` to override); a `fields` column does it per company.
 - `--no-docs` (no Firecrawl for the document fallback), `--doc-credits`, `--pipeline-credits`,
   `--max-run-credits`: the credit limits.
+- `--local-only`: official APIs first, then the exact local annual report's indexed `.md`; no
+  report search or document fallback. The FY2025 scripts enable it automatically.
 - `--redo`, `--retry-failed`, `--outdated` (companies from an older scraper version), `--dry-run`
   (steps and worst-case credits, runs nothing).
+- `LEGAL_SOURCE_RULES=true` in `.env` (default false): legal's source rules are followed. Blocked
+  hosts, robots.txt, TDM-Rep and ai.txt are checked before every download, identifiers come only
+  from allowed sources (ISIN from GLEIF, exchange and listing from FIRDS, no OpenFIGI ticker), and
+  `combine` keeps an old value over a new one only when its source is allowed. What the rules would
+  remove is measured by `source_impact` / `legal_impact_report` (decision L1).
+- `RULES_OFF=<rule>`: switches off one of the not-found rules applied over saved rows (on by
+  default since 22 Nov).
 
 ### lti and sti
 
@@ -184,6 +200,39 @@ only blanks of `comp_lti_max` / `comp_lti_target` (decision D1).
 `combine` never lets a "not collected" row replace a value, and keeps a company's block when the
 new run got under half its values (`--take-newer` to override). Then it scores the combined file.
 
+**Last step: the CDP workbook and the push** (`cdp_push/README.md`)
+
+After the checks in section 6, turn the runs into CDP's Excel template and push it.
+
+```powershell
+.venv\Scripts\python -m extractor.cdp_excel --pay-run combined_fy2025 --names-from "<earlier CDP_data.xlsx>" --fx "<fx_rates_yearly.csv>" --reference "<pushed CDP_data.xlsx>"
+.venv\Scripts\python cdp_push/push_to_cdp.py companies --file output/cdp/CDP_data_<date>.xlsx --project allshares-data-ingest --dataset compensation_data_prod
+.venv\Scripts\python cdp_push/push_to_cdp.py pay --file output/cdp/CDP_data_<date>.xlsx --project allshares-data-ingest --dataset compensation_data_prod --uploaded-by <email>
+```
+
+1. `extractor.cdp_excel` first checks every pay value (`extractor.pay_values`, also runnable on
+   its own) and writes `pay_values_<date>.xlsx` for review:
+   - **Value check**: the value against its printed figure (×1,000 or ÷1,000, a sum), negative,
+     an individual over the size limits, an executive base under 10,000, a total below a part;
+   - **Outlier**: far from the others of the same field, role and currency (Tukey fences on log
+     values, groups of 8+);
+   - **Review flags**: STI over 8× base, LTI over 20× base, benefits or pension over 2× base, a
+     target over 500%, a currency unusual for the country (for a person to look at).
+
+   A value check or an outlier keeps the value out of CDP: an optional field is emptied, a flagged
+   base salary holds the line. Then it fills Companies, Financials, Ownership and Pay with the CDP
+   team's rules of 28 Nov (and CDP's own rules with `--fx`). Read `pay_values_<date>.xlsx` (sheets
+   Value checks, Outliers, Review first) and `CDP_data_<date>_held.xlsx` before pushing.
+2. `push_to_cdp.py companies`, then `pay`: each first run is a dry run with a plan file to review;
+   only the printed `--apply` command writes. The pay upload is staged, and someone other than the
+   uploader promotes it in CDP.
+
+On the 29 Nov runs: 52,979 pay values checked (315 value checks, 1,332 outliers, 472 review flags);
+2,269 pay rows (272 group lines) for 1,494 companies, 857 financials and 790 ownership rows; 2,314
+lines held with a reason (179 of them for a flagged base salary). The push script's own plan stages
+2,239 pay rows; it skips 30 "Board of Management" executives as board seats (an issue in its
+pattern, for the CDP team: `cdp_push/README.md`).
+
 ## 6. Checks after every run
 
 **Automatic, in the run's files**
@@ -248,12 +297,13 @@ One question each, with the answer recommended. Write the answer and owner into 
 | P3 | Who signs off the pay column mapping (1.2.4), and in what form? | nothing can be pushed before it | the PO, on `fact_pay_line.csv` columns vs the CDP pay table, in a sheet |
 | P4 | Former executives and part-year lines: in the CDP file or not? (D3) | row counts | keep them with `period_coverage` set; CDP filters |
 | P5 | Cells the report prints in several parts (DWS meeting fees): main cell or blank? | about 60 blank cells | blank, listed in `role_review.csv`; a person fills them |
-| R1 | Use the 115 new `.md` files as the runner's text, or let it convert the PDFs? | conversion differences change the AI's input | let the runner convert (the checks were tuned on it); use the `.md` only for the two scans (Vincorion, Hidong) to skip OCR |
+| R1 | Use the 115 new `.md` files as the runner's text, or let it convert the PDFs? | conversion differences change the AI's input | use the exact report's indexed `.md`; reports without one are listed for review |
 | D1 | LTI: only `comp_lti_target` / `comp_lti_max`, or the Hub plan tables too? | scope of the LTI runs | the two fields first; plan tables later |
 | D5 | The CDP board role list (1.2.3) | board runs can't be mapped without it | wait for the CDP template; run `--roles optional` meanwhile and map later with `--remap` |
 | D6 | FX rates for HK$, S$, NIS, CA$ | 8 held lines | ECB year-end rates, one sheet, PO approves |
 | C1 | Which company fields go to CDP (1.1.1)? | 1.1 can't be checked without the list | the 23 protocol fields (C01–C23), `docs/protocol_schema_mapping.md`, confirmed by CDP |
 | C2 | Where do the reference ranges come from (1.1.6)? | `--ranges` | `../accuracy/inputs/allshares_reference_ranges.xlsx`, turned into the `--ranges` JSON; the PO confirms |
+| L1 | Run the company data with legal's source rules on (`LEGAL_SOURCE_RULES=true`)? | fewer sources: some values can't be collected (ticker, segment), others must come from GLEIF/FIRDS | yes for every run whose values go to CDP, once legal confirms the list; read `legal_impact_report` first to see what it removes |
 | O1 | Ownership: what counts as PE-owned, and the 5% rule? (1.3) | `ownership_type`, `pe_stake_5pct` | as the prompt states today; the PO checks 20 companies first |
 
 ## 8. Done means
@@ -265,3 +315,5 @@ One question each, with the answer recommended. Write the answer and owner into 
 - Company and ownership fields combined into `output/fy2025_runs_datapoints.csv`, checks run,
   spot check of 10% filled.
 - Section 7 decisions written into the task files.
+- `extractor.cdp_excel` run on the final runs; `pay_values_<date>.xlsx` (value checks, outliers,
+  review flags) and the held file read; the push dry runs reviewed before anyone runs `--apply`.

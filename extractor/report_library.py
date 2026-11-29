@@ -385,6 +385,19 @@ class ReportRetriever:
         with open(md.path, encoding="utf-8") as f:
             return f.read()
 
+    def markdown_for_path(self, path: str | Path) -> tuple[Report, str] | None:
+        """Return the indexed markdown for this exact report file and its text."""
+        target = os.path.normcase(os.path.abspath(path))
+        report = next((r for r in self.reports
+                       if r.format != "md" and os.path.normcase(os.path.abspath(r.path)) == target), None)
+        if report is None:
+            return None
+        md = self.markdown(report)
+        if md is None:
+            return None
+        with open(md.path, encoding="utf-8") as f:
+            return md, f.read()
+
     def find_markdown(self, company: str | None = None, country: str | None = None,
                       lei: str | None = None, report_type: str | None = None,
                       min_score: float = 0.85) -> Result:

@@ -26,6 +26,33 @@ def test_identifiers_are_found_with_valid_check_digits_only():
     assert got == {("LEI", VOLVO.lei), ("ISIN", "SE0000115446"), ("SE register", "556012-5790")}
 
 
+def test_read_pages_uses_report_markdown_when_requested(tmp_path):
+    path = tmp_path / "annual.xhtml"
+
+    class Retriever:
+        def markdown_for_path(self, got):
+            assert got == path
+            return (object(), "<!-- page 4 -->\nAnnual report text")
+
+    pages = fr.read_pages(path, md_only=True, retriever=Retriever())
+    assert [(p.number, p.text) for p in pages] == [(4, "Annual report text")]
+
+
+def test_read_pages_md_only_fails_without_indexed_markdown(tmp_path):
+    path = tmp_path / "annual.xhtml"
+
+    class Retriever:
+        def markdown_for_path(self, got):
+            return None
+
+    try:
+        fr.read_pages(path, md_only=True, retriever=Retriever())
+    except fr.NoMarkdown as exc:
+        assert "No markdown for annual.xhtml" in str(exc)
+    else:
+        raise AssertionError("missing markdown must stop the local-only run")
+
+
 def test_the_reporting_company_wins_over_others_named_in_the_report(monkeypatch):
     _gleif(monkeypatch)
     # the bank's LEI appears more often, but late; Volvo's on the cover, with its name

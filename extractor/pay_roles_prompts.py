@@ -83,6 +83,8 @@ def fields_for(mode: str, fields: list[str] | None = None,
         if not gaps:
             raise ValueError("mode 'gapfill' needs the cells to check")
         return check_fields(sorted({g.field for g in gaps}))
+    if mode == "role" and fields:      # only some fields of the selected roles
+        return check_fields(fields)
     return list(CORE_FIELDS)
 
 

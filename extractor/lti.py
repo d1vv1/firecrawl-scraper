@@ -51,6 +51,7 @@ from pathlib import Path
 
 from . import llm, lti_checks, lti_schema, lti_sections, models
 from . import report_library as rl
+from . import run_review
 from .config import CACHE_DIR, OUTPUT_DIR, ConfigError
 from .pay_roles import (DEFAULT_COMPANIES, Company, _Tokens, find_reports, git_commit,
                         read_companies)
@@ -286,6 +287,8 @@ def run_company(c: Company, variant: str, run_dir: Path, dry_run: bool = False,
 
     if c.duplicate_of:
         return finish(f"duplicate_of:{c.duplicate_of}", "same annual report")
+    if c.no_md_file:
+        return finish("no_md", f"no .md for {c.no_md_file}")
     if not annual and not rem:
         return finish("no_report")
 
@@ -521,6 +524,8 @@ def main(argv: list[str] | None = None, kind: "Kind | None" = None) -> int:
     p.add_argument("--retry-failed", action="store_true")
     p.add_argument("--dry-run", action="store_true",
                    help="find and read the reports and pick the pages by keyword, but ask no AI")
+    p.add_argument("--md-only", action="store_true",
+                   help="read indexed report .md files only; skip reports without one")
     p.add_argument("--model", default="",
                    help="one Vertex model for every question of this run (turns moving up off)")
     p.add_argument("--no-escalate", action="store_true",
@@ -528,6 +533,8 @@ def main(argv: list[str] | None = None, kind: "Kind | None" = None) -> int:
     p.add_argument("--no-llm-locator", action="store_true",
                    help="pick pages by keyword only, else read the whole report")
     args = p.parse_args(argv)
+    if args.md_only:
+        os.environ["REPORTS_MD_ONLY"] = "1"
     if args.model:                  # before any AI client exists; workers inherit it
         os.environ["VERTEX_MODEL_OVERRIDE"] = args.model
     if args.no_escalate:
@@ -549,7 +556,14 @@ def main(argv: list[str] | None = None, kind: "Kind | None" = None) -> int:
     countries = {c.strip().upper() for c in args.countries.split(",") if c.strip()}
     only = {c.strip() for c in args.only.split(",") if c.strip()}
     companies = read_companies(args.companies, countries, only, args.limit)
-    find_lti_reports(companies, rl.ReportRetriever(root))
+    lib = rl.ReportRetriever(root)
+    find_lti_reports(companies, lib)
+    if args.md_only:
+        for c in companies:
+            for report in (c.report, c.rem_report):
+                if report and lib.markdown_for_path(report["path"]) is None:
+                    c.no_md_file = report["file_name"]
+                    break
     found = [c for c in companies if c.report]
     rem = [c for c in companies if getattr(c, "rem_report", None)]
     first, then = kind.sources
@@ -564,6 +578,18 @@ def main(argv: list[str] | None = None, kind: "Kind | None" = None) -> int:
 
     run_id = args.run_id or f"{dt.datetime.now():%Y%m%d-%H%M}_{args.variant}"
     run_dir = kind.runs_dir() / run_id
+    if args.md_only:
+        reviews = []
+        for c in companies:
+            report_file = c.no_md_file or ""
+            reason = (f"no .md for {report_file}" if report_file else
+                      "no annual report" if not c.report and not c.rem_report else "")
+            if reason:
+                reviews.append({"company_id": c.company_id, "name": c.company_name,
+                                "country": c.country, "mode": kind.name,
+                                "reason": reason, "report_file": report_file})
+        run_review.write_csv(run_dir / "not_run_review.csv", reviews)
+        print(f"Review file: {run_dir / 'not_run_review.csv'}")
     todo = companies if args.dry_run else to_do(companies, run_dir, args.force,
                                                 args.retry_failed, kind)
     schema, instruction, section_key, version = kind.variants[args.variant]

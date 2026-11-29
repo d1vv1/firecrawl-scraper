@@ -26,3 +26,17 @@ def test_every_cdp_column_maps_to_known_data_points():
     from extractor import fields
     for col, points in ct.CDP_TO_FIELDS.items():
         assert points and all(p in fields.COMPANY_POINTS for p in points), col
+def test_missing_markdown_reviews_annual_report_without_md(monkeypatch):
+    from types import SimpleNamespace
+    from extractor import company_targets, report_library
+
+    report = SimpleNamespace(file_name="annual.pdf")
+    monkeypatch.setattr(report_library, "local_reports",
+                        lambda *args: ({"Annual": report}, "exact"))
+    index = SimpleNamespace(markdown=lambda got: None)
+    target = {"company_id": "123", "company_name": "Example NV", "country": "NL", "lei": ""}
+
+    assert company_targets.missing_markdown_reviews([target], index) == [{
+        "company_id": "123", "name": "Example NV", "country": "NL", "mode": "company",
+        "reason": "no .md for annual.pdf", "report_file": "annual.pdf",
+    }]

@@ -1,0 +1,4747 @@
+{
+ "source": "Allshares-Centralized-Data-Hub ingestion/src (roleTaxonomy.ts, roleMatchingUtils.ts)",
+ "cdp_commit": "50fc62d7",
+ "taxonomy_version": "2.5.1",
+ "matcher_version": "2.3.0",
+ "auto_accept": 0.8,
+ "entries": [
+  {
+   "id": "R001",
+   "name": "Chief Executive Officer",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CEO",
+    "Chief Executive Officer",
+    "President",
+    "Executive Director"
+   ]
+  },
+  {
+   "id": "R002",
+   "name": "Chief Financial Officer",
+   "tier1": "Finance",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CFO",
+    "Chief Financial Officer",
+    "Finance Chief",
+    "VP Finance (Board)"
+   ]
+  },
+  {
+   "id": "R003",
+   "name": "Chief Technology Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CTO",
+    "Chief Technology Officer",
+    "Tech Chief",
+    "Head of Tech (Board)"
+   ]
+  },
+  {
+   "id": "R004",
+   "name": "Chief Operating Officer",
+   "tier1": "Operations",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "COO",
+    "Chief Operating Officer",
+    "Ops Chief",
+    "Head of Ops (Board)",
+    "COO Norway"
+   ]
+  },
+  {
+   "id": "R005",
+   "name": "Chief Human Resources Officer",
+   "tier1": "People",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CHRO",
+    "Chief Human Resources Officer",
+    "Chief People Officer",
+    "Head of HR (Board)",
+    "HR- och Kommunikationsdirektör"
+   ]
+  },
+  {
+   "id": "R006",
+   "name": "Chief Marketing Officer",
+   "tier1": "Marketing",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CMO",
+    "Chief Marketing Officer",
+    "Marketing Chief",
+    "Head of Marketing (Board)"
+   ]
+  },
+  {
+   "id": "R007",
+   "name": "Chief Sales Officer",
+   "tier1": "Sales",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CSO",
+    "Chief Sales Officer",
+    "CSO (Sales)",
+    "Sales Chief",
+    "Head of Sales (Board)"
+   ]
+  },
+  {
+   "id": "R008",
+   "name": "Chief Legal Officer",
+   "tier1": "Legal",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CLO",
+    "Chief Legal Officer",
+    "General Counsel",
+    "Head of Legal (Board)"
+   ]
+  },
+  {
+   "id": "R009",
+   "name": "Chief Information Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CIO",
+    "Chief Information Officer",
+    "IT Chief",
+    "Head of IT (Board)"
+   ]
+  },
+  {
+   "id": "R010",
+   "name": "Chief Product Officer",
+   "tier1": "Product",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CPO",
+    "Chief Product Officer",
+    "CPO (Product)",
+    "Product Chief",
+    "Head of Product (Board)"
+   ]
+  },
+  {
+   "id": "R011",
+   "name": "Chief Strategy Officer",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CSO",
+    "Chief Strategy Officer",
+    "CSO (Strategy)",
+    "Strategy Chief",
+    "Head of Strategy"
+   ]
+  },
+  {
+   "id": "R012",
+   "name": "Chief Revenue Officer",
+   "tier1": "Sales",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CRO",
+    "Chief Revenue Officer",
+    "CRO (Revenue)",
+    "Revenue Chief",
+    "Chief Growth Officer"
+   ]
+  },
+  {
+   "id": "R013",
+   "name": "Chief Data Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CDO",
+    "Chief Data Officer",
+    "CDO (Data)",
+    "Data Chief",
+    "Chief Analytics Officer"
+   ]
+  },
+  {
+   "id": "R014",
+   "name": "Chief Information Security Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CISO",
+    "Chief Information Security Officer",
+    "Security Chief",
+    "Chief Security Officer"
+   ]
+  },
+  {
+   "id": "R015",
+   "name": "Chief Compliance Officer",
+   "tier1": "Legal",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CCO",
+    "Chief Compliance Officer",
+    "CCO (Compliance)",
+    "Compliance Chief",
+    "Chief Ethics Officer"
+   ]
+  },
+  {
+   "id": "R016",
+   "name": "VP of Engineering",
+   "tier1": "Technology",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Engineering",
+    "VP of Engineering",
+    "SVP Engineering",
+    "Head of Engineering"
+   ]
+  },
+  {
+   "id": "R017",
+   "name": "VP Product",
+   "tier1": "Product",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Product",
+    "SVP Product",
+    "Head of PM"
+   ]
+  },
+  {
+   "id": "R018",
+   "name": "VP of Sales",
+   "tier1": "Sales",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Sales",
+    "VP of Sales",
+    "SVP Sales",
+    "Regional Sales VP"
+   ]
+  },
+  {
+   "id": "R019",
+   "name": "VP Marketing",
+   "tier1": "Marketing",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Marketing",
+    "SVP Marketing",
+    "Head of Marketing"
+   ]
+  },
+  {
+   "id": "R020",
+   "name": "VP Finance",
+   "tier1": "Finance",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Finance",
+    "SVP Finance"
+   ]
+  },
+  {
+   "id": "R021",
+   "name": "VP HR",
+   "tier1": "People",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP HR",
+    "SVP HR",
+    "Head of People"
+   ]
+  },
+  {
+   "id": "R022",
+   "name": "VP Operations",
+   "tier1": "Operations",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Ops",
+    "SVP Operations",
+    "Head of Ops"
+   ]
+  },
+  {
+   "id": "R023",
+   "name": "VP Customer Success",
+   "tier1": "Customer Success",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP CS",
+    "Head of Customer Success",
+    "SVP CS"
+   ]
+  },
+  {
+   "id": "R024",
+   "name": "General Counsel",
+   "tier1": "Legal",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "General Counsel",
+    "Deputy GC",
+    "Head of Legal"
+   ]
+  },
+  {
+   "id": "R025",
+   "name": "VP Data",
+   "tier1": "Technology",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Data",
+    "Head of Data",
+    "SVP Analytics"
+   ]
+  },
+  {
+   "id": "R026",
+   "name": "Engineering Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Engineering",
+    "Engineering Director",
+    "Dev Director"
+   ]
+  },
+  {
+   "id": "R027",
+   "name": "Product Director",
+   "tier1": "Product",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Product",
+    "Product Director",
+    "Group PM",
+    "Johtaja, Tuotteet ja palvelut",
+    "Produktutvecklingsdirektör"
+   ]
+  },
+  {
+   "id": "R028",
+   "name": "Sales Director",
+   "tier1": "Sales",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Sales",
+    "Sales Director",
+    "Regional Director",
+    "Direktør kunde og marked",
+    "Leder bedriftsmarked",
+    "Myynti- Ja Markkinointijohtaja",
+    "Yksikön päällikkö; Markkinat ja asiakkuudet",
+    "direktør bedriftsmarked",
+    "direktør for bedriftsmarkedet"
+   ]
+  },
+  {
+   "id": "R029",
+   "name": "Marketing Director",
+   "tier1": "Marketing",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Marketing",
+    "Marketing Director",
+    "Brand Director"
+   ]
+  },
+  {
+   "id": "R030",
+   "name": "Finance Director",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Finance",
+    "Finance Director",
+    "Johtaja, liiketoiminta- ja viranomaisraportointi"
+   ]
+  },
+  {
+   "id": "R031",
+   "name": "HR Director",
+   "tier1": "People",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of HR",
+    "HR Director",
+    "People Director"
+   ]
+  },
+  {
+   "id": "R032",
+   "name": "Operations Director",
+   "tier1": "Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Ops",
+    "Operations Director",
+    "Supply Chain Director",
+    "Johtaja, Asiakasliiketoiminnan tuki",
+    "Palvelujohtaja"
+   ]
+  },
+  {
+   "id": "R033",
+   "name": "IT Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of IT",
+    "IT Director",
+    "Infrastructure Director",
+    "Direktør IT og automasjon"
+   ]
+  },
+  {
+   "id": "R034",
+   "name": "Legal Director",
+   "tier1": "Legal",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Legal",
+    "Legal Director",
+    "Senior Counsel"
+   ]
+  },
+  {
+   "id": "R035",
+   "name": "Data Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Data",
+    "Data Director",
+    "Analytics Director"
+   ]
+  },
+  {
+   "id": "R036",
+   "name": "Customer Success Director",
+   "tier1": "Customer Success",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of CS",
+    "CS Director",
+    "Client Success Director"
+   ]
+  },
+  {
+   "id": "R037",
+   "name": "Security Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Security",
+    "Security Director",
+    "InfoSec Director",
+    "Säkerhetschef"
+   ]
+  },
+  {
+   "id": "R038",
+   "name": "Compliance Director",
+   "tier1": "Legal",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Compliance",
+    "Compliance Director",
+    "Risk Director",
+    "direktør risikostyring og compliance",
+    "konserndirektør Risiko og compliance"
+   ]
+  },
+  {
+   "id": "R039",
+   "name": "Design Director",
+   "tier1": "Product",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Design",
+    "Design Director",
+    "Head of UX"
+   ]
+  },
+  {
+   "id": "R040",
+   "name": "QA Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of QA",
+    "QA Director",
+    "Head of Testing"
+   ]
+  },
+  {
+   "id": "R041",
+   "name": "Engineering Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Engineering Manager",
+    "Dev Manager",
+    "Tech Lead Manager",
+    "Teknisk Ledare"
+   ]
+  },
+  {
+   "id": "R042",
+   "name": "Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Product Manager",
+    "PM",
+    "Product Owner",
+    "Inköps- och produktutvecklingschef",
+    "Katergorichef, export",
+    "Produktgruppsexpert",
+    "Produktutvecklare",
+    "Produktuvecklare",
+    "Tuoteryhmäasiantuntija",
+    "Tuoteryhmäpäällikkö",
+    "Tuoteryhmäpäällikkö Food Service"
+   ]
+  },
+  {
+   "id": "R043",
+   "name": "Sales Manager",
+   "tier1": "Sales",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Sales Manager",
+    "Account Manager Lead",
+    "Sales Team Lead"
+   ]
+  },
+  {
+   "id": "R044",
+   "name": "Marketing Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Marketing Manager",
+    "Brand Manager",
+    "Campaign Manager",
+    "CRM Manager"
+   ]
+  },
+  {
+   "id": "R045",
+   "name": "Finance Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Finance Manager",
+    "Accounting Manager",
+    "FP&A Manager",
+    "Maatilarahoituspäällikkö",
+    "Rahoituspäällikkö",
+    "Rahoituspäällikkö, maatilarahoitus"
+   ]
+  },
+  {
+   "id": "R046",
+   "name": "HR Manager",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "HR Manager",
+    "People Manager",
+    "HRBP"
+   ]
+  },
+  {
+   "id": "R047",
+   "name": "Operations Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Operations Manager",
+    "Ops Manager",
+    "Supply Chain Manager",
+    "Avdelningschef",
+    "Förbättringsledare",
+    "Kenttäpäällikkö",
+    "Kunnossapitopäällikkö",
+    "Logistik- och fältchef",
+    "Operativ ledare",
+    "Processledare",
+    "Processledare internlogistik",
+    "Produktionsledare",
+    "Raaka-ainen prosessinjohtaja",
+    "Tuotantopäällikkö",
+    "Underhållschef"
+   ]
+  },
+  {
+   "id": "R048",
+   "name": "IT Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "IT Manager",
+    "Systems Manager",
+    "Infrastructure Manager",
+    "IT-Solution manager"
+   ]
+  },
+  {
+   "id": "R049",
+   "name": "Project Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Project Manager",
+    "PM",
+    "Program Manager"
+   ]
+  },
+  {
+   "id": "R050",
+   "name": "Customer Success Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "CSM",
+    "Customer Success Manager",
+    "Client Manager"
+   ]
+  },
+  {
+   "id": "R051",
+   "name": "Data Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Data Manager",
+    "Analytics Manager",
+    "BI Manager"
+   ]
+  },
+  {
+   "id": "R052",
+   "name": "Security Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Security Manager",
+    "InfoSec Manager",
+    "Cybersecurity Manager",
+    "Teknik-och säkerhetsansvarig"
+   ]
+  },
+  {
+   "id": "R053",
+   "name": "Compliance Manager",
+   "tier1": "Legal",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Compliance Manager",
+    "Risk Manager",
+    "GRC Manager",
+    "Compliance Officer"
+   ]
+  },
+  {
+   "id": "R054",
+   "name": "Design Manager",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Design Manager",
+    "UX Manager",
+    "Creative Manager"
+   ]
+  },
+  {
+   "id": "R055",
+   "name": "QA Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "QA Manager",
+    "Test Manager",
+    "Quality Manager",
+    "Kvalitets- Och Arbetsskyddschef",
+    "Kvalitetschef",
+    "Laatupäällikkö",
+    "Lb Kvalitetsansvarig",
+    "kvalitetsansvarig veterinär"
+   ]
+  },
+  {
+   "id": "R056",
+   "name": "Legal Manager",
+   "tier1": "Legal",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Legal Manager",
+    "Contracts Manager",
+    "Legal Ops Manager"
+   ]
+  },
+  {
+   "id": "R057",
+   "name": "Talent Acquisition Manager",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "TA Manager",
+    "Recruiting Manager",
+    "Talent Manager"
+   ]
+  },
+  {
+   "id": "R058",
+   "name": "L&D Manager",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "L&D Manager",
+    "Training Manager",
+    "Learning Manager"
+   ]
+  },
+  {
+   "id": "R059",
+   "name": "Demand Gen Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Demand Gen Manager",
+    "Growth Manager",
+    "Lead Gen Manager"
+   ]
+  },
+  {
+   "id": "R060",
+   "name": "Content Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Content Manager",
+    "Content Lead",
+    "Editorial Manager"
+   ]
+  },
+  {
+   "id": "R061",
+   "name": "Staff Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Staff Engineer",
+    "Staff SWE",
+    "Tech Lead"
+   ]
+  },
+  {
+   "id": "R062",
+   "name": "Principal Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Principal Engineer",
+    "Distinguished Engineer",
+    "Architect"
+   ]
+  },
+  {
+   "id": "R063",
+   "name": "Senior Software Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Software Engineer",
+    "Senior Developer",
+    "Senior SWE"
+   ]
+  },
+  {
+   "id": "R064",
+   "name": "Software Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Software Engineer",
+    "Developer",
+    "SWE",
+    "Systemutvecklare / Teamcoach"
+   ]
+  },
+  {
+   "id": "R065",
+   "name": "Junior Software Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Junior Developer",
+    "Associate SWE",
+    "Junior Engineer"
+   ]
+  },
+  {
+   "id": "R066",
+   "name": "Senior Data Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Data Engineer",
+    "Sr Data Eng",
+    "Data Architect"
+   ]
+  },
+  {
+   "id": "R067",
+   "name": "Data Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Data Engineer",
+    "DE",
+    "ETL Developer"
+   ]
+  },
+  {
+   "id": "R068",
+   "name": "Data Scientist",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Data Scientist",
+    "DS",
+    "Applied Scientist"
+   ]
+  },
+  {
+   "id": "R069",
+   "name": "Senior Data Scientist",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Senior Data Scientist",
+    "Lead DS",
+    "Principal DS"
+   ]
+  },
+  {
+   "id": "R070",
+   "name": "ML Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "ML Engineer",
+    "Machine Learning Engineer",
+    "AI Engineer"
+   ]
+  },
+  {
+   "id": "R071",
+   "name": "Data Analyst",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Data Analyst",
+    "Business Analyst",
+    "Analytics Analyst"
+   ]
+  },
+  {
+   "id": "R072",
+   "name": "Senior Data Analyst",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Data Analyst",
+    "Sr Analyst",
+    "Lead Analyst"
+   ]
+  },
+  {
+   "id": "R073",
+   "name": "Business Intelligence Analyst",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "BI Analyst",
+    "Reporting Analyst",
+    "BI Developer"
+   ]
+  },
+  {
+   "id": "R074",
+   "name": "DevOps Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "DevOps Engineer",
+    "SRE",
+    "Platform Engineer"
+   ]
+  },
+  {
+   "id": "R075",
+   "name": "Senior DevOps Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Senior DevOps",
+    "Lead SRE",
+    "Staff Platform Eng"
+   ]
+  },
+  {
+   "id": "R076",
+   "name": "Cloud Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Cloud Engineer",
+    "AWS Engineer",
+    "Azure Engineer"
+   ]
+  },
+  {
+   "id": "R077",
+   "name": "Security Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Security Engineer",
+    "InfoSec Engineer",
+    "AppSec Engineer",
+    "Informationssäkerhetskoordinator",
+    "Sikkerhedskonsulent"
+   ]
+  },
+  {
+   "id": "R078",
+   "name": "Senior Security Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Senior Security Engineer",
+    "Lead SecEng",
+    "Security Architect"
+   ]
+  },
+  {
+   "id": "R079",
+   "name": "QA Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "QA Engineer",
+    "Test Engineer",
+    "SDET"
+   ]
+  },
+  {
+   "id": "R080",
+   "name": "Senior QA Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior QA",
+    "Lead QA",
+    "Senior SDET"
+   ]
+  },
+  {
+   "id": "R081",
+   "name": "Senior Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior PM",
+    "Lead PM",
+    "Senior Product Manager"
+   ]
+  },
+  {
+   "id": "R082",
+   "name": "Associate Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Associate PM",
+    "Junior PM",
+    "APM"
+   ]
+  },
+  {
+   "id": "R083",
+   "name": "Technical Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Technical PM",
+    "TPM",
+    "Platform PM"
+   ]
+  },
+  {
+   "id": "R084",
+   "name": "UX Designer",
+   "tier1": "Product",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "UX Designer",
+    "Product Designer",
+    "Interaction Designer"
+   ]
+  },
+  {
+   "id": "R085",
+   "name": "Senior UX Designer",
+   "tier1": "Product",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior UX",
+    "Lead Designer",
+    "Senior Product Designer"
+   ]
+  },
+  {
+   "id": "R086",
+   "name": "UI Designer",
+   "tier1": "Product",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "UI Designer",
+    "Visual Designer",
+    "Graphic Designer"
+   ]
+  },
+  {
+   "id": "R087",
+   "name": "UX Researcher",
+   "tier1": "Product",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "UX Researcher",
+    "User Researcher",
+    "Design Researcher"
+   ]
+  },
+  {
+   "id": "R088",
+   "name": "IT Support Specialist",
+   "tier1": "Technology",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "IT Support",
+    "Help Desk",
+    "IT Technician"
+   ]
+  },
+  {
+   "id": "R089",
+   "name": "Systems Administrator",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "SysAdmin",
+    "Systems Admin",
+    "IT Admin",
+    "Behögrighetsansvarig / Administration",
+    "IT-asiantuntija",
+    "Systemkonsulent",
+    "Telefoniansvarig / Administration"
+   ]
+  },
+  {
+   "id": "R090",
+   "name": "Senior Systems Administrator",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior SysAdmin",
+    "Lead Admin",
+    "Infrastructure Admin"
+   ]
+  },
+  {
+   "id": "R091",
+   "name": "Network Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Network Engineer",
+    "Network Admin",
+    "Network Specialist"
+   ]
+  },
+  {
+   "id": "R092",
+   "name": "Database Administrator",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "DBA",
+    "Database Admin",
+    "Data Admin"
+   ]
+  },
+  {
+   "id": "R093",
+   "name": "Solutions Architect",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Solutions Architect",
+    "Technical Architect",
+    "Enterprise Architect",
+    "Informationsarkitekt"
+   ]
+  },
+  {
+   "id": "R094",
+   "name": "Technical Writer",
+   "tier1": "Product",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Technical Writer",
+    "Documentation Specialist",
+    "API Writer"
+   ]
+  },
+  {
+   "id": "R095",
+   "name": "Scrum Master",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Scrum Master",
+    "Agile Coach",
+    "Delivery Lead"
+   ]
+  },
+  {
+   "id": "R096",
+   "name": "Release Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Release Manager",
+    "Release Engineer",
+    "Deployment Manager"
+   ]
+  },
+  {
+   "id": "R097",
+   "name": "Support Engineer",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Support Engineer",
+    "Technical Support",
+    "Customer Engineer"
+   ]
+  },
+  {
+   "id": "R098",
+   "name": "Senior Support Engineer",
+   "tier1": "Customer Success",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Support",
+    "Lead Support",
+    "Escalation Engineer"
+   ]
+  },
+  {
+   "id": "R099",
+   "name": "Implementation Specialist",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Implementation Specialist",
+    "Onboarding Specialist",
+    "Setup Engineer"
+   ]
+  },
+  {
+   "id": "R100",
+   "name": "Solutions Engineer",
+   "tier1": "Sales",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Solutions Engineer",
+    "SE",
+    "Pre-Sales Engineer"
+   ]
+  },
+  {
+   "id": "R101",
+   "name": "Account Executive",
+   "tier1": "Sales",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "AE",
+    "Account Executive",
+    "Sales Rep"
+   ]
+  },
+  {
+   "id": "R102",
+   "name": "Senior Account Executive",
+   "tier1": "Sales",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior AE",
+    "Enterprise AE",
+    "Strategic AE"
+   ]
+  },
+  {
+   "id": "R103",
+   "name": "SDR",
+   "tier1": "Sales",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "SDR",
+    "Sales Development Rep",
+    "Inbound SDR"
+   ]
+  },
+  {
+   "id": "R104",
+   "name": "BDR",
+   "tier1": "Sales",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "BDR",
+    "Business Development Rep",
+    "Outbound BDR"
+   ]
+  },
+  {
+   "id": "R105",
+   "name": "Account Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "AM",
+    "Account Manager",
+    "Client Manager"
+   ]
+  },
+  {
+   "id": "R106",
+   "name": "Senior Account Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior AM",
+    "Key Account Manager",
+    "Strategic AM"
+   ]
+  },
+  {
+   "id": "R107",
+   "name": "Sales Operations Analyst",
+   "tier1": "Sales",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Sales Ops",
+    "RevOps Analyst",
+    "Sales Analyst"
+   ]
+  },
+  {
+   "id": "R108",
+   "name": "Marketing Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Marketing Specialist",
+    "Marketing Coordinator",
+    "Brand Specialist"
+   ]
+  },
+  {
+   "id": "R109",
+   "name": "Senior Marketing Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Marketing",
+    "Lead Marketing",
+    "Marketing Lead"
+   ]
+  },
+  {
+   "id": "R110",
+   "name": "Content Writer",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Content Writer",
+    "Copywriter",
+    "Content Creator"
+   ]
+  },
+  {
+   "id": "R111",
+   "name": "SEO Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "SEO Specialist",
+    "SEO Analyst",
+    "Search Specialist"
+   ]
+  },
+  {
+   "id": "R112",
+   "name": "Paid Media Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Paid Media",
+    "PPC Specialist",
+    "Performance Marketing"
+   ]
+  },
+  {
+   "id": "R113",
+   "name": "Social Media Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Social Media Manager",
+    "Social Manager",
+    "Community Manager"
+   ]
+  },
+  {
+   "id": "R114",
+   "name": "Email Marketing Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Email Marketing",
+    "CRM Marketing",
+    "Lifecycle Marketing"
+   ]
+  },
+  {
+   "id": "R115",
+   "name": "Event Marketing Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Event Manager",
+    "Events Marketing",
+    "Field Marketing"
+   ]
+  },
+  {
+   "id": "R116",
+   "name": "Product Marketing Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "PMM",
+    "Product Marketing",
+    "Go-to-Market Manager"
+   ]
+  },
+  {
+   "id": "R117",
+   "name": "Senior Product Marketing Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior PMM",
+    "Lead PMM",
+    "Principal PMM"
+   ]
+  },
+  {
+   "id": "R118",
+   "name": "Public Relations Specialist",
+   "tier1": "Marketing",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "PR Specialist",
+    "Communications Specialist",
+    "Media Relations"
+   ]
+  },
+  {
+   "id": "R119",
+   "name": "Communications Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Comms Manager",
+    "Corporate Comms",
+    "Internal Comms",
+    "Communication Manager"
+   ]
+  },
+  {
+   "id": "R120",
+   "name": "Partner Manager",
+   "tier1": "Sales",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Partner Manager",
+    "Channel Manager",
+    "Alliance Manager"
+   ]
+  },
+  {
+   "id": "R121",
+   "name": "Senior Partner Manager",
+   "tier1": "Sales",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Partner Manager",
+    "Strategic Partnerships",
+    "VP Partnerships"
+   ]
+  },
+  {
+   "id": "R122",
+   "name": "Accountant",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Accountant",
+    "Staff Accountant",
+    "GL Accountant"
+   ]
+  },
+  {
+   "id": "R123",
+   "name": "Senior Accountant",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Accountant",
+    "Lead Accountant",
+    "Accounting Lead"
+   ]
+  },
+  {
+   "id": "R124",
+   "name": "Financial Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Financial Analyst",
+    "FP&A Analyst",
+    "Finance Analyst"
+   ]
+  },
+  {
+   "id": "R125",
+   "name": "Senior Financial Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior FP&A",
+    "Lead Analyst",
+    "FP&A Lead"
+   ]
+  },
+  {
+   "id": "R126",
+   "name": "Treasury Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Treasury Analyst",
+    "Cash Manager",
+    "Treasury Specialist"
+   ]
+  },
+  {
+   "id": "R127",
+   "name": "Tax Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Tax Analyst",
+    "Tax Specialist",
+    "Tax Accountant"
+   ]
+  },
+  {
+   "id": "R128",
+   "name": "Internal Auditor",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Internal Auditor",
+    "Audit Analyst",
+    "Compliance Auditor"
+   ]
+  },
+  {
+   "id": "R129",
+   "name": "Payroll Specialist",
+   "tier1": "Finance",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Payroll Specialist",
+    "Payroll Admin",
+    "Payroll Analyst"
+   ]
+  },
+  {
+   "id": "R130",
+   "name": "Recruiter",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Recruiter",
+    "Talent Acquisition",
+    "TA Specialist"
+   ]
+  },
+  {
+   "id": "R131",
+   "name": "Senior Recruiter",
+   "tier1": "People",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Recruiter",
+    "Lead Recruiter",
+    "Tech Recruiter"
+   ]
+  },
+  {
+   "id": "R132",
+   "name": "HR Generalist",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "HR Generalist",
+    "People Ops",
+    "HR Specialist"
+   ]
+  },
+  {
+   "id": "R133",
+   "name": "Senior HR Generalist",
+   "tier1": "People",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior HR",
+    "HRBP",
+    "People Partner"
+   ]
+  },
+  {
+   "id": "R134",
+   "name": "Compensation Analyst",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Comp Analyst",
+    "Compensation Specialist",
+    "Total Rewards Analyst"
+   ]
+  },
+  {
+   "id": "R135",
+   "name": "Benefits Specialist",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Benefits Specialist",
+    "Benefits Admin",
+    "Benefits Analyst"
+   ]
+  },
+  {
+   "id": "R136",
+   "name": "L&D Specialist",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "L&D Specialist",
+    "Training Specialist",
+    "Learning Designer"
+   ]
+  },
+  {
+   "id": "R137",
+   "name": "Paralegal",
+   "tier1": "Legal",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Paralegal",
+    "Legal Assistant",
+    "Legal Coordinator"
+   ]
+  },
+  {
+   "id": "R138",
+   "name": "Corporate Counsel",
+   "tier1": "Legal",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Corporate Counsel",
+    "Attorney",
+    "In-House Counsel",
+    "Legal Counsel"
+   ]
+  },
+  {
+   "id": "R139",
+   "name": "Senior Corporate Counsel",
+   "tier1": "Legal",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Senior Counsel",
+    "Lead Counsel",
+    "Principal Counsel"
+   ]
+  },
+  {
+   "id": "R140",
+   "name": "Contracts Specialist",
+   "tier1": "Legal",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Contracts Specialist",
+    "Contract Manager",
+    "Contract Admin"
+   ]
+  },
+  {
+   "id": "R141",
+   "name": "Compliance Analyst",
+   "tier1": "Legal",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Compliance Analyst",
+    "GRC Analyst",
+    "Risk Analyst"
+   ]
+  },
+  {
+   "id": "R142",
+   "name": "Senior Compliance Analyst",
+   "tier1": "Legal",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Compliance",
+    "Lead Compliance",
+    "Compliance Lead"
+   ]
+  },
+  {
+   "id": "R143",
+   "name": "Operations Analyst",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Ops Analyst",
+    "Business Ops Analyst",
+    "Operations Specialist"
+   ]
+  },
+  {
+   "id": "R144",
+   "name": "Supply Chain Analyst",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Supply Chain Analyst",
+    "Logistics Analyst",
+    "Procurement Analyst",
+    "Produktionsplanering / Administration"
+   ]
+  },
+  {
+   "id": "R145",
+   "name": "Procurement Specialist",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Procurement Specialist",
+    "Buyer",
+    "Purchasing Agent"
+   ]
+  },
+  {
+   "id": "R146",
+   "name": "Senior Procurement Specialist",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Procurement",
+    "Lead Buyer",
+    "Category Manager",
+    "Inköpschef"
+   ]
+  },
+  {
+   "id": "R147",
+   "name": "Facilities Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Facilities Manager",
+    "Office Manager",
+    "Workplace Manager",
+    "Kontorsansvarig",
+    "Toimitilajohtaja"
+   ]
+  },
+  {
+   "id": "R148",
+   "name": "Executive Assistant",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "EA",
+    "Executive Assistant",
+    "Admin Assistant",
+    "Assistant",
+    "Team Assistant"
+   ]
+  },
+  {
+   "id": "R149",
+   "name": "Senior Executive Assistant",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior EA",
+    "Chief of Staff",
+    "Business Manager"
+   ]
+  },
+  {
+   "id": "R150",
+   "name": "Strategy Analyst",
+   "tier1": "Strategy",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Strategy Analyst",
+    "Corporate Strategy Analyst",
+    "Business Analyst"
+   ]
+  },
+  {
+   "id": "R151",
+   "name": "Senior Strategy Analyst",
+   "tier1": "Strategy",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Strategy",
+    "Lead Strategy",
+    "Strategy Lead"
+   ]
+  },
+  {
+   "id": "R152",
+   "name": "M&A Analyst",
+   "tier1": "Strategy",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "M&A Analyst",
+    "Corp Dev Analyst",
+    "Deal Analyst"
+   ]
+  },
+  {
+   "id": "R153",
+   "name": "Customer Success Associate",
+   "tier1": "Customer Success",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "CS Associate",
+    "CSA",
+    "Junior CSM"
+   ]
+  },
+  {
+   "id": "R154",
+   "name": "Senior Customer Success Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior CSM",
+    "Enterprise CSM",
+    "Strategic CSM"
+   ]
+  },
+  {
+   "id": "R155",
+   "name": "Onboarding Specialist",
+   "tier1": "Customer Success",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Onboarding Specialist",
+    "Implementation Associate",
+    "Setup Specialist"
+   ]
+  },
+  {
+   "id": "R156",
+   "name": "Support Specialist",
+   "tier1": "Customer Success",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Support Specialist",
+    "Customer Support",
+    "Support Rep"
+   ]
+  },
+  {
+   "id": "R157",
+   "name": "Training Specialist",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Training Specialist",
+    "Customer Trainer",
+    "Enablement Specialist"
+   ]
+  },
+  {
+   "id": "R158",
+   "name": "Customer Education Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Education Manager",
+    "Enablement Manager",
+    "Training Manager"
+   ]
+  },
+  {
+   "id": "R159",
+   "name": "Renewal Manager",
+   "tier1": "Customer Success",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Renewal Manager",
+    "Retention Manager",
+    "Renewals Specialist"
+   ]
+  },
+  {
+   "id": "R160",
+   "name": "Program Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Program Manager",
+    "PgM",
+    "Portfolio Manager",
+    "Projektledning (PMO) och affärsutveckling"
+   ]
+  },
+  {
+   "id": "R161",
+   "name": "Business Operations Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Biz Ops Manager",
+    "Business Ops",
+    "Chief of Staff"
+   ]
+  },
+  {
+   "id": "R067-V1",
+   "name": "Data Engineer (Data Science)",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Data Engineer",
+    "Analytics Engineer"
+   ]
+  },
+  {
+   "id": "R093-V1",
+   "name": "Solutions Architect (Pre-Sales)",
+   "tier1": "Sales",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Solutions Architect",
+    "Pre-Sales Architect"
+   ]
+  },
+  {
+   "id": "R042-V1",
+   "name": "Product Manager (Research)",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "PM",
+    "Research PM"
+   ]
+  },
+  {
+   "id": "R044-V1",
+   "name": "Marketing Manager (Demand Gen)",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Marketing Manager",
+    "Demand Gen Manager"
+   ]
+  },
+  {
+   "id": "R044-V2",
+   "name": "Marketing Manager (Product Mktg)",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Marketing Manager",
+    "Product Marketing Manager"
+   ]
+  },
+  {
+   "id": "R045-V1",
+   "name": "Finance Manager (FP&A)",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Finance Manager",
+    "FP&A Manager"
+   ]
+  },
+  {
+   "id": "R045-V2",
+   "name": "Finance Manager (Treasury)",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Finance Manager",
+    "Treasury Manager"
+   ]
+  },
+  {
+   "id": "R132-V1",
+   "name": "HR Generalist (L&D)",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "HR Generalist",
+    "L&D Specialist"
+   ]
+  },
+  {
+   "id": "R132-V2",
+   "name": "HR Generalist (Total Rewards)",
+   "tier1": "People",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "HR Generalist",
+    "Comp & Benefits"
+   ]
+  },
+  {
+   "id": "R047-V1",
+   "name": "Operations Manager (Biz Ops)",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Ops Manager",
+    "Biz Ops Manager"
+   ]
+  },
+  {
+   "id": "R047-V2",
+   "name": "Operations Manager (Proj Mgmt)",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Ops Manager",
+    "PMO Manager"
+   ]
+  },
+  {
+   "id": "R050-V1",
+   "name": "Customer Success Manager (Support)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "CSM",
+    "Support Manager"
+   ]
+  },
+  {
+   "id": "R050-V2",
+   "name": "Customer Success Manager (Onboard)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "CSM",
+    "Onboarding Manager"
+   ]
+  },
+  {
+   "id": "R105-V1",
+   "name": "Account Manager (Sales)",
+   "tier1": "Sales",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "AM",
+    "Sales AM"
+   ]
+  },
+  {
+   "id": "R071-V1",
+   "name": "Business Analyst (Biz Ops)",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Business Analyst",
+    "Ops Analyst"
+   ]
+  },
+  {
+   "id": "R150-V1",
+   "name": "Strategy Analyst (M&A)",
+   "tier1": "Strategy",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Strategy Analyst",
+    "M&A Analyst"
+   ]
+  },
+  {
+   "id": "R016-V1",
+   "name": "VP Engineering (DevOps)",
+   "tier1": "Technology",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Platform",
+    "VP Infrastructure"
+   ]
+  },
+  {
+   "id": "R017-V1",
+   "name": "VP Product (Research)",
+   "tier1": "Product",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Product Research",
+    "VP UX"
+   ]
+  },
+  {
+   "id": "R019-V1",
+   "name": "VP Marketing (Demand Gen)",
+   "tier1": "Marketing",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Growth",
+    "VP Demand"
+   ]
+  },
+  {
+   "id": "R019-V2",
+   "name": "VP Marketing (Comms)",
+   "tier1": "Marketing",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Comms",
+    "VP PR"
+   ]
+  },
+  {
+   "id": "R020-V1",
+   "name": "VP Finance (Treasury)",
+   "tier1": "Finance",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Treasury",
+    "VP Cash Management"
+   ]
+  },
+  {
+   "id": "R020-V2",
+   "name": "VP Finance (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Controller",
+    "VP Accounting"
+   ]
+  },
+  {
+   "id": "R021-V1",
+   "name": "VP HR (TA)",
+   "tier1": "People",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Talent Acquisition",
+    "VP Recruiting"
+   ]
+  },
+  {
+   "id": "R021-V2",
+   "name": "VP HR (L&D)",
+   "tier1": "People",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Learning",
+    "VP Development"
+   ]
+  },
+  {
+   "id": "R022-V1",
+   "name": "VP Operations (Biz Ops)",
+   "tier1": "Operations",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Biz Ops",
+    "VP Business Operations"
+   ]
+  },
+  {
+   "id": "R022-V2",
+   "name": "VP Operations (Proj Mgmt)",
+   "tier1": "Operations",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP PMO",
+    "VP Programs"
+   ]
+  },
+  {
+   "id": "R023-V1",
+   "name": "VP Customer Success (Support)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Support",
+    "VP Customer Support"
+   ]
+  },
+  {
+   "id": "R023-V2",
+   "name": "VP Customer Success (Renewals)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "VP Renewals",
+    "VP Retention"
+   ]
+  },
+  {
+   "id": "R026-V1",
+   "name": "Engineering Director (DevOps)",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of DevOps",
+    "Platform Director"
+   ]
+  },
+  {
+   "id": "R026-V2",
+   "name": "Engineering Director (Data Eng)",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Data Engineering",
+    "Data Platform Director"
+   ]
+  },
+  {
+   "id": "R027-V1",
+   "name": "Product Director (Design)",
+   "tier1": "Product",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Product Design",
+    "UX Director"
+   ]
+  },
+  {
+   "id": "R029-V1",
+   "name": "Marketing Director (Demand Gen)",
+   "tier1": "Marketing",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Demand Gen",
+    "Growth Director"
+   ]
+  },
+  {
+   "id": "R029-V2",
+   "name": "Marketing Director (Content)",
+   "tier1": "Marketing",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Content",
+    "Editorial Director"
+   ]
+  },
+  {
+   "id": "R030-V1",
+   "name": "Finance Director (FP&A)",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of FP&A",
+    "Planning Director"
+   ]
+  },
+  {
+   "id": "R031-V1",
+   "name": "HR Director (TA)",
+   "tier1": "People",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of TA",
+    "Recruiting Director"
+   ]
+  },
+  {
+   "id": "R031-V2",
+   "name": "HR Director (Total Rewards)",
+   "tier1": "People",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Comp",
+    "Total Rewards Director"
+   ]
+  },
+  {
+   "id": "R032-V1",
+   "name": "Operations Director (Biz Ops)",
+   "tier1": "Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Biz Ops",
+    "Business Ops Director"
+   ]
+  },
+  {
+   "id": "R036-V1",
+   "name": "Customer Success Director (Support)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Support",
+    "Support Director"
+   ]
+  },
+  {
+   "id": "R036-V2",
+   "name": "Customer Success Director (Onboard)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Onboarding",
+    "Implementation Director"
+   ]
+  },
+  {
+   "id": "R041-V1",
+   "name": "Engineering Manager (DevOps)",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "DevOps Manager",
+    "Platform Manager"
+   ]
+  },
+  {
+   "id": "R041-V2",
+   "name": "Engineering Manager (Data)",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Data Engineering Manager",
+    "Data Platform Manager"
+   ]
+  },
+  {
+   "id": "R041-V3",
+   "name": "Engineering Manager (QA)",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "QA Manager",
+    "Test Manager"
+   ]
+  },
+  {
+   "id": "R043-V1",
+   "name": "Sales Manager (SDR)",
+   "tier1": "Sales",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "SDR Manager",
+    "BDR Manager"
+   ]
+  },
+  {
+   "id": "R044-V3",
+   "name": "Marketing Manager (Content)",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Content Marketing Manager",
+    "Editorial Manager"
+   ]
+  },
+  {
+   "id": "R044-V4",
+   "name": "Marketing Manager (Events)",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Events Manager",
+    "Field Marketing Manager"
+   ]
+  },
+  {
+   "id": "R046-V1",
+   "name": "HR Manager (TA)",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "TA Manager",
+    "Recruiting Manager"
+   ]
+  },
+  {
+   "id": "R046-V2",
+   "name": "HR Manager (L&D)",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "L&D Manager",
+    "Training Manager"
+   ]
+  },
+  {
+   "id": "R050-V3",
+   "name": "Customer Success Manager (Enablement)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "CSM",
+    "Customer Enablement Manager"
+   ]
+  },
+  {
+   "id": "R050-V4",
+   "name": "Customer Success Manager (Renewals)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "CSM",
+    "Renewals Manager"
+   ]
+  },
+  {
+   "id": "R063-V1",
+   "name": "Senior Software Engineer (DevOps)",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior DevOps Engineer",
+    "Senior Platform Engineer"
+   ]
+  },
+  {
+   "id": "R063-V2",
+   "name": "Senior Software Engineer (Data)",
+   "tier1": "Technology",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Data Engineer",
+    "Senior Backend Engineer"
+   ]
+  },
+  {
+   "id": "R064-V1",
+   "name": "Software Engineer (DevOps)",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "DevOps Engineer",
+    "Platform Engineer"
+   ]
+  },
+  {
+   "id": "R064-V2",
+   "name": "Software Engineer (Data)",
+   "tier1": "Technology",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Data Engineer",
+    "Backend Engineer"
+   ]
+  },
+  {
+   "id": "R071-V2",
+   "name": "Data Analyst (FP&A)",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "FP&A Analyst",
+    "Finance Analyst"
+   ]
+  },
+  {
+   "id": "R072-V1",
+   "name": "Senior Data Analyst (Biz Ops)",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Biz Ops Analyst",
+    "Operations Analyst"
+   ]
+  },
+  {
+   "id": "R097-V1",
+   "name": "Support Engineer (Onboard)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Implementation Engineer",
+    "Onboarding Engineer"
+   ]
+  },
+  {
+   "id": "R105-V2",
+   "name": "Account Manager (Renewals)",
+   "tier1": "Customer Success",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Renewals Manager",
+    "Retention Manager"
+   ]
+  },
+  {
+   "id": "R162",
+   "name": "Chief Investment Officer",
+   "tier1": "Investment",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "CIO",
+    "Chief Investment Officer",
+    "Head of Investments",
+    "Chef kapitalförvaltning"
+   ]
+  },
+  {
+   "id": "R163",
+   "name": "Investment Analyst",
+   "tier1": "Investment",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Investment Analyst",
+    "Analyst",
+    "Financial Analyst"
+   ]
+  },
+  {
+   "id": "R164",
+   "name": "Investment Associate",
+   "tier1": "Investment",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Investment Associate",
+    "Associate",
+    "Invmt Assoc"
+   ]
+  },
+  {
+   "id": "R165",
+   "name": "Investment Manager",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Investment Manager",
+    "Invmt Mgr",
+    "Investment Manager 1",
+    "Investeringsstrateg"
+   ]
+  },
+  {
+   "id": "R166",
+   "name": "Senior Investment Manager",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Investment Manager",
+    "Investment Manager 2",
+    "Affärsansvarig indrirekta innehav",
+    "Ansvarig för aktiehandel"
+   ]
+  },
+  {
+   "id": "R167",
+   "name": "Investment Director",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Investment Director",
+    "Invmt Dir",
+    "Investment Director 1"
+   ]
+  },
+  {
+   "id": "R168",
+   "name": "Senior Investment Director",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Senior Investment Director",
+    "Sr Invmt Dir",
+    "Investment Director 2"
+   ]
+  },
+  {
+   "id": "R169",
+   "name": "Head of Investments",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Head of Investments",
+    "Head of Investment",
+    "Investments Lead"
+   ]
+  },
+  {
+   "id": "R170",
+   "name": "Acquisitions Analyst",
+   "tier1": "Investment",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Acq. Analyst",
+    "Acquisitions Analyst",
+    "Acquisition Analyst"
+   ]
+  },
+  {
+   "id": "R171",
+   "name": "Acquisitions Manager",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Sr. Acq. manager",
+    "Acquisitions Manager",
+    "Head of Acq."
+   ]
+  },
+  {
+   "id": "R172",
+   "name": "Head of Acquisitions",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Acquistions",
+    "Head of Acquisitions",
+    "Acquisitions Director"
+   ]
+  },
+  {
+   "id": "R173",
+   "name": "Portfolio Analyst",
+   "tier1": "Investment",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Portfolio Analyst",
+    "Portfolio Management Analyst",
+    "Analytiker Avkastning"
+   ]
+  },
+  {
+   "id": "R174",
+   "name": "Portfolio Manager",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Portfolio Manager",
+    "Portfolio manager",
+    "PM Investments",
+    "Senior aktiehandlar"
+   ]
+  },
+  {
+   "id": "R175",
+   "name": "Valuations Associate",
+   "tier1": "Investment",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Valuations Associate",
+    "Valuation Analyst"
+   ]
+  },
+  {
+   "id": "R176",
+   "name": "Head of Valuations",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Valuations",
+    "Valuations Director",
+    "Team Lead - Valuations"
+   ]
+  },
+  {
+   "id": "R177",
+   "name": "Junior Asset Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Junior Asset Manager",
+    "Assistant Asset Manager"
+   ]
+  },
+  {
+   "id": "R178",
+   "name": "Asset Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Asset Manager",
+    "Asset Management",
+    "Asset management"
+   ]
+  },
+  {
+   "id": "R179",
+   "name": "Senior Asset Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Asset Manager",
+    "Sr Asset Manager"
+   ]
+  },
+  {
+   "id": "R180",
+   "name": "Head of Asset Management",
+   "tier1": "Asset Management",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Asset Management",
+    "Head of AM",
+    "Head Of AM",
+    "Johtaja, varainhoito",
+    "Marknadsområdeschef"
+   ]
+  },
+  {
+   "id": "R181",
+   "name": "Development Associate",
+   "tier1": "Asset Management",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Development Associate",
+    "Investment Development Associate"
+   ]
+  },
+  {
+   "id": "R182",
+   "name": "Development Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Development Manager",
+    "Investment Development Manager",
+    "Asset & Development Manager"
+   ]
+  },
+  {
+   "id": "R183",
+   "name": "Development Director",
+   "tier1": "Asset Management",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Development Director",
+    "Project Development Director",
+    "Urban Development Director"
+   ]
+  },
+  {
+   "id": "R184",
+   "name": "Leasing Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Leasing Manager",
+    "Letting Manager",
+    "Commercial Letting Manager"
+   ]
+  },
+  {
+   "id": "R185",
+   "name": "Construction Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Construction Manager",
+    "Head of construction",
+    "Head of Construction Engineering"
+   ]
+  },
+  {
+   "id": "R186",
+   "name": "Project Developer",
+   "tier1": "Asset Management",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Project Developer",
+    "Junior Project Developer",
+    "Project Developer Manager"
+   ]
+  },
+  {
+   "id": "R187",
+   "name": "Property Manager",
+   "tier1": "Asset Management",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Head of Property Managers",
+    "Property Manager",
+    "Property Inspector",
+    "Bitr Kund-och fastighetschef"
+   ]
+  },
+  {
+   "id": "R188",
+   "name": "Asset Management Analyst",
+   "tier1": "Asset Management",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Asset Management Analyst",
+    "Asset Management Associate"
+   ]
+  },
+  {
+   "id": "R189",
+   "name": "Fund Analyst",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Fund Finance Analyst",
+    "Fund Management Analyst"
+   ]
+  },
+  {
+   "id": "R190",
+   "name": "Fund Associate",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Fund Associate",
+    "Fund Finance Associate",
+    "Fund Finance Senior Associate"
+   ]
+  },
+  {
+   "id": "R191",
+   "name": "Fund Controller",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Fund Controller",
+    "Fund controller",
+    "Controller, Fund Finance"
+   ]
+  },
+  {
+   "id": "R192",
+   "name": "Fund Finance Manager",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Fund Finance Manager",
+    "Fund Finance Director"
+   ]
+  },
+  {
+   "id": "R193",
+   "name": "Head of Fund Finance",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Fund Finance",
+    "Head of Nrep Fund Finance",
+    "Group Head of Fund Operations"
+   ]
+  },
+  {
+   "id": "R194",
+   "name": "Fund Manager",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Fund Manager",
+    "Fund manager",
+    "Fund Manager, Dades"
+   ]
+  },
+  {
+   "id": "R195",
+   "name": "Head of Fund Management",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Fund Management",
+    "Head of Fund Services"
+   ]
+  },
+  {
+   "id": "R196",
+   "name": "Fund Operations Manager",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Fund Operations Manager",
+    "Fund Operation Associate"
+   ]
+  },
+  {
+   "id": "R197",
+   "name": "Investor Relations Associate",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "IR Associate",
+    "Investor Relations Associate",
+    "Senior Investor Relations Associate"
+   ]
+  },
+  {
+   "id": "R198",
+   "name": "Investor Relations Manager",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "IR Manager",
+    "Investor Relations Manager",
+    "Manager, Investor Relations Advisory"
+   ]
+  },
+  {
+   "id": "R199",
+   "name": "Investor Relations Director",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "IR Director",
+    "Senior IR Director",
+    "Managing Director, Investor Relations"
+   ]
+  },
+  {
+   "id": "R200",
+   "name": "Head of Investor Relations",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Head of Investor Relations",
+    "Head of IR",
+    "Head of Investor Services"
+   ]
+  },
+  {
+   "id": "R201",
+   "name": "Capital Formation Director",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director Capital Formation",
+    "Manager Capital Formation"
+   ]
+  },
+  {
+   "id": "R202",
+   "name": "Head of Fundraising",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Fundraising Real Estate",
+    "Co-Head of Fundraising",
+    "Fundraiser Managing Director"
+   ]
+  },
+  {
+   "id": "R203",
+   "name": "Investor Services Associate",
+   "tier1": "Fund Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Manager Client Services",
+    "Client Relations Operations Manager"
+   ]
+  },
+  {
+   "id": "R204",
+   "name": "Associate (PE)",
+   "tier1": "Investment",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Associate",
+    "Associate Partner"
+   ]
+  },
+  {
+   "id": "R205",
+   "name": "Vice President",
+   "tier1": "Investment",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Vice President",
+    "VP",
+    "Vice President Origination"
+   ]
+  },
+  {
+   "id": "R206",
+   "name": "Senior Vice President",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Senior Vice President",
+    "SVP",
+    "Vice President, Platform and Growth"
+   ]
+  },
+  {
+   "id": "R207",
+   "name": "Principal",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Principal",
+    "Principal, 2150"
+   ]
+  },
+  {
+   "id": "R208",
+   "name": "Partner",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Partner",
+    "Partner and COO",
+    "Partner, 2150"
+   ]
+  },
+  {
+   "id": "R209",
+   "name": "Associate Partner",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Associate Partner",
+    "Junior Partner"
+   ]
+  },
+  {
+   "id": "R210",
+   "name": "Senior Partner",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Senior Partner",
+    "Senior Partner, Head of D&I"
+   ]
+  },
+  {
+   "id": "R211",
+   "name": "Managing Partner",
+   "tier1": "Investment",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Managing Partner",
+    "Managing partner",
+    "Managing Partner, Head of CapMan Real Estate"
+   ]
+  },
+  {
+   "id": "R212",
+   "name": "Managing Director",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Managing Director",
+    "MD",
+    "Managing Director, Head of Sustainability"
+   ]
+  },
+  {
+   "id": "R213",
+   "name": "Venture Partner",
+   "tier1": "Investment",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Venture Partner",
+    "Venture Partner / Investment Director"
+   ]
+  },
+  {
+   "id": "R214",
+   "name": "ESG Analyst",
+   "tier1": "Sustainability",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Sustainability Analyst",
+    "Impact ESG Analyst"
+   ]
+  },
+  {
+   "id": "R215",
+   "name": "ESG Associate",
+   "tier1": "Sustainability",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "ESG Associate",
+    "Sustainability Associate"
+   ]
+  },
+  {
+   "id": "R216",
+   "name": "ESG Manager",
+   "tier1": "Sustainability",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "ESG manager",
+    "ESG Manager",
+    "Sustainability Manager"
+   ]
+  },
+  {
+   "id": "R217",
+   "name": "ESG Controller",
+   "tier1": "Sustainability",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "ESG Controller",
+    "Sustainability Reporting Manager."
+   ]
+  },
+  {
+   "id": "R218",
+   "name": "Sustainability Director",
+   "tier1": "Sustainability",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Sustainability Director",
+    "Sustainability Dir",
+    "Director Sustainability"
+   ]
+  },
+  {
+   "id": "R219",
+   "name": "Head of Sustainability",
+   "tier1": "Sustainability",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Head of Sustainability",
+    "Global Head of Sustainable Transformation",
+    "Head of Sustatinable & CFA",
+    "Chef hållbarhet, ekonomi & Kommunikation"
+   ]
+  },
+  {
+   "id": "R220",
+   "name": "Impact Associate",
+   "tier1": "Sustainability",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Impact Associate",
+    "Impact Manager"
+   ]
+  },
+  {
+   "id": "R221",
+   "name": "Impact Director",
+   "tier1": "Sustainability",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Impact Director",
+    "Senior Impact Director",
+    "Impact Partner"
+   ]
+  },
+  {
+   "id": "R222",
+   "name": "Climate Specialist",
+   "tier1": "Sustainability",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Climate Impact Specialist",
+    "Head of Decarbonization",
+    "Energiansvarig"
+   ]
+  },
+  {
+   "id": "R223",
+   "name": "Head of ESG",
+   "tier1": "Sustainability",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head ESG",
+    "Head of ESG",
+    "ESG Investment Lead"
+   ]
+  },
+  {
+   "id": "R224",
+   "name": "Junior Treasury Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Junior Treasury Analyst",
+    "Treasury Analyst",
+    "Treasury Associate"
+   ]
+  },
+  {
+   "id": "R225",
+   "name": "Treasury Controller",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Treasury Controller",
+    "Cash Manager"
+   ]
+  },
+  {
+   "id": "R226",
+   "name": "Treasury Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Treasury Manager",
+    "Manager Treasury Market Operations"
+   ]
+  },
+  {
+   "id": "R227",
+   "name": "Head of Treasury",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Treasury",
+    "Deputy Treasurer"
+   ]
+  },
+  {
+   "id": "R228",
+   "name": "Debt Finance Associate",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Debt Finance Associate",
+    "Debt Finance Manager"
+   ]
+  },
+  {
+   "id": "R229",
+   "name": "Head of Debt Financing",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Debt Financing",
+    "Head of Financing",
+    "Head of International Financing"
+   ]
+  },
+  {
+   "id": "R230",
+   "name": "Risk Analyst",
+   "tier1": "Risk",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Risk Analyst",
+    "Risk Associate",
+    "Senior Risk Associate"
+   ]
+  },
+  {
+   "id": "R231",
+   "name": "Risk Controller",
+   "tier1": "Risk",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Risk Controller",
+    "Risk & Compliance Manager"
+   ]
+  },
+  {
+   "id": "R232",
+   "name": "Risk Manager",
+   "tier1": "Risk",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Risk Manager",
+    "Compliance Officer/Risk Manager"
+   ]
+  },
+  {
+   "id": "R233",
+   "name": "Risk Director",
+   "tier1": "Risk",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Risk Director",
+    "Group Risk Director",
+    "Direktør risk og regulatorisk"
+   ]
+  },
+  {
+   "id": "R234",
+   "name": "Head of Risk",
+   "tier1": "Risk",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Risk",
+    "Head of Risk Management"
+   ]
+  },
+  {
+   "id": "R235",
+   "name": "Compliance Associate",
+   "tier1": "Legal",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Compliance Associate",
+    "KYC Officer"
+   ]
+  },
+  {
+   "id": "R237",
+   "name": "Head of Compliance",
+   "tier1": "Legal",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Compliance & Legal",
+    "Head of Group Compliance",
+    "Head of Compliance and Ethics",
+    "Leder Risk og Compliance",
+    "Leder risikostyring og compliance"
+   ]
+  },
+  {
+   "id": "R238",
+   "name": "Finance Associate",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Finance Associate",
+    "Finance Assoc",
+    "Group Finance Associate"
+   ]
+  },
+  {
+   "id": "R241",
+   "name": "Head of Finance",
+   "tier1": "Finance",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Head of Finance",
+    "Head of Group Finance",
+    "Head of Group Financial Operations",
+    "Leder finans, økonomi og HR"
+   ]
+  },
+  {
+   "id": "R242",
+   "name": "Group Controller",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Group Controller",
+    "Senior Group Controller",
+    "Group Financial Controller"
+   ]
+  },
+  {
+   "id": "R243",
+   "name": "Accounting Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Accounting Manager",
+    "Group Accounting Manager",
+    "Manager Accounting",
+    "Bokföringens processledare"
+   ]
+  },
+  {
+   "id": "R245",
+   "name": "Tax Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Tax Manager",
+    "Senior Tax Manager",
+    "Manager Tax"
+   ]
+  },
+  {
+   "id": "R246",
+   "name": "Tax Director",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Tax Director",
+    "Director Tax",
+    "Director Tax & Structuring"
+   ]
+  },
+  {
+   "id": "R247",
+   "name": "Head of Tax",
+   "tier1": "Finance",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Head of Tax",
+    "Head of Tax and Structure",
+    "Global Head of Tax and Structuring"
+   ]
+  },
+  {
+   "id": "R248",
+   "name": "Credit Analyst",
+   "tier1": "Investment",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "CR Analyst",
+    "Credit Analyst",
+    "Associate Credit Advisory",
+    "Luottopäällikkö"
+   ]
+  },
+  {
+   "id": "R249",
+   "name": "Head of Credit",
+   "tier1": "Investment",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Credit",
+    "Partner, Credit",
+    "Direktør Bedriftsfinansiering"
+   ]
+  },
+  {
+   "id": "R250",
+   "name": "Transaction Manager",
+   "tier1": "Investment",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Transaction Manager",
+    "Sr. Transaction Manager",
+    "Transaction Analyst"
+   ]
+  },
+  {
+   "id": "R251",
+   "name": "Company Secretary",
+   "tier1": "Legal",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Company Secretary",
+    "Group Secretary",
+    "Senior Corporate Secretary"
+   ]
+  },
+  {
+   "id": "R252",
+   "name": "Corporate Governance Officer",
+   "tier1": "Legal",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Corporate Governance Officer",
+    "Corporate Officer"
+   ]
+  },
+  {
+   "id": "R254",
+   "name": "Contracts Manager",
+   "tier1": "Legal",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Contracts Manager",
+    "Legal Manager",
+    "Senior Legal Counsel/Manager"
+   ]
+  },
+  {
+   "id": "R255",
+   "name": "Regulatory Manager",
+   "tier1": "Legal",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Regulatory Manager",
+    "Senior Regulatory Manager",
+    "Regulatory Director"
+   ]
+  },
+  {
+   "id": "R256",
+   "name": "Communications Director",
+   "tier1": "Marketing",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Communications Director",
+    "Head of Communications",
+    "Head of Communication",
+    "Leder kommunikasjon, teknologi og kundeopplevelse",
+    "Strategisk rådgivare"
+   ]
+  },
+  {
+   "id": "R257",
+   "name": "Senior Communications Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Communications Manager",
+    "Communications Manager",
+    "Senior Communications Associate"
+   ]
+  },
+  {
+   "id": "R258",
+   "name": "Strategy Manager",
+   "tier1": "Strategy",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Strategy Manager",
+    "Strategy Associate",
+    "Strategy & Transformation Manager",
+    "Strateginen analyysi & TKI-yksikönpäällikkö"
+   ]
+  },
+  {
+   "id": "R259",
+   "name": "Business Development Director",
+   "tier1": "Sales",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Business Development Director",
+    "Business Development Managing Director",
+    "Leder Forretningsutvikling og merkevare"
+   ]
+  },
+  {
+   "id": "R260",
+   "name": "Business Development Manager",
+   "tier1": "Sales",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Business Development Manager",
+    "Business Development Associate Director",
+    "Affärsutvecklare"
+   ]
+  },
+  {
+   "id": "R261",
+   "name": "Senior Engineering Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Engineering Manager",
+    "Group Engineering Manager",
+    "Engineering Lead Manager"
+   ]
+  },
+  {
+   "id": "R262",
+   "name": "Group Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Group PM",
+    "Group Product Manager",
+    "Senior Product Manager (Multi-team)"
+   ]
+  },
+  {
+   "id": "R263",
+   "name": "Senior Sales Manager",
+   "tier1": "Sales",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Sales Manager",
+    "Regional Sales Manager",
+    "Head of Sales (Region)"
+   ]
+  },
+  {
+   "id": "R264",
+   "name": "Senior Marketing Manager",
+   "tier1": "Marketing",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Marketing Manager",
+    "Head of Marketing (Channel)",
+    "Group Marketing Manager"
+   ]
+  },
+  {
+   "id": "R265",
+   "name": "Financial Controller",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Financial Controller",
+    "Group Controller",
+    "Senior Financial Manager"
+   ]
+  },
+  {
+   "id": "R266",
+   "name": "Senior HR Business Partner",
+   "tier1": "People",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior HRBP",
+    "Senior HR Business Partner",
+    "Head of HR (Division)"
+   ]
+  },
+  {
+   "id": "R267",
+   "name": "Senior Operations Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Operations Manager",
+    "Head of Operations (Region)",
+    "Group Operations Manager"
+   ]
+  },
+  {
+   "id": "R268",
+   "name": "Head of IT Operations",
+   "tier1": "Technology",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Head of IT Ops",
+    "Senior IT Manager",
+    "IT Operations Manager"
+   ]
+  },
+  {
+   "id": "R269",
+   "name": "Senior Compliance Manager",
+   "tier1": "Legal",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Compliance Manager",
+    "Head of Compliance (Division)",
+    "Group Compliance Manager"
+   ]
+  },
+  {
+   "id": "R270",
+   "name": "Head of Customer Experience",
+   "tier1": "Customer Success",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Head of CX",
+    "Head of Customer Experience",
+    "Senior CS Manager"
+   ]
+  },
+  {
+   "id": "R271",
+   "name": "Senior Data Manager",
+   "tier1": "Technology",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Data Manager",
+    "Head of Data (Division)",
+    "Group Data Manager"
+   ]
+  },
+  {
+   "id": "R272",
+   "name": "Head of Security Operations",
+   "tier1": "Technology",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Head of Security Ops",
+    "SOC Manager",
+    "Senior Security Manager"
+   ]
+  },
+  {
+   "id": "R273",
+   "name": "Graduate Software Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Graduate Engineer",
+    "Graduate Software Engineer",
+    "Junior Developer (Graduate)"
+   ]
+  },
+  {
+   "id": "R274",
+   "name": "IT Support Technician",
+   "tier1": "Technology",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "IT Support Technician",
+    "IT Helpdesk Analyst",
+    "Service Desk Analyst"
+   ]
+  },
+  {
+   "id": "R275",
+   "name": "Graduate Data Analyst",
+   "tier1": "Technology",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Graduate Data Analyst",
+    "Data Analyst (Graduate)",
+    "Junior Analyst (Data)"
+   ]
+  },
+  {
+   "id": "R276",
+   "name": "Finance Graduate",
+   "tier1": "Finance",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Finance Graduate",
+    "Finance Trainee",
+    "Accounts Junior"
+   ]
+  },
+  {
+   "id": "R277",
+   "name": "Accounts Assistant",
+   "tier1": "Finance",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Accounts Assistant",
+    "Accounts Payable Clerk",
+    "Accounting Assistant"
+   ]
+  },
+  {
+   "id": "R278",
+   "name": "Marketing Assistant",
+   "tier1": "Marketing",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Marketing Assistant",
+    "Marketing Coordinator (Entry)",
+    "Graduate Marketer"
+   ]
+  },
+  {
+   "id": "R279",
+   "name": "HR Assistant",
+   "tier1": "People",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "HR Assistant",
+    "HR Coordinator (Entry)",
+    "People Assistant"
+   ]
+  },
+  {
+   "id": "R280",
+   "name": "Talent Acquisition Coordinator",
+   "tier1": "People",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "TA Coordinator",
+    "Recruiting Coordinator",
+    "Talent Acquisition Assistant"
+   ]
+  },
+  {
+   "id": "R281",
+   "name": "Sales Development Representative",
+   "tier1": "Sales",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "SDR",
+    "Sales Development Rep",
+    "BDR (Entry)"
+   ]
+  },
+  {
+   "id": "R282",
+   "name": "Operations Assistant",
+   "tier1": "Operations",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Operations Assistant",
+    "Office Coordinator",
+    "Operations Administrator",
+    "Receptionist",
+    "Office Assistant",
+    "Förvaltningsadministratör"
+   ]
+  },
+  {
+   "id": "R283",
+   "name": "Legal Assistant",
+   "tier1": "Legal",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Legal Assistant",
+    "Paralegal (Entry)",
+    "Legal Administrator"
+   ]
+  },
+  {
+   "id": "R284",
+   "name": "Customer Support Advisor",
+   "tier1": "Customer Success",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Customer Support Advisor",
+    "Customer Support Specialist",
+    "Support Agent"
+   ]
+  },
+  {
+   "id": "R285",
+   "name": "Graduate Product Analyst",
+   "tier1": "Product",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Graduate Product Analyst",
+    "Associate Product Manager (Entry)",
+    "Product Intern"
+   ]
+  },
+  {
+   "id": "R286",
+   "name": "Graduate Investment Analyst",
+   "tier1": "Investment",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Graduate Analyst",
+    "Investment Analyst (Graduate)",
+    "Analyst (Investment Banking)"
+   ]
+  },
+  {
+   "id": "R287",
+   "name": "QA Test Analyst",
+   "tier1": "Technology",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "QA Analyst",
+    "Test Analyst",
+    "Software Tester (Entry)"
+   ]
+  },
+  {
+   "id": "R288",
+   "name": "Staff Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Staff Engineer",
+    "Staff Software Engineer",
+    "Senior Staff Engineer"
+   ]
+  },
+  {
+   "id": "R289",
+   "name": "Staff Data Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Staff Data Engineer",
+    "Senior Staff Data Engineer",
+    "Lead Data Engineer (Staff)"
+   ]
+  },
+  {
+   "id": "R290",
+   "name": "Staff Data Scientist",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Staff Data Scientist",
+    "Senior Staff Data Scientist",
+    "Lead Data Scientist (Staff)"
+   ]
+  },
+  {
+   "id": "R291",
+   "name": "Senior Product Manager",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Product Manager",
+    "Senior PM",
+    "SPM"
+   ]
+  },
+  {
+   "id": "R292",
+   "name": "Principal Designer",
+   "tier1": "Product",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Principal Designer",
+    "Senior UX Designer (Staff)",
+    "Staff UX Designer"
+   ]
+  },
+  {
+   "id": "R293",
+   "name": "Staff DevOps Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Staff DevOps Engineer",
+    "Staff Platform Engineer",
+    "Senior Staff SRE"
+   ]
+  },
+  {
+   "id": "R294",
+   "name": "Principal Security Engineer",
+   "tier1": "Technology",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Principal Security Engineer",
+    "Staff Security Engineer",
+    "Senior Security Architect"
+   ]
+  },
+  {
+   "id": "R295",
+   "name": "Senior Finance Business Partner",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Finance Business Partner",
+    "Senior FP&A Manager",
+    "Finance Business Partner (Senior)"
+   ]
+  },
+  {
+   "id": "R296",
+   "name": "Tax Associate",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Tax Associate",
+    "Junior Tax Analyst",
+    "Tax Graduate",
+    "Tax Trainee"
+   ]
+  },
+  {
+   "id": "R297",
+   "name": "Senior Tax Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Senior Tax Analyst",
+    "Tax Specialist",
+    "Tax Consultant",
+    "Senior Tax Specialist"
+   ]
+  },
+  {
+   "id": "R298",
+   "name": "Senior Tax Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Senior Tax Manager",
+    "Tax Principal",
+    "Principal Tax Manager",
+    "Group Tax Senior Manager"
+   ]
+  },
+  {
+   "id": "R299",
+   "name": "Group Tax Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Group Tax Manager",
+    "Head of Tax (Region)",
+    "VP Tax",
+    "Head of Group Tax"
+   ]
+  },
+  {
+   "id": "R300",
+   "name": "Audit Graduate",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Audit Graduate",
+    "Graduate Internal Auditor",
+    "Audit Trainee",
+    "Audit Intern"
+   ]
+  },
+  {
+   "id": "R301",
+   "name": "Audit Associate",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Audit Associate",
+    "Junior Internal Auditor",
+    "Internal Audit Associate",
+    "Audit Analyst"
+   ]
+  },
+  {
+   "id": "R302",
+   "name": "Senior Internal Auditor",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Internal Auditor",
+    "Senior Auditor",
+    "Lead Auditor",
+    "Audit Senior"
+   ]
+  },
+  {
+   "id": "R303",
+   "name": "Audit Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Audit Manager",
+    "Internal Audit Manager",
+    "Manager Internal Audit"
+   ]
+  },
+  {
+   "id": "R304",
+   "name": "Senior Audit Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Audit Manager",
+    "Senior Internal Audit Manager",
+    "Principal Audit Manager"
+   ]
+  },
+  {
+   "id": "R305",
+   "name": "Head of Internal Audit",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Head of Internal Audit",
+    "Head of Group Internal Audit",
+    "Deputy Chief Audit Executive"
+   ]
+  },
+  {
+   "id": "R306",
+   "name": "Audit Director",
+   "tier1": "Finance",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Audit Director",
+    "Chief Audit Executive",
+    "Director of Internal Audit"
+   ]
+  },
+  {
+   "id": "R307",
+   "name": "Senior Treasury Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Treasury Analyst",
+    "Senior Treasury Specialist",
+    "Lead Treasury Analyst"
+   ]
+  },
+  {
+   "id": "R308",
+   "name": "Senior Treasury Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Treasury Manager",
+    "Group Treasury Manager",
+    "Treasury Principal"
+   ]
+  },
+  {
+   "id": "R309",
+   "name": "Graduate Financial Analyst",
+   "tier1": "Finance",
+   "typicalLevel": "L1",
+   "representativeTitles": [
+    "Graduate Financial Analyst",
+    "Finance Graduate (FP&A)",
+    "Junior Analyst Finance",
+    "Finance Intern"
+   ]
+  },
+  {
+   "id": "R310",
+   "name": "FP&A Associate",
+   "tier1": "Finance",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "FP&A Associate",
+    "Junior Financial Analyst",
+    "Associate Analyst FP&A",
+    "Finance Analyst Associate"
+   ]
+  },
+  {
+   "id": "R311",
+   "name": "Head of FP&A",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Head of FP&A",
+    "Head of Financial Planning",
+    "Head of Group FP&A",
+    "VP Financial Planning & Analysis"
+   ]
+  },
+  {
+   "id": "R312",
+   "name": "Senior Accounting Manager",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Accounting Manager",
+    "Group Accounting Manager (Senior)",
+    "Principal Accounting Manager"
+   ]
+  },
+  {
+   "id": "R313",
+   "name": "HR Coordinator",
+   "tier1": "People",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "HR Coordinator",
+    "People Coordinator",
+    "HR Administrator",
+    "Junior HR Advisor",
+    "HR Associate"
+   ]
+  },
+  {
+   "id": "R314",
+   "name": "Senior HR Manager",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior HR Manager",
+    "Senior People Manager",
+    "HR Business Partner (Senior)",
+    "Principal HRBP"
+   ]
+  },
+  {
+   "id": "R315",
+   "name": "Senior Compensation Analyst",
+   "tier1": "People",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Compensation Analyst",
+    "Senior Total Rewards Analyst",
+    "Senior C&B Analyst"
+   ]
+  },
+  {
+   "id": "R316",
+   "name": "Total Rewards Manager",
+   "tier1": "People",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Total Rewards Manager",
+    "Compensation & Benefits Manager",
+    "C&B Manager",
+    "Reward Manager"
+   ]
+  },
+  {
+   "id": "R317",
+   "name": "Senior Total Rewards Manager",
+   "tier1": "People",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Total Rewards Manager",
+    "Senior Reward Manager",
+    "Senior C&B Manager",
+    "Principal Reward Manager"
+   ]
+  },
+  {
+   "id": "R318",
+   "name": "Head of Total Rewards",
+   "tier1": "People",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Head of Total Rewards",
+    "Head of Reward",
+    "Director of Compensation & Benefits",
+    "Global Head of Reward"
+   ]
+  },
+  {
+   "id": "R319",
+   "name": "Associate Counsel",
+   "tier1": "Legal",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Associate Counsel",
+    "Junior Lawyer",
+    "Associate Attorney",
+    "Solicitor (Associate)",
+    "Legal Associate"
+   ]
+  },
+  {
+   "id": "R320",
+   "name": "Principal Counsel",
+   "tier1": "Legal",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Principal Counsel",
+    "Deputy General Counsel",
+    "Senior Lawyer (Principal)",
+    "Lead Counsel"
+   ]
+  },
+  {
+   "id": "R321",
+   "name": "Strategy Manager",
+   "tier1": "Strategy",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Strategy Manager",
+    "Corporate Strategy Manager",
+    "Strategic Planning Manager"
+   ]
+  },
+  {
+   "id": "R322",
+   "name": "Senior Strategy Manager",
+   "tier1": "Strategy",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Strategy Manager",
+    "Principal Strategy Manager",
+    "Strategy Lead (Senior)"
+   ]
+  },
+  {
+   "id": "R323",
+   "name": "Strategy Director",
+   "tier1": "Strategy",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Director of Strategy",
+    "Strategy Director",
+    "Director Corporate Strategy",
+    "Head of Strategy",
+    "Muutosjohtaja"
+   ]
+  },
+  {
+   "id": "R324",
+   "name": "Business Unit Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Business Unit Manager",
+    "BU Manager",
+    "Division Manager",
+    "Aluejohtaja",
+    "Business Director",
+    "Liiketoimintajohtaja",
+    "Liiketoimintajohtaja Kyberturva",
+    "konserndirektør Bedriftsmarked"
+   ]
+  },
+  {
+   "id": "R325",
+   "name": "Chief Commercial Officer",
+   "tier1": "Sales",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Commercial Officer",
+    "Commercial Chief",
+    "Chief Business Officer"
+   ]
+  },
+  {
+   "id": "R326",
+   "name": "Research and Development Director",
+   "tier1": "Technology",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Research and Development Director",
+    "R&D Director",
+    "Director of R&D",
+    "Head of R&D"
+   ]
+  },
+  {
+   "id": "R327",
+   "name": "Deputy Chief Executive Officer",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Deputy Chief Executive Officer",
+    "Deputy CEO",
+    "Vice CEO",
+    "Chef Kund (vice vd)"
+   ]
+  },
+  {
+   "id": "R328",
+   "name": "Management Team Member",
+   "tier1": "Strategy",
+   "typicalLevel": "L9",
+   "representativeTitles": [
+    "Management Team Member"
+   ]
+  },
+  {
+   "id": "R329",
+   "name": "Supply Chain Director",
+   "tier1": "Operations",
+   "typicalLevel": "L8",
+   "representativeTitles": [
+    "Supply Chain Director",
+    "Director of Supply Chain",
+    "Head of Supply Chain",
+    "Hankintajohtaja",
+    "Inköpsdirektör",
+    "Inskaffnings- Och Styrningsdirektör"
+   ]
+  },
+  {
+   "id": "R333",
+   "name": "Business Unit Executive",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Business Unit Executive",
+    "BU Executive",
+    "Business Unit Head"
+   ]
+  },
+  {
+   "id": "R338",
+   "name": "Executive Committee Member",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Executive Committee Member",
+    "Group Management Member",
+    "Executive Board Member"
+   ]
+  },
+  {
+   "id": "R335",
+   "name": "Country Managing Director",
+   "tier1": "Strategy",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Country Managing Director",
+    "Country MD",
+    "Country Manager",
+    "Country Head"
+   ]
+  },
+  {
+   "id": "R336",
+   "name": "Chief Administrative Officer",
+   "tier1": "Operations",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Administrative Officer",
+    "CAO",
+    "Head of Support Functions"
+   ]
+  },
+  {
+   "id": "R337",
+   "name": "Chief Communications Officer",
+   "tier1": "Marketing",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Communications Officer",
+    "CCO (Communications)",
+    "Head of Corporate Communications"
+   ]
+  },
+  {
+   "id": "R339",
+   "name": "Shop Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Shop Manager",
+    "Butikksjef",
+    "Shop Manager A",
+    "Shop Manager B",
+    "Butikksjef2",
+    "Shop Manager C"
+   ]
+  },
+  {
+   "id": "R340",
+   "name": "Assistant Shop Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Assistant Shop Manager",
+    "Assistant Shop Manager A"
+   ]
+  },
+  {
+   "id": "R341",
+   "name": "Associate (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Associate (Assurance)"
+   ]
+  },
+  {
+   "id": "R342",
+   "name": "Consultant (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Consultant (Accounting)"
+   ]
+  },
+  {
+   "id": "R343",
+   "name": "Senior Associate (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Associate (Assurance)"
+   ]
+  },
+  {
+   "id": "R344",
+   "name": "Junior Associate (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L2",
+   "representativeTitles": [
+    "Junior Associate (Assurance)"
+   ]
+  },
+  {
+   "id": "R345",
+   "name": "Senior Consultant (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Consultant (Accounting)"
+   ]
+  },
+  {
+   "id": "R346",
+   "name": "Assistant Manager (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Assistant Manager (Accounting)"
+   ]
+  },
+  {
+   "id": "R347",
+   "name": "Manager (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Manager (Assurance)"
+   ]
+  },
+  {
+   "id": "R348",
+   "name": "Manager (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Manager (Accounting)"
+   ]
+  },
+  {
+   "id": "R349",
+   "name": "Senior Manager (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Manager (Assurance)"
+   ]
+  },
+  {
+   "id": "R350",
+   "name": "Assistant Manager (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Assistant Manager (Assurance)"
+   ]
+  },
+  {
+   "id": "R351",
+   "name": "Consultant (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Consultant (Payroll)"
+   ]
+  },
+  {
+   "id": "R352",
+   "name": "Senior Consultant (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Consultant (Payroll)"
+   ]
+  },
+  {
+   "id": "R353",
+   "name": "Senior Manager (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Manager (Accounting)"
+   ]
+  },
+  {
+   "id": "R354",
+   "name": "Manager (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Manager (Payroll)",
+    "Manager Pro. Service Payroll",
+    "Löneräkningschef"
+   ]
+  },
+  {
+   "id": "R355",
+   "name": "Assistant Manager (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Assistant Manager (Payroll)"
+   ]
+  },
+  {
+   "id": "R356",
+   "name": "District Manager",
+   "tier1": "Operations",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "District Manager",
+    "Distriktssjef"
+   ]
+  },
+  {
+   "id": "R357",
+   "name": "Director (Assurance)",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Director (Assurance)"
+   ]
+  },
+  {
+   "id": "R358",
+   "name": "Senior Associate (Advisory)",
+   "tier1": "Strategy",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Associate (Advisory)",
+    "Senior Associate Advisory TA"
+   ]
+  },
+  {
+   "id": "R359",
+   "name": "Associate (Advisory)",
+   "tier1": "Strategy",
+   "typicalLevel": "L3",
+   "representativeTitles": [
+    "Associate (Advisory)",
+    "Associate Advisory TA"
+   ]
+  },
+  {
+   "id": "R360",
+   "name": "Senior Manager (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Manager (Payroll)"
+   ]
+  },
+  {
+   "id": "R361",
+   "name": "Director (Accounting)",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Director (Accounting)"
+   ]
+  },
+  {
+   "id": "R362",
+   "name": "Manager (Advisory)",
+   "tier1": "Strategy",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Manager (Advisory)",
+    "Manager Advisory TA"
+   ]
+  },
+  {
+   "id": "R363",
+   "name": "Senior Manager (Advisory)",
+   "tier1": "Strategy",
+   "typicalLevel": "L6",
+   "representativeTitles": [
+    "Senior Manager (Advisory)",
+    "Senior Manager Advisory TA"
+   ]
+  },
+  {
+   "id": "R364",
+   "name": "Director (Advisory)",
+   "tier1": "Strategy",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Director (Advisory)",
+    "Director Advisory TA"
+   ]
+  },
+  {
+   "id": "R365",
+   "name": "Director (Payroll)",
+   "tier1": "Finance",
+   "typicalLevel": "L7",
+   "representativeTitles": [
+    "Director (Payroll)"
+   ]
+  },
+  {
+   "id": "R366",
+   "name": "Senior Investment Associate",
+   "tier1": "Investment",
+   "typicalLevel": "L4",
+   "representativeTitles": [
+    "Senior Investment Associate",
+    "Senior Associate (Investment)"
+   ]
+  },
+  {
+   "id": "R367",
+   "name": "Chief Sustainability Officer",
+   "tier1": "Sustainability",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Sustainability Officer",
+    "CSO (Sustainability)"
+   ]
+  },
+  {
+   "id": "R330",
+   "name": "Chief Scientific Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Scientific Officer",
+    "Chief Science Officer"
+   ]
+  },
+  {
+   "id": "R331",
+   "name": "Chief Medical Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Medical Officer",
+    "CMO (Medical)"
+   ]
+  },
+  {
+   "id": "R332",
+   "name": "Chief Research Officer",
+   "tier1": "Technology",
+   "typicalLevel": "L10",
+   "representativeTitles": [
+    "Chief Research Officer",
+    "Chief Research & Development Officer"
+   ]
+  },
+  {
+   "id": "R368",
+   "name": "Business Controller",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Business Controller",
+    "Controller",
+    "Senior Business Controller",
+    "Business Line Controller"
+   ]
+  },
+  {
+   "id": "R369",
+   "name": "Finance Controller",
+   "tier1": "Finance",
+   "typicalLevel": "L5",
+   "representativeTitles": [
+    "Finance Controller",
+    "Investment Controller",
+    "Credit Controller",
+    "Controller Valuation"
+   ]
+  }
+ ],
+ "aligned_departments": {
+  "banking": [
+   "Finance",
+   "Legal",
+   "Operations"
+  ],
+  "private_equity": [
+   "Investment",
+   "Finance",
+   "Asset Management",
+   "Fund Operations"
+  ],
+  "asset_management": [
+   "Investment",
+   "Asset Management",
+   "Fund Operations",
+   "Finance"
+  ],
+  "insurance": [
+   "Finance",
+   "Legal",
+   "Operations"
+  ],
+  "financial_services": [
+   "Finance",
+   "Investment",
+   "Asset Management",
+   "Fund Operations",
+   "Risk",
+   "Legal"
+  ],
+  "technology": [
+   "Technology",
+   "Product"
+  ],
+  "telecommunications": [
+   "Technology",
+   "Operations",
+   "Customer Success"
+  ],
+  "biotech": [
+   "Technology",
+   "Operations",
+   "Legal"
+  ],
+  "healthcare": [
+   "Operations",
+   "People",
+   "Legal"
+  ],
+  "pharmaceuticals": [
+   "Operations",
+   "Legal",
+   "Strategy"
+  ],
+  "industrials": [
+   "Operations",
+   "Technology"
+  ],
+  "automotive": [
+   "Operations",
+   "Technology",
+   "Sales"
+  ],
+  "aerospace_defense": [
+   "Operations",
+   "Technology"
+  ],
+  "materials_chemicals": [
+   "Operations",
+   "Technology"
+  ],
+  "consumer_goods": [
+   "Sales",
+   "Marketing",
+   "Operations"
+  ],
+  "retail": [
+   "Sales",
+   "Marketing",
+   "Operations"
+  ],
+  "professional_services": [
+   "Finance",
+   "Strategy",
+   "People",
+   "Operations"
+  ],
+  "media_leisure": [
+   "Marketing",
+   "Product",
+   "Technology"
+  ],
+  "energy": [
+   "Operations",
+   "Technology",
+   "Legal"
+  ],
+  "utilities": [
+   "Operations",
+   "Technology"
+  ],
+  "real_estate": [
+   "Asset Management",
+   "Investment",
+   "Finance",
+   "Operations"
+  ],
+  "other": []
+ }
+}

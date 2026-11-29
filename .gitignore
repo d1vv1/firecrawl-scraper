@@ -16,6 +16,7 @@ Source_validation_listed_*/
 # The small input-format example stays.
 *.csv
 !data/companies.example.csv
+!templates/inputs/*.csv
 # Client and colleague material: only the colleague's API script is committed
 extras/*
 !extras/collect_company_data.py

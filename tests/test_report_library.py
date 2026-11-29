@@ -394,6 +394,10 @@ def test_markdown_of_a_report_file(md_folder, tmp_path):
     pdf = next(r for r in lib.reports if r.file_name == "DE_Acme_FY2025_Annual.pdf")
     assert lib.markdown(pdf).file_name == "DE_Acme_FY2025_Annual.md"
     assert lib.read_markdown(pdf).startswith("<!-- page 1 -->")
+    md, text = lib.markdown_for_path(pdf.path)
+    assert md.file_name == "DE_Acme_FY2025_Annual.md"
+    assert text.startswith("<!-- page 1 -->")
+    assert lib.markdown_for_path("missing.pdf") is None
     other = next(r for r in lib.reports if r.file_name == "DE_Acme_FY2025_Annual_2.pdf")
     assert lib.markdown(other) is None and lib.read_markdown(other) is None
 

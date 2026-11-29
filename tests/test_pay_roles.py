@@ -23,6 +23,20 @@ def report(name, country="SE", path=None, fmt="pdf"):
                      in_scope_28Oct="yes")
 
 
+def test_read_origin_uses_markdown_for_the_exact_report(tmp_path):
+    pdf = tmp_path / "annual.pdf"
+
+    class Retriever:
+        def markdown_for_path(self, path):
+            assert path == pdf
+            return (object(), "<!-- page 9 -->\nPay disclosure")
+
+    origin, key = pr.read_origin({"path": str(pdf), "format": "pdf"}, md_only=True,
+                                 retriever=Retriever())
+    assert key.startswith("md_") and origin.pages[0].number == 9
+    assert origin.pdf == pdf and origin.url.startswith("file:///")
+
+
 def cell(value=None, quote=None):
     c = {k: None for k in FIELDS["base_salary"].cell.model_fields}
     if value is not None:

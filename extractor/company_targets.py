@@ -50,6 +50,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import fields as selection
+from . import run_review
 
 csv.field_size_limit(10**9)
 
@@ -133,6 +134,21 @@ def fy_ok(row: dict) -> bool:
     return not years or int(years[-1]) >= FY_MIN
 
 
+def missing_markdown_reviews(targets: list[dict], report_index) -> list[dict]:
+    """Review run2 targets whose exact indexed annual report has no markdown."""
+    from . import report_library
+    rows = []
+    for target in targets:
+        found, _ = report_library.local_reports(report_index, target["company_name"],
+                                                target["country"], target["lei"])
+        report = found.get("Annual")
+        if report and report_index.markdown(report) is None:
+            rows.append({"company_id": target["company_id"], "name": target["company_name"],
+                         "country": target["country"], "mode": "company",
+                         "reason": f"no .md for {report.file_name}", "report_file": report.file_name})
+    return rows
+
+
 # --- build -----------------------------------------------------------------------------------
 
 def missing_columns(plan_row: dict) -> tuple[list[str], list[str]]:
@@ -197,6 +213,11 @@ def build(args: argparse.Namespace) -> int:
             fails[r["company_id"]].add(r["data_point"])
 
     targets, runs = [], defaultdict(list)
+    # Use the same exact local report index as datapoints so the build-time review
+    # catches annual reports that exist but have no indexed Markdown conversion.
+    from . import report_library
+    reports_root = report_library.default_root()
+    report_index = report_library.ReportRetriever(reports_root) if reports_root else None
     before = []
     for p in plan:
         cid, rq = p["company_id"], req.get(p["company_id"], {})
@@ -271,6 +292,13 @@ def build(args: argparse.Namespace) -> int:
         write_csv(pack / "inputs" / f"{run}.csv", runs[run], INPUT_COLUMNS)
     write_csv(pack / "inputs" / "push_only.csv", runs["push_only"], tcols)
     write_csv(pack / "inputs" / "find_report.csv", runs["find_report"], tcols)
+    review_rows = [{"company_id": t["company_id"], "name": t["company_name"],
+                    "country": t["country"], "mode": "company", "reason": "no annual report",
+                    "report_file": ""} for t in runs["find_report"]]
+    if report_index:
+        review_rows.extend(missing_markdown_reviews(runs["run2_report"], report_index))
+    review_path = ROOT / "output" / "company_targets" / pack.name / "not_run_review.csv"
+    run_review.write_csv(review_path, review_rows)
     if before:
         write_csv(pack / "inputs" / "before.csv", before, list(before[0]))
     today = dt.date.today().isoformat()

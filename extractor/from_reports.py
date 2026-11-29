@@ -26,6 +26,7 @@ import csv
 import hashlib
 import json
 import logging
+import os
 import re
 import sys
 from collections import defaultdict
@@ -45,6 +46,10 @@ from .scraper import (NeedsOCRError, Page, check_not_scanned, markdown_to_pages,
 from .xhtml_text import html_to_text, text_to_pages
 
 log = logging.getLogger(__name__)
+
+
+class NoMarkdown(FileNotFoundError):
+    """The selected local report has no indexed markdown conversion."""
 
 SUFFIXES = {".pdf", ".xhtml", ".html", ".htm"}
 FIRST_PAGES = 3                  # the cover and title pages: a name there counts most
@@ -103,8 +108,20 @@ class Identified:
 
 # --- reading -------------------------------------------------------------------------------
 
-def read_pages(path: Path) -> list[Page]:
+def read_pages(path: Path, md_only: bool = False, retriever=None) -> list[Page]:
     """The file's text, page by page, cached by its contents."""
+    if md_only or os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on"):
+        from . import report_library as rl
+
+        root = rl.default_root()
+        if not root:
+            raise NoMarkdown(f"LOCAL_REPORTS_DIR is not set for {path.name}")
+        lib = retriever or rl.ReportRetriever(root)
+        match = lib.markdown_for_path(path)
+        if match is None:
+            raise NoMarkdown(f"No markdown for {path.name}")
+        return markdown_to_pages(match[1])
+
     body = path.read_bytes()
     md = CACHE_DIR / f"file_{hashlib.sha1(body).hexdigest()[:16]}.md"
     if md.exists():

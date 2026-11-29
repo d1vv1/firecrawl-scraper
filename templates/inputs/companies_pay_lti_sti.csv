@@ -1,0 +1,2 @@
+company_id,company_name,country,lei,roles,fields
+acme-holding-ag-1a2b3c4d,Acme Holding AG,DE,ZZZZ00EXAMPLE0000070,"ceo,cfo","base_salary,sti_paid"

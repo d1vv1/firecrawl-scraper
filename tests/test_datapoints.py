@@ -27,6 +27,22 @@ def test_columns_match_the_requested_format():
                           "endpoint", "method", "retrieved_at", "confidence", "note", "scraper_version"]
 
 
+def test_local_only_keeps_api_route_and_skips_firecrawl_without_a_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(dp.report_library, "default_root", lambda: "fake-reports")
+    monkeypatch.setattr(dp.report_library, "ReportRetriever", lambda root: object())
+    monkeypatch.setattr(dp.report_library, "local_reports", lambda *a: ({}, ""))
+    monkeypatch.setattr(dp, "identify_lei", lambda *a, **k: {"record": None})
+    monkeypatch.setattr(dp, "from_apis", lambda *a: ([], [], []))
+    monkeypatch.setattr(dp, "DP_DIR", tmp_path)
+    monkeypatch.setattr(dp, "FirecrawlClient",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("web client created")))
+    c = Company("local-only", "No Report AB", "SE")
+    t = dp.Target(c, fields=frozenset({"revenue"}))
+    meter = {}
+    dp.collect(t, docs=True, meter=meter, use_apis=True, local_only=True)
+    assert meter["review"] == {"reason": "no annual report", "report_file": ""}
+
+
 def test_pdf_value_gets_the_page_of_its_quote():
     endpoint, conf, note, _ = _origin().where("pension is defined contribution, 25 percent", 0)
     assert endpoint == "https://x.com/ar.pdf#page=8"

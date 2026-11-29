@@ -231,9 +231,8 @@ def read_targets(path: Path) -> list[Target]:
     required", "Company URL", "Link" = remuneration report, "Annual Link", "Link3" as
     "Additional Files_1" says): without a company_id column, a company's id is the one it
     has in earlier runs (by ISIN), else a new one from its name and ISIN."""
-    text = path.read_text(encoding="utf-8-sig")
-    dialect = csv.Sniffer().sniff(text.splitlines()[0], delimiters=",;\t")
-    rows = list(csv.DictReader(text.splitlines(), dialect=dialect))
+    from .input_file import read_rows     # a CSV or an Excel workbook
+    rows = read_rows(path)
     low = {h: (h or "").strip().lower() for h in rows[0]} if rows else {}
 
     def col(*names):
@@ -561,6 +560,23 @@ REGISTRY_NAMES = {"brreg": "Brønnøysund accounts register", "virk": "Danish Bu
 
 def report_origin(result: dict) -> Origin | None:
     """The document the pipeline read, from its cached page-tagged markdown."""
+    if os.getenv("REPORTS_MD_ONLY", "").strip().lower() in ("1", "true", "yes", "on"):
+        path = local_file(result.get("report_url"))
+        if path:
+            root = report_library.default_root()
+            if not root:
+                return None
+            lib = report_library.ReportRetriever(root)
+            match = lib.markdown_for_path(path)
+            if match is None:
+                return None
+            pages = markdown_to_pages(match[1])
+            chunks = {c.id: c for c in split_chunks(pages)}
+            kind = result.get("report_type") or path.suffix.lstrip(".") or "pdf"
+            source = f"Annual report ({kind.upper()})"
+            return Origin(kind, result["report_url"], source, "PARSE",
+                          result.get("extracted_at") or _now(), pages, chunks,
+                          pdf=None)
     md_name = ((result.get("debug") or {}).get("markdown_file"))
     if not md_name or not (CACHE_DIR / md_name).exists():
         return None
@@ -2055,7 +2071,8 @@ def year_of_report(result: dict, origin: Origin | None, have: list[Found]) -> li
 @models.company()
 def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS,
             error: str | None = None, flags: set | None = None,
-            meter: dict | None = None, use_apis: bool = True) -> list[Found]:
+            meter: dict | None = None, use_apis: bool = True,
+            local_only: bool = False) -> list[Found]:
     """`error`: why the annual-report pipeline has no result (if not in its error file).
     `flags` gets "no_credits" when Firecrawl refused for lack of credits; `meter`
     gets "credits", the Firecrawl credits spent here. Only the data points of
@@ -2064,13 +2081,31 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
     sel = t.fields
     flags = flags if flags is not None else set()
     meter = meter if meter is not None else {}
-    result = json.loads(c.result_path.read_text(encoding="utf-8")) if c.result_path.exists() else None
+    result = (None if local_only else json.loads(c.result_path.read_text(encoding="utf-8"))
+              if c.result_path.exists() else None)
     if result is None and c.error_path.exists():
         e = json.loads(c.error_path.read_text(encoding="utf-8"))
         error = f"{e.get('error_type')}: {e.get('error')}"
     values: list[Found] = []
     tried: list[str] = []
     want_report = selection.needs_report(sel)
+
+    if local_only and want_report:
+        root = report_library.default_root()
+        lib = report_library.ReportRetriever(root) if root else None
+        reports, _ = (report_library.local_reports(lib, c.name, c.country, c.lei)
+                      if lib else ({}, ""))
+        report = reports.get("Annual")
+        if not report:
+            meter["review"] = {"reason": "no annual report", "report_file": ""}
+        elif lib.markdown(report) is None:
+            meter["review"] = {"reason": f"no .md for {report.file_name}",
+                                "report_file": report.file_name}
+        else:
+            result = {"report_url": Path(report.path).resolve().as_uri(),
+                      "report_type": report.format, "period_end_date": report.period_end,
+                      "fiscal_year": report.period_end[:4] if report.period_end else None,
+                      "debug": {"markdown_file": lib.markdown(report).path}}
 
     # 1. the annual-report pipeline
     lei_record = (result or {}).get("lei_record")
@@ -2084,8 +2119,8 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
 
     # 1b. the report step found no report of the year, but the input names one (issue 15:
     # Tallink's report step chose an AGM board report; its annual report was in the input)
-    supplied = readable(t.annual_report_url)
-    if want_report and supplied and not local_file(supplied) and lacks_report(result):
+    supplied = None if local_only else readable(t.annual_report_url)
+    if not local_only and want_report and supplied and not local_file(supplied) and lacks_report(result):
         pfc = FirecrawlClient(load_settings(), max_credits=1)    # a PDF downloads for free
         found = use_as_report(t, supplied, known_website(result, c.slug), pfc,
                               "annual_report_url in the input")
@@ -2114,7 +2149,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
         site_before = set_aside_report(c, result, why)
         result, origin, from_report = None, None, []
         error = f"OtherCompanysReport: the report found ({url}) is another company's ({why})"
-        if want_report and supplied and not local_file(supplied) and supplied != url:
+        if not local_only and want_report and supplied and not local_file(supplied) and supplied != url:
             pfc = FirecrawlClient(load_settings(), max_credits=1)
             found = use_as_report(t, supplied, site_before, pfc, "annual_report_url in the input")
             meter["pipeline"] = meter.get("pipeline", 0) + pfc.credits.total
@@ -2161,7 +2196,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
             (c.name, (lei_record or {}).get("legal_name") or ""), seen.year, seen.origin))
         return from_pay_docs
     try:
-        if docs and selection.needs_documents(sel):
+        if docs and not local_only and selection.needs_documents(sel):
             fc = FirecrawlClient(load_settings(), max_credits=doc_credits)
             site = site_before or website_for(t, result, lei_record, fc)
             if site:
@@ -2209,9 +2244,10 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                 Path(result["debug"]["markdown_file"]).stem if origin else "",
                 (result or {}).get("period_end_date") or "",
                 (lei_record or {}).get("country") or c.country, fy,
-                tuple((u, label) for u, label in ((readable(t.remuneration_report_url), "Remuneration report"),
-                                                  (readable(t.annual_report_url), "Annual report")) if u),
-                next((int(f.value) for f in values if f.data_point == "cik" and f.value), None),
+                tuple((u, label) for u, label in ((None if local_only else readable(t.remuneration_report_url), "Remuneration report"),
+                                                  (None if local_only else readable(t.annual_report_url), "Annual report")) if u),
+                None if local_only else next((int(f.value) for f in values
+                                               if f.data_point == "cik" and f.value), None),
                 seen)
             values += terms
             tried += [r for r in read if r not in tried]
@@ -2228,7 +2264,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
         gaps = [g for g in gap_list(chosen) if selection.wants(sel, g)]
         gaps += [k for k, f in chosen.items() if f in from_pay_docs and f.confidence == "C"
                  and k not in gaps and k in DP_DOC_TYPES]
-        if lib and gaps:
+        if lib and gaps and not local_only:
             log.info("Document fallback on %s for: %s", site, ", ".join(gaps))
             found, read = from_documents(c.name, c.slug, site, gaps, lib, fc,
                                          (lei_record or {}).get("country") or c.country)
@@ -2313,10 +2349,10 @@ def process(t: Target, opts: dict) -> dict:
     flags: set = set()
     meter = {"credits": 0}
     error = None
-    if t.gcs:
+    if t.gcs and not opts.get("local_only"):
         fetch_bucket_files(t)
     resolve_lei(t)
-    if selection.needs_report(t.fields) and needs_pipeline(c, opts):
+    if selection.needs_report(t.fields) and not opts.get("local_only") and needs_pipeline(c, opts):
         res = process_company(c, False, opts["pipeline_credits"], qualitative=False)
         meter["pipeline"] = res.get("credits", 0)
         if res["kind"] == "fatal" and "PaymentRequired" in res.get("error", ""):
@@ -2332,7 +2368,7 @@ def process(t: Target, opts: dict) -> dict:
     try:
         found = collect(t, docs=opts["docs"] and "no_credits" not in flags,
                         doc_credits=opts["doc_credits"], error=error, flags=flags, meter=meter,
-                        use_apis=opts.get("apis", True))
+                        use_apis=opts.get("apis", True), local_only=opts.get("local_only", False))
     except FATAL as e:
         return {"kind": "fatal", "error": f"{type(e).__name__}: {e}", "credits": spent(meter)}
     except Exception as e:  # noqa: BLE001 - record and continue with the next company
@@ -2359,7 +2395,8 @@ def process(t: Target, opts: dict) -> dict:
     return {"kind": "done", "no_credits": "no_credits" in flags,
             "found": sum(1 for r in mine if r["value"]), "total": len(mine),
             "fields": selection.label(t.fields),
-            "seconds": time.monotonic() - started, "credits": spent(meter)}
+            "seconds": time.monotonic() - started, "credits": spent(meter),
+            "review": meter.get("review")}
 
 
 def save_rows(t: Target, rows: list[dict]) -> list[dict]:
@@ -2400,6 +2437,8 @@ def spent(meter: dict) -> int:
 
 
 def needs_pipeline(c: Company, opts: dict) -> bool:
+    if opts.get("local_only"):
+        return False
     if c.report_url and c.result_path.exists():
         # a supplied report replaces the one found before (from_reports.py): the new
         # run overwrites the result
@@ -2421,7 +2460,9 @@ def plan(t: Target, opts: dict) -> list[tuple[str, int]]:
     c, sel = t.company, t.fields
     steps = [("official APIs", 0)] if opts.get("apis", True) else []
     if selection.needs_report(sel):
-        if needs_pipeline(c, opts):
+        if opts.get("local_only"):
+            steps.append(("local annual report .md", 0))
+        elif needs_pipeline(c, opts):
             # a report supplied on disk needs no search: the report step spends nothing
             # (a bucket file counts: it is downloaded before the report step)
             local = bool(c.report_url and (local_file(c.report_url) or c.report_url in t.gcs))
@@ -3209,7 +3250,17 @@ def main(argv: list[str] | None = None) -> int:
                         "searched for with Firecrawl")
     p.add_argument("--no-local-reports", action="store_true",
                    help="Ignore the local reports folder: search every report with Firecrawl")
+    p.add_argument("--local-only", action="store_true",
+                   help="Use official APIs and exact local report .md files only; never search the web")
+    p.add_argument("--md-only", action="store_true",
+                   help="Read the report's indexed .md only (used with --local-only)")
     args = p.parse_args(argv)
+
+    if args.local_only:
+        args.no_docs = True
+        args.md_only = True
+    if args.md_only:
+        os.environ["REPORTS_MD_ONLY"] = "1"
 
     OUTPUT_DIR.mkdir(exist_ok=True)
     _setup_logging()
@@ -3264,8 +3315,32 @@ def main(argv: list[str] | None = None) -> int:
           + (f" with scraper version {SCRAPER_VERSION}" if args.outdated else "")
           + (f" with {selection.label(cli_fields)}" if cli_fields is not None else ""))
     opts = {"docs": not args.no_docs, "doc_credits": args.doc_credits, "apis": not args.no_apis,
-            "pipeline_credits": args.pipeline_credits, "retry_failed": args.retry_failed}
+            "pipeline_credits": args.pipeline_credits, "retry_failed": args.retry_failed,
+            "local_only": args.local_only}
     problems = {t.company.company_id: input_problems(t) for t in todo}
+    if args.local_only:
+        root = args.local_reports or report_library.default_root()
+        lib = report_library.ReportRetriever(str(root)) if root else None
+        review_rows = []
+        for t in todo:
+            if not selection.needs_report(t.fields):
+                continue
+            reports, _ = (report_library.local_reports(lib, t.company.name, t.company.country,
+                                                       t.company.lei) if lib else ({}, ""))
+            report = reports.get("Annual")
+            if not report:
+                reason, report_file = "no annual report", ""
+            elif lib.markdown(report) is None:
+                reason, report_file = f"no .md for {report.file_name}", report.file_name
+            else:
+                continue
+            review_rows.append({"company_id": t.company.company_id, "name": t.company.name,
+                                "country": t.company.country or "", "mode": "company",
+                                "reason": reason, "report_file": report_file})
+        from . import run_review
+        review_path = OUTPUT_DIR / "datapoints" / Path(args.out).stem / "not_run_review.csv"
+        run_review.write_csv(review_path, review_rows)
+        print(f"Review file: {review_path}")
     if args.dry_run:
         dry_run(todo, opts, problems)
         return 0
