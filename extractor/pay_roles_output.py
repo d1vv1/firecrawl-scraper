@@ -360,6 +360,14 @@ def check_company(doc: dict) -> list[Finding]:
         if m.get("excluded"):
             add(item, "excluded_line", f"left out of fact_pay_line: {m['excluded']}")
             continue
+        if re.search(r"\bchair\b", title, re.I) and re.search(
+                r"(?<![\w\-\u2010-\u2015])executive board member\b", title, re.I):
+            add(item, "executive_chair_overlap",
+                "check whether chair pay is already included in the CEO disclosure")
+        if (m.get("role_code") == "executive_team_aggregate"
+                and re.search(r"\bformer\b", title, re.I) and not line.get("period_quote")):
+            add(item, "former_group_period",
+                "verify the aggregate covers the reporting year, including any current-year payments")
         # roles
         if m["mapping_source"] == "suggestion":
             add(item, "role_suggestion", f"AI: {m.get('role_detail') or m.get('cdp_role_id')} "

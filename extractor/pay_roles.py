@@ -304,6 +304,10 @@ def map_role(ref: ref_roles.RefRoles, line: dict, country: str,
     text = " ".join(x for x in (line.get("printed_title"), line.get("row_label")) if x)
     if nomination_committee_only(line, text):
         out["excluded"] = "nomination committee member, not on the board"
+    title_key = ref_roles.norm(line.get("printed_title") or "")
+    if (line.get("is_aggregate") and out.get("role_code") == "executive_team_aggregate"
+            and title_key in {"internal audit department", "internal audit unit", "internal audit function"}):
+        out["excluded"] = "internal audit function, not an executive team disclosure"
     rest = ref_roles.norm(text)
     if out.get("matched_title"):        # "Deputy CEO" holds "CEO": not a second function
         rest = re.sub(r"(?<!\w)" + re.escape(ref_roles.norm(out["matched_title"])) + r"(?!\w)",
