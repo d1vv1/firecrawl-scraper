@@ -125,6 +125,24 @@ def test_executive_aggregate_requires_headcount_and_exclusions(run, datapoints, 
     assert "executive aggregate without exclusions" in reasons
 
 
+def test_part_year_executive_without_months_is_held(run, datapoints, tmp_path, monkeypatch):
+    path = run / "companies" / "acme.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    part_year = item("g", "CFO", "cfo", "cfo", "R010", base_salary=cell(300000))
+    part_year["line"]["period_coverage"] = "joined_in_year"
+    part_year["line"]["months_in_role"] = None
+    d["lines"].append(part_year)
+    path.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(ce.rl, "default_root", lambda: None)
+    out = tmp_path / "CDP_data.xlsx"
+    ce.build([run], datapoints, None, [], None, 2025, out)
+    pay = sheet(out, "Pay")
+    assert sum(r["role_title_internal"] == "CFO" for r in pay) == 1
+    held = sheet(out.with_name("CDP_data_held.xlsx"), "Held pay lines")
+    assert any(r["reason"] == "part-year/former executive missing months in position"
+               for r in held)
+
+
 def test_companies_one_row_per_company(run, datapoints, tmp_path, monkeypatch):
     monkeypatch.setattr(ce.rl, "default_root", lambda: None)
     out = tmp_path / "CDP_data.xlsx"

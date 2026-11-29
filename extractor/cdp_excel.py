@@ -71,6 +71,8 @@ DEFAULT_COMPANIES = PROJECT_ROOT.parent / "fy2025_pipeline_required.csv"
 SCALE = {"thousands": Decimal(1000), "millions": Decimal(1_000_000)}
 BOARD = {"board_chair", "board_vice_chair", "board_member", "board_aggregate", "employee_representative",
          "statutory_auditor", "deputy_board_member", "non_executive_director", "supervisory_board_member"}
+EXECUTIVE_CODES = {"ceo", "deputy_ceo", "cfo", "other_executive"}
+PART_YEAR = {"joined_in_year", "left_in_year", "joined_and_left"}
 MONEY = {"base_salary": "comp_base_salary", "sti_paid": "comp_sti_actual", "lti_vested": "comp_lti_actual",
          "lti_granted": "lti_grant_value", "benefits": "benefits_value_total", "pension": "pension_contribution"}
 BAD_TABLE = {"table_differs", "multi_column"}
@@ -279,6 +281,10 @@ class Pay:
                 return hold("no CDP role id")
             if m.get("mapping_source") != "auto":
                 return hold("role proposed by the AI, to be approved")
+            if (rc in EXECUTIVE_CODES and (m.get("title_part_year")
+                    or line.get("period_coverage") in PART_YEAR or rd.startswith("former_"))
+                    and line.get("months_in_role") in (None, "")):
+                return hold("part-year/former executive missing months in position")
         qc, tc = it.get("quote_check") or {}, it.get("table_check") or {}
         if (pid, "base_salary") in self.blocked:
             return hold(f"base salary: {self.blocked[(pid, 'base_salary')]}")

@@ -127,6 +127,7 @@ def test_cdp_excel_keeps_out_values_far_outside_the_cdp_range(tmp_path):
                                                 "mapping_source": "auto"},
                 "line": {"printed_title": "CEO", "person_name": pid, "role_disclosure": "individual",
                          "period_coverage": period,
+                         "months_in_role": 6 if period == "joined_in_year" else None,
                          "base_salary": {"value": base, "printed": f"{base:,}", "unit": "units", "currency_printed": "EUR",
                                          "quote": "q", "chunk_id": 0}},
                 "quote_check": {"base_salary": "exact"}}
