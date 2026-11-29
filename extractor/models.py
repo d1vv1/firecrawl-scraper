@@ -113,7 +113,9 @@ def model_for_tier(tier: str) -> str:
         return llm.resolve_model(forced)
     chosen = {"small": _env("LLM_MODEL_SMALL") or DEFAULT_SMALL,
               "standard": _env("LLM_MODEL_STANDARD") or llm.model_name() or "",
-              "deep": _env("LLM_MODEL_DEEP") or DEFAULT_DEEP}[tier]
+              # main's LLM_FALLBACK_MODEL (plan B6) names the stronger model too
+              "deep": (_env("LLM_MODEL_DEEP") or getattr(s, "llm_fallback_model", None)
+                       or DEFAULT_DEEP)}[tier]
     return llm.resolve_model(chosen)
 
 
@@ -200,7 +202,16 @@ def retry(task: str, system: str, user: str, schema: type[T], *, from_model: str
         log.info("Models: %s on %s: %s; no deep call left for this company", task, from_model, reason)
         return None
     log.info("Models: %s on %s: %s; asking %s", task, from_model, reason, up_model)
-    answer = _call(system, user, schema, images, up_model)
+    try:
+        answer = _call(system, user, schema, images, up_model)
+    except (llm.openai.NotFoundError, llm.openai.BadRequestError,
+            llm.openai.PermissionDeniedError, llm.StructuredOutputsUnsupportedError,
+            llm.LLMRefusalError) as e:
+        # a stronger model the project cannot use, or no answer from it: the first answer
+        # stands (as main's plan B6 fallback did, 22 Nov: Gemini 3.1 Pro on Mondo TV)
+        log.warning("Models: %s on %s failed (%s); keeping the %s answer", task, up_model,
+                    str(e)[:150], from_model)
+        return None
     return answer, Route(task, up, up_model, moved_up_from=from_model, reason=reason)
 
 

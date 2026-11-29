@@ -31,12 +31,18 @@ Facts:
   company_defined: true if the text calls it an alternative performance
   measure or non-IFRS measure, or defines it itself; else false; null if
   unclear. label_in_report: the line label as printed.
-- fte: average number of full-time equivalents in the year. headcount:
-  number of employees at year end. Copy the number as printed, unit
-  "units", currency null. Do not swap the two: if the text says only
-  "employees" without saying average or year end, use headcount. Take the
-  exact count from the employee note or the key figures, not a rounded
-  one from descriptive text ("our 22,000 people").
+- fte and headcount: what is counted decides the field, not the date.
+  fte counts working time: only a figure the text calls full-time
+  equivalents ("FTE", "Vollzeitäquivalente", "ETP", "årsverk"). headcount
+  counts people: every other employee figure ("employees", "persons
+  employed", "staff numbers", "people"). An average count of people
+  ("average monthly number of persons employed", "average number of
+  employees") is headcount, not fte. If both are given, headcount takes
+  the year-end figure and fte the average; otherwise take the one there
+  is. Copy the number as printed, unit
+  "units", currency null. Take the exact count from the employee note or
+  the key figures, not a rounded one from descriptive text ("our 22,000
+  people").
 - legal_name: the company's full registered name, e.g. "Yubico AB (publ)".
 - business_id: its number in the national company register, as printed
   (e.g. "556720-8851", "HRB 12345, Amtsgericht München").
@@ -83,6 +89,13 @@ Facts:
   (treasury shares) at year end, as printed. Null if not stated.
 - share_price: the closing share price on the last trading day of the
   fiscal year, with its currency and date. Not a high, low or average.
+  Reports print it in the share or investor section ("The share", "Share
+  information", "Die Aktie", "Andamento del titolo", "Aktien", "Osake") and
+  the key figures, e.g. "share price at year end", "closing price",
+  "Schlusskurs", "Jahresschlusskurs", "prezzo ufficiale", "prezzo di
+  chiusura", "cours de clôture", "slutkurs", "sluttkurs", "τιμή κλεισίματος".
+  Give the currency of the quote: "GBp" or "pence" when the price is in
+  pence, "USD cents" when in cents.
 - controlling_owner: the shareholder with 20% or more of the votes, or
   stated as the controlling / principal / majority owner, or the parent
   company. holder_type: private_equity (buyout and growth-equity funds and
@@ -111,6 +124,9 @@ Facts:
   "defined contribution, 25% of base salary".
 - benefits: the executives' other benefits as described in the policy,
   e.g. "company car, health and life insurance".
+- pension_type also "cash allowance in lieu of pension" or "no pension"
+  when that is what the text says, quoting it.
 - shareholding_requirement: the rule that executives or directors must
   hold company shares, e.g. "CEO: shares worth 100% of base salary within
-  5 years". Null if there is no such rule.
+  5 years". "None" when the text says there is no such rule, quoting that
+  sentence. Null if the text does not say.

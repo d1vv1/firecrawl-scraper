@@ -156,7 +156,8 @@ def ask_pay(name: str, url: str, chunks: list[Chunk], what: str, cache_key: str,
         log.info("Pay: showing PDF page(s) %s as images", ", ".join(map(str, shown)))
         user += IMAGE_NOTE.format(pages=", ".join(map(str, shown)))
     facts, route = models.ask("pay", prompt, user, RemunerationFacts, images=images or None,
-                              check=lambda f: None if f.roles else "no executive pay found")
+                              check=lambda f: None if f.roles and not no_amounts(f)
+                              else "no executive pay amount found")
     CACHE_DIR.mkdir(exist_ok=True)
     path.write_text(json.dumps({"chunk_ids": ids, "prompt": prompt, "image_pages": shown,
                                 "image_note": IMAGE_NOTE if shown else None,
@@ -173,6 +174,12 @@ def opportunity_problem(o: Opportunities) -> str | None:
                 getattr(i, field).value is not None for i in o.items):
             return f"{plan.upper()} plan stated but no target found"
     return None
+
+
+def no_amounts(facts: RemunerationFacts) -> bool:
+    """No executive role with any pay amount: the answer of a model that missed the table."""
+    return not any(getattr(r, k).value is not None for r in facts.roles if r.executive
+                   for k in ("base_salary", "sti_paid", "benefits", "pension", "total"))
 
 
 def ask_opportunities(name: str, url: str, chunks: list[Chunk], roles: list[str], what: str,
