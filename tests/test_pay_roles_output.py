@@ -338,3 +338,17 @@ def test_check_printed_accepts_the_same_full_amount_rounded():
     # but not when the unit is units (Acciona: 1,375,000 stored as 1,375)
     a = {"value": 1375.0, "printed": "1,375,000 euros", "unit": "units"}
     assert out.check_printed(a) == "value_not_printed"
+
+
+def test_check_printed_reads_swiss_thousands_separators():
+    for printed in ("75\u2019000", "1\u2019758\u2019559", "75\u202f000", "75'000", "75\u02bc000"):
+        c = {"value": float(printed.replace("\u2019", "").replace("\u202f", "").replace("'", "")
+                            .replace("\u02bc", "")), "printed": printed, "unit": "units"}
+        assert out.check_printed(c) is None, printed
+
+
+def test_check_printed_takes_teur_and_meur_printed_with_the_figure():
+    c = {"value": 300000.0, "printed": "TEUR 300", "unit": None}
+    assert out.check_printed(c) == "unit_from_printed" and (c["value"], c["unit"]) == (300, "thousands")
+    m = {"value": 2500000.0, "printed": "MSEK 2.5", "unit": None}
+    assert out.check_printed(m) == "unit_from_printed" and (m["value"], m["unit"]) == (2.5, "millions")

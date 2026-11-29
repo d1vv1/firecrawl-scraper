@@ -180,9 +180,12 @@ def unscale_line(line: dict) -> int:
 
 # A unit printed with the figure itself ("€0.854 million", "66 mila", "£20m").
 _PRINTED_SCALE = [
-    (re.compile(r"milli?on|millones|milioni|milh(?:ão|ões)|\bmio\b|\bmn\b|\d\s?m\b", re.I),
+    (re.compile(r"milli?on|millones|milioni|milh(?:ão|ões)|\bmio\b|\bmn\b|\d\s?m\b"
+                r"|\bm(?:eur|€|sek|nok|dkk|chf|gbp|£)|\b(?:€|£)\s?m\b", re.I),
      "millions", 1_000_000),
-    (re.compile(r"thousand|\bmila\b|\bmil\b|tausend|\btsd\b|\d\s?k\b", re.I), "thousands", 1_000),
+    (re.compile(r"thousand|\bmila\b|\bmil\b|tausend|\btsd\b|\d\s?k\b|\btkr\b|\btdkk\b"
+                r"|\b[tk](?:eur|€|sek|nok|dkk|chf|gbp|£)|(?:€|£)\s?000|\b[tk]€", re.I),
+     "thousands", 1_000),
 ]
 
 
@@ -196,7 +199,8 @@ def check_printed(cell) -> str | None:
     if not isinstance(cell, dict) or cell.get("value") is None or not cell.get("printed"):
         return None
     from .pay_tables import parse_figure
-    printed = str(cell["printed"])
+    # Swiss and other thousands separators: "75’000", "75ʼ000", "75 000" (thin spaces)
+    printed = re.sub(r"(?<=\d)[’‘ʼ   '](?=\d{3})", "", str(cell["printed"]))
     figures = [p for p in (parse_figure(t) for t in _NUMBER.findall(printed)) if p is not None]
     if not figures:
         return None
