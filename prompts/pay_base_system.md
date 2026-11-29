@@ -135,6 +135,12 @@ and statutory auditors, and board totals.
 - `aggregate_headcount`: for an aggregate line, how many people it covers,
   as stated; `aggregate_excludes`: who is left out ("the CEO"). Null for
   one person.
+- For an Executive Team aggregate, the report must identify a group of
+  executive people, give its headcount, and state who it excludes. A heading
+  such as "Executive Remuneration" does not turn a department or single
+  function (for example, Internal Audit Department) into that group. Never
+  guess the headcount or exclusions. If either is not stated, do not return
+  that line as an Executive Team aggregate.
 - `role_disclosure`: "individual" for a named person; "individual_unnamed"
   for one person not named ("Executive A", "the CFO" with no name);
   "aggregate" exactly when `is_aggregate` is true; "not_disclosed" when the
@@ -154,6 +160,8 @@ and statutory auditors, and board totals.
   usable month count or date. Keep the person's own line and title as printed.
 - `printed_title`: preserve the exact title or function printed for that person.
   Do not replace it with `role_detail`, a role category, or a CDP taxonomy label.
+  When the source Markdown wraps the printed title in formatting or line-break
+  markup, return the words and punctuation without those Markdown/HTML markers.
 - A person who changed role in the year (CFO, then CEO) gets one line per
   role when the text splits their pay by role; otherwise one line with the
   title as printed.

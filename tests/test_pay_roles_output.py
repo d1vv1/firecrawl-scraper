@@ -125,6 +125,21 @@ class TestChecks:
              if x.kind == "empty_core"]
         assert f and f[0].field == "base_salary" and f[0].gap
 
+    def test_part_year_executive_without_months_is_flagged_for_review(self):
+        ln = line("Former CFO", 5)
+        ln["period_coverage"] = "left_in_year"
+        findings = out.check_company(doc([item(ln, "former_executive", "cfo")]))
+        (f,) = [x for x in findings if x.kind == "months_in_role"]
+        assert f.field == "months_in_role" and not f.gap
+
+    def test_incomplete_executive_aggregate_is_flagged_for_review(self):
+        ln = line("Management Board", 5, aggregate=True)
+        ln["aggregate_headcount"] = None
+        findings = out.check_company(doc([item(ln, "executive_management_group",
+                                                "executive_team_aggregate")]))
+        incomplete = [f for f in findings if f.kind == "executive_aggregate"]
+        assert {f.field for f in incomplete} == {"aggregate_headcount", "aggregate_excludes"}
+
 
 class TestRows:
     def test_fact_row_is_verbatim(self):

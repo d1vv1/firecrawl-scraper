@@ -39,6 +39,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import html
 import json
 import logging
 import os
@@ -249,6 +250,18 @@ def pay_line_id(company_id: str, fiscal_year: str | None, line: dict) -> str:
     key = "|".join([company_id, fiscal_year or "", (line.get("printed_title") or "").strip(),
                     (line.get("person_name") or "").strip()]).casefold()
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+
+
+_TITLE_BREAK = re.compile(r"<br\s*/?>", re.I)
+_TITLE_MARKUP = re.compile(r"(?<!\w)[_*]{1,3}|[*_]{1,3}(?!\w)")
+
+
+def clean_printed_title(value: str | None) -> str:
+    """Remove Markdown formatting artifacts while retaining the printed title text."""
+    title = html.unescape(str(value or ""))
+    title = _TITLE_BREAK.sub(" ", title)
+    title = _TITLE_MARKUP.sub("", title)
+    return re.sub(r"\s+", " ", title).strip()
 
 
 GROUP_CODES = {"executive_team_aggregate", "board_aggregate", "key_management_total"}
@@ -543,6 +556,7 @@ def run_company(c: Company, req: Request, run_dir: Path, dry_run: bool = False) 
     fy = answer.get("fiscal_year")
     lines = []
     for line in answer.get("lines", []):
+        line["printed_title"] = clean_printed_title(line.get("printed_title"))
         output.unscale_line(line)          # values as printed, never pre-multiplied
         output.check_printed_line(line)    # a value that is not a printed figure is blanked
         lines.append({"pay_line_id": pay_line_id(c.company_id, fy, line),

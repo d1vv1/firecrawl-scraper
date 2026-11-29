@@ -371,6 +371,19 @@ def check_company(doc: dict) -> list[Finding]:
         if m.get("title_part_year") and line.get("period_coverage") in ("full_year", "not_stated"):
             add(item, "period_check", f"the title marks a former holder but period_coverage is "
                 f"{line.get('period_coverage')}")
+        if (m.get("role_code") in {"ceo", "deputy_ceo", "cfo", "other_executive"}
+                and (m.get("title_part_year") or line.get("period_coverage") in
+                     ("joined_in_year", "left_in_year", "joined_and_left"))
+                and not line.get("months_in_role")):
+            add(item, "months_in_role", "part-year/former executive role has no month count; "
+                "check the report for a stated date or duration", "months_in_role")
+        if m.get("role_code") == "executive_team_aggregate" and line.get("is_aggregate"):
+            if not line.get("aggregate_headcount"):
+                add(item, "executive_aggregate", "executive aggregate has no reported headcount",
+                    "aggregate_headcount")
+            if not line.get("aggregate_excludes"):
+                add(item, "executive_aggregate", "executive aggregate has no reported exclusions",
+                    "aggregate_excludes")
         key = (title.casefold().strip(), (line.get("person_name") or "").casefold().strip())
         if key in seen:
             add(item, "duplicate_line", f"same title and name as {seen[key]}")

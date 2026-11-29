@@ -263,10 +263,15 @@ class Pay:
         if year != self.year:
             return hold(f"fiscal year {year}, not {self.year}")
         agg = bool(line.get("is_aggregate"))
+        excl = None
         if agg:
             hc = line.get("aggregate_headcount")
             if not hc or int(hc) < 2:
                 return hold("aggregate without a headcount")
+            if rc == "executive_team_aggregate":
+                excl = self.excludes(line, ceo_kind, name, pid)
+                if not excl:
+                    return hold("executive aggregate without exclusions")
         else:
             if line.get("role_disclosure") != "individual":
                 return hold("not an individual line (role without a name, or not disclosed)")
@@ -318,7 +323,8 @@ class Pay:
         sm = tgt("sti_max", st)
         lt = tgt("lti_target")
         lm = tgt("lti_max", lt)
-        excl = self.excludes(line, ceo_kind, name, pid) if agg else None
+        if agg and excl is None:
+            excl = self.excludes(line, ceo_kind, name, pid)
         pages = d.get("chunk_pages") or {}
         pg = (pages.get(str(bc.get("chunk_id"))) or [""])[0]
         fname = Path(it.get("source_path") or d.get("source_file") or "").name

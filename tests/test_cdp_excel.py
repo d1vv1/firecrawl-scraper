@@ -102,6 +102,29 @@ def test_build_fills_the_template(run, datapoints, tmp_path, monkeypatch):
     assert any(h.startswith("fiscal year 2026") for h in held)
 
 
+def test_executive_aggregate_requires_headcount_and_exclusions(run, datapoints, tmp_path, monkeypatch):
+    path = run / "companies" / "acme.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    d["lines"].extend([
+        item("g", "Internal Audit Department", "executive_management_group",
+             "executive_team_aggregate", None, agg=True, hc=None,
+             disclosure="aggregate", base_salary=cell(50000)),
+        item("h", "Executive Team", "executive_management_group",
+             "executive_team_aggregate", None, agg=True, hc=3,
+             disclosure="aggregate", base_salary=cell(60000)),
+    ])
+    path.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(ce.rl, "default_root", lambda: None)
+    out = tmp_path / "CDP_data.xlsx"
+    ce.build([run], datapoints, None, [], None, 2025, out)
+    pay = sheet(out, "Pay")
+    assert len(pay) == 3  # only the valid management aggregate is included
+    held = sheet(out.with_name("CDP_data_held.xlsx"), "Held pay lines")
+    reasons = {r["reason"] for r in held}
+    assert "aggregate without a headcount" in reasons
+    assert "executive aggregate without exclusions" in reasons
+
+
 def test_companies_one_row_per_company(run, datapoints, tmp_path, monkeypatch):
     monkeypatch.setattr(ce.rl, "default_root", lambda: None)
     out = tmp_path / "CDP_data.xlsx"

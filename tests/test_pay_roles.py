@@ -38,9 +38,16 @@ def test_read_origin_uses_markdown_for_the_exact_report(tmp_path):
 
 
 def test_role_prompt_preserves_printed_titles_and_months_from_dates():
-    prompt = pr.prompts.system_prompt("role", CORE_FIELDS)
+    prompt = " ".join(pr.prompts.system_prompt("role", CORE_FIELDS).split())
     assert "Do not replace it with `role_detail`, a role category" in prompt
     assert "count the inclusive" in prompt
+    assert "Never guess the headcount or exclusions" in prompt
+
+
+def test_clean_printed_title_removes_markdown_and_html_formatting():
+    assert pr.clean_printed_title(
+        "_CHIEF EXECUTIVE OFFICER / EXECUTIVE BOARD_<br>_MEMBER (FROM 01/01/2025)_"
+    ) == "CHIEF EXECUTIVE OFFICER / EXECUTIVE BOARD MEMBER (FROM 01/01/2025)"
 
 
 def cell(value=None, quote=None):
