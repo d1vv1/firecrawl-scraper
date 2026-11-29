@@ -169,7 +169,9 @@ def build(args: argparse.Namespace) -> int:
             print(f"ERROR: {k} not found: {p}", file=sys.stderr)
             return 1
     for k in ("plan", "cdp_plan", "required"):          # small inputs: copy for reproducibility
-        shutil.copy2(sources[k], pack / "inputs" / "sources" / sources[k].name)
+        dst = pack / "inputs" / "sources" / sources[k].name
+        if not (dst.exists() and dst.resolve() == sources[k].resolve()):
+            shutil.copy2(sources[k], dst)
 
     plan = [r for r in sheet(sources["plan"], "Companies")
             if (r.get("company_group") or "")[:2] in ("C1", "C2", "C3")]
@@ -312,8 +314,10 @@ repeated: done companies are skipped, a stopped run continues where it stopped.
 
 ## 0. Rebuild the inputs (when CDP, the plan or the combined file changed)
 ```powershell
-.venv\\Scripts\\python.exe -m extractor.company_targets build --pack "{p}"
+.venv\\Scripts\\python.exe -m extractor.company_targets build --pack "{p}" --cdp-plan "{p}\\inputs\\sources\\03_company_data_plan.xlsx" --plan "{p}\\inputs\\sources\\Remaining_687_run_plan.xlsx"
 ```
+A newer CDP export or plan: pass its path instead. The combined file and its checks are read
+from `output\\` (merge every reviewed run first, step 3, so the next build does not ask again).
 
 ## 1. run1_api: API fields only (no report, no AI, minutes)
 ```powershell
