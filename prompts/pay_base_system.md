@@ -145,8 +145,15 @@ and statutory auditors, and board totals.
   (a former CEO, a new CFO from 1 June); "full_year" when nothing in the text
   says they joined or left during the year; "not_stated" only when the text
   is unclear about it. `period_quote` is the passage that says it.
-- `months_in_role`: only when the text states a number of months ("for 9
-  months"); never count months from dates yourself. Null otherwise.
+- `months_in_role`: use a number of months stated in the text when present.
+  If the text gives a start or end date/month instead, count the inclusive
+  calendar months of that role within the stated fiscal year. For example,
+  a role starting in April and continuing to a December year-end is 9 months;
+  a role ending in April is 4 months. Use only dates stated in the report;
+  never infer a date from surrounding context. Null when the text gives no
+  usable month count or date. Keep the person's own line and title as printed.
+- `printed_title`: preserve the exact title or function printed for that person.
+  Do not replace it with `role_detail`, a role category, or a CDP taxonomy label.
 - A person who changed role in the year (CFO, then CEO) gets one line per
   role when the text splits their pay by role; otherwise one line with the
   title as printed.

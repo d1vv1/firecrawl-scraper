@@ -37,6 +37,12 @@ def test_read_origin_uses_markdown_for_the_exact_report(tmp_path):
     assert origin.pdf == pdf and origin.url.startswith("file:///")
 
 
+def test_role_prompt_preserves_printed_titles_and_months_from_dates():
+    prompt = pr.prompts.system_prompt("role", CORE_FIELDS)
+    assert "Do not replace it with `role_detail`, a role category" in prompt
+    assert "count the inclusive" in prompt
+
+
 def cell(value=None, quote=None):
     c = {k: None for k in FIELDS["base_salary"].cell.model_fields}
     if value is not None:
