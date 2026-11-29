@@ -523,7 +523,7 @@ def test_report_listing_distinguishes_index_from_pay_table():
     assert not pr.report_listing([Page(1, "Executive report\nCEO salary")])
 
 def test_internal_audit_department_is_excluded_as_an_executive_group(monkeypatch):
-    monkeypatch.setattr(pr, "_map_role", lambda *a: {"role_code": "executive_team_aggregate"})
+    monkeypatch.setattr(pr, "_map_role", lambda *a: {"role_code": "executive_team_aggregate", "mapping_source": "auto"})
     item = {"printed_title": "Internal Audit Department", "is_aggregate": True}
     # No workbook title matching is needed for these exact department labels.
     from types import SimpleNamespace
