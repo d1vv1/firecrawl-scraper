@@ -1625,7 +1625,7 @@ def known_names(values: list[Found]) -> list[str]:
     """The company's other names from its registry records: GLEIF's other and previous
     legal names (OPS Italia was EEMS Italia), EDGAR's former names."""
     return [n.strip() for f in values if f.data_point == "other_names" and f.value
-            and f.source in ("GLEIF", "SEC EDGAR") for n in str(f.value).split(";") if n.strip()]
+            and (f.source or "").startswith(("GLEIF", "SEC EDGAR")) for n in str(f.value).split(";") if n.strip()]
 
 
 def identity_check(values: list[Found], country: str | None, names: list[str], source: str,
@@ -2248,7 +2248,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                 stale = {id(f) for f in from_report}
                 others = [f for f in values if id(f) not in stale]
                 new_origin, new_values = read_report(t, found, lei_record, others, sel)
-                if any(OTHER_COMPANY in f.note for f in new_values):
+                if any(NOT_THE_COMPANY in f.note for f in new_values):
                     # a report on the company's site by another company (Jinhui Shipping's
                     # site has its Hong Kong parent's): not used; a supplied one is trusted
                     log.warning("Annual report %s fails the identity check; not used", doc.url)

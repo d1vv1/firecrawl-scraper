@@ -170,3 +170,12 @@ def test_a_dropped_value_says_why_in_its_gap():
                      not_used={"revenue": "not used: the value found (1, AR) is for 2024, before FY2025"})
     rev = next(f for f in rows if f.data_point == "revenue")
     assert rev.value is None and rev.note.startswith("not used: the value found")
+
+
+def test_former_names_from_edgar_count():
+    """EDGAR's values are sourced "SEC EDGAR submissions" (Euronext Athens's former name)."""
+    from extractor.apis import Found
+    from extractor.datapoints import known_names
+    edgar = Found("other_names", "Hellenic Exchanges S.A. Holding; HELEX", source="SEC EDGAR submissions")
+    other = Found("other_names", "Not A Registry Name", source="Annual report (PDF)")
+    assert known_names([edgar, other]) == ["Hellenic Exchanges S.A. Holding", "HELEX"]
