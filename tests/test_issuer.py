@@ -152,7 +152,7 @@ def test_values_of_an_earlier_year_are_dropped():
             Found("total_assets", 5e8, source="AR", note="document dated 2023"),
             Found("revenue", 3e8, period_end="2025-06-30", source="AR"),         # Juventus: FY2025
             Found("fiscal_year", "2025/26", period_end="2026-03-31", source="AR"),
-            Found("headcount", 12, source="AR"),                                 # undated: kept
+            Found("headcount", 12, source="Web page"),                           # undated: kept
             Found("reporting_currency", "SEK", period_end="2024-12-31", source="AR"),
             Found("legal_name", "X", period_end="2019-12-31", source="AR")]      # not yearly
     dropped = {}
@@ -179,3 +179,23 @@ def test_former_names_from_edgar_count():
     edgar = Found("other_names", "Hellenic Exchanges S.A. Holding; HELEX", source="SEC EDGAR submissions")
     other = Found("other_names", "Not A Registry Name", source="Annual report (PDF)")
     assert known_names([edgar, other]) == ["Hellenic Exchanges S.A. Holding", "HELEX"]
+
+
+def test_a_reports_undated_values_take_its_year():
+    """Wild Bunch: the FY2024 report's revenue has no period of its own."""
+    vals = [Found("fiscal_year_end", "2024-12-31", source="Annual report (PDF)"),
+            Found("revenue", 68857000, unit="EUR", source="Annual report (PDF)"),
+            Found("headcount", 350, source="Company profile (web page)"),       # undated
+            Found("total_assets", 9e7, unit="EUR", source="ESEF filing", period_end="2025-12-31")]
+    dropped = {}
+    kept = dp.drop_old_years(vals, dropped, TODAY)
+    assert [f.data_point for f in kept] == ["headcount", "total_assets"]
+    assert "is for 2024" in dropped["revenue"]
+
+
+def test_a_june_year_end_dates_its_reports_values():
+    vals = [Found("fiscal_year_end", "2025-06-30", source="AR"), Found("fiscal_year", "2024/25", source="AR"),
+            Found("revenue", 1e8, unit="EUR", source="AR")]                  # Juventus: FY2025
+    assert [f.data_point for f in dp.drop_old_years(vals, {}, TODAY)] == ["fiscal_year_end", "fiscal_year", "revenue"]
+    old = [Found("fiscal_year_end", "2024-06-30", source="AR"), Found("revenue", 1e8, source="AR")]
+    assert dp.drop_old_years(old, {}, TODAY) == []

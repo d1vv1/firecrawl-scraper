@@ -1545,14 +1545,31 @@ def value_date(f: Found) -> str | None:
     return f"{dated.group(1)}-12-31" if dated else None
 
 
+def source_year_ends(values: list[Found]) -> dict[str, str]:
+    """{source: the year end it states}: an undated value of a report (its revenue) is
+    for the report's year (Wild Bunch's FY2024 report, read for FY2025). A source that
+    states more than one year end dates nothing."""
+    out: dict[str, str] = {}
+    for point in ("fiscal_year_end", "fiscal_year"):       # the stated year end first
+        ends: dict[str, set[str]] = {}
+        for f in values:
+            if f.grain == "company" and f.data_point == point and f.value not in (None, "")                     and (when := value_date(f)):
+                ends.setdefault(f.source, set()).add(when)
+        for src, when in ends.items():
+            if src not in out and len(when) == 1:
+                out[src] = next(iter(when))
+    return out
+
+
 def drop_old_years(values: list[Found], dropped: dict[str, str],
                    today: dt.date | None = None) -> list[Found]:
     """`values` without the company's yearly values dated before the year sought;
     `dropped` gets each data point dropped, with why."""
     start, kept = first_day_sought(today), []
+    ends = source_year_ends(values)
     for f in values:
-        when = (value_date(f) if f.grain == "company" and f.data_point in DATED_BY_YEAR
-                and f.value not in (None, "") else None)
+        when = ((value_date(f) or ends.get(f.source)) if f.grain == "company"
+                and f.data_point in DATED_BY_YEAR and f.value not in (None, "") else None)
         if when and when < start:
             dropped.setdefault(f.data_point, (
                 f"not used: the value found ({clip(str(f.value), 40)}, {f.source}) is for "

@@ -146,7 +146,8 @@ def test_a_report_found_on_the_site_by_another_company_is_not_used(tmp_path, mon
         return {"fiscal_year": "2025", "report_url": url}
     monkeypatch.setattr(dp, "use_as_report", fake_use)
     flagged = Found("revenue", 1228e6, source="Annual report (PDF)", confidence="C",
-                    note=f"check: the report is by 'JINHUI HOLDINGS': {dp.OTHER_COMPANY}")
+                    note=f"check: the report is by 'JINHUI HOLDINGS': {dp.OTHER_COMPANY} "
+                         f"({dp.NOT_THE_COMPANY})")
     monkeypatch.setattr(dp, "read_report", lambda *a, **k: (None, [flagged]))
     rows = {f.data_point: f for f in dp.collect(dp.Target(c), use_apis=False)}
     assert rows["revenue"].value is None                   # the parent's figure is not taken
