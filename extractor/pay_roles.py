@@ -255,6 +255,21 @@ def map_role(ref: ref_roles.RefRoles, line: dict, country: str,
     also = [d for d in ALSO_ROLES if d != out.get("role_detail") and d in ref.details
             and any(re.search(r"(?<!\w)" + re.escape(t.key) + r"(?!\w)", rest)
                     for t in ref.titles if t.role_detail == d)]
+    title = ref_roles.norm(line.get("printed_title") or "")
+    in_title = [d for d in also if any(re.search(r"(?<!\w)" + re.escape(t.key) + r"(?!\w)", title)
+                                       for t in ref.titles if t.role_detail == d)]
+    if re.search(r"(?<!\w)(previously|formerly|prior to|vormals|zuvor|anteriormente|precedentemente)(?!\w)", title):
+        in_title = []                   # "Executive Director (previously CEO of Insurance)"
+    if in_title and out.get("role_detail") in PLAIN_MEMBERS and out["mapping_source"] == "auto":
+        # a function printed in the title with a membership title ("Executive Board member
+        # (CFO)"): the function wins over membership (decided 24-28 Nov 2026). Only the
+        # printed title counts: a row label like "..., who is also CEO of <subsidiary>" not.
+        row = ref.details[in_title[0]]
+        out.update(role_detail=in_title[0], role_code=row["role_code"],
+                   cdp_role_id=row.get("cdp_role_id") or "",
+                   note="; ".join(x for x in (out.get("note"), f"function {in_title[0]} printed "
+                                              "with a membership title") if x))
+        also = [d for d in also if d != in_title[0]]
     if also:
         out["also_role_details"] = also
     if line.get("period_coverage") in LEFT and out.get("role_code"):
@@ -263,10 +278,41 @@ def map_role(ref: ref_roles.RefRoles, line: dict, country: str,
         if out["role_detail"] != held:
             out["held_role_detail"] = held
     suggested = line.get("suggested_role_detail") or ""
+    if (out["mapping_source"] == "auto" and out.get("title_part_year")
+            and suggested.startswith("former_") and suggested in ref.details
+            and ref.details[suggested]["role_code"] == out.get("role_code")
+            and out.get("role_detail") != suggested):
+        # "Former Executive Board Member": the title says former and the AI agrees
+        out.setdefault("held_role_detail", out["role_detail"])
+        out["role_detail"] = suggested
     if (out["mapping_source"] == "auto" and suggested
             and suggested not in (out["role_detail"], out.get("held_role_detail"))):
-        out["note"] = f"AI suggested {suggested}"
+        out["note"] = "; ".join(x for x in (out.get("note"), f"AI suggested {suggested}") if x)
     return out
+
+
+# A group's title on one person's line (29 Nov 2026: 17.9% of FY2025 lines fell back to the
+# AI's suggestion, most of them "Non-Executive Directors", "Member of Supervisory Board" and
+# the like over a person's row): the plain member role of that group. GROUP_PLAIN lists the
+# suggestions that agree with "a plain member" (the member roles and the group itself).
+GROUP_PLAIN = {"board_aggregate": ("non_executive_director", "supervisory_board_member",
+                                   "board_group", "former_board_member"),
+               "executive_team_aggregate": ("exco_member", "executive_management_group",
+                                            "former_executive"),
+               "key_management_total": ()}
+PLAIN_MEMBERS = {"exco_member", "non_executive_director", "supervisory_board_member"}
+_SUPERVISORY = re.compile(r"(?i)supervisory|aufsichtsrat|commissaris|surveillance|toezicht"
+                          r"|sorveglianza|tilsyn|bankrat")
+
+
+def group_member(m, line: dict) -> str | None:
+    """The member role for a group title matched on one person's line, or None."""
+    if m.role_code == "executive_team_aggregate":
+        return "exco_member"
+    if m.role_code == "board_aggregate":
+        text = " ".join(x for x in (m.title, line.get("printed_title"), line.get("row_label")) if x)
+        return "supervisory_board_member" if _SUPERVISORY.search(text) else "non_executive_director"
+    return None
 
 
 def _map_role(ref: ref_roles.RefRoles, line: dict, country: str, cdp_ids: set[str]) -> dict:
@@ -277,8 +323,21 @@ def _map_role(ref: ref_roles.RefRoles, line: dict, country: str, cdp_ids: set[st
     group_note = ""
     if m and m.role_code in GROUP_CODES and not line.get("is_aggregate"):
         # a group's title inside one person's title ("Member of the Board of Directors"
-        # holds "Board of Directors"): not the group line, so the title does not decide
+        # holds "Board of Directors"), or the table's group heading on a person's row
+        # ("Non-Executive Directors", "Mitglieder des Aufsichtsrats"): not the group line.
+        # The person is a plain member of that group, unless the AI saw a function of
+        # its own (CEO, chair, committee chair...): then its suggestion decides.
         group_note = f"group title {m.title!r} on a one-person line"
+        member = group_member(m, line)
+        if suggested.startswith("former_") and suggested in GROUP_PLAIN[m.role_code]:
+            member = suggested              # "Ehemalige Vorstandsmitglieder": a former member
+        if member and member in ref.details and suggested in ("", member, *GROUP_PLAIN[m.role_code]):
+            row = ref.details[member]
+            return {"role_detail": member, "role_code": row["role_code"],
+                    "cdp_role_id": row.get("cdp_role_id") or "", "mapping_source": "auto",
+                    "mapping_confidence": "medium", "matched_title": m.title,
+                    "title_part_year": m.part_year, "title_flags": m.flags,
+                    "note": group_note + ": a member of the group"}
         m = None
     if m:
         return {"role_detail": m.role_detail, "role_code": m.role_code,

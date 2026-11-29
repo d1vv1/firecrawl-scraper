@@ -274,13 +274,47 @@ class TestMapRole:
         ln["period_coverage"] = "joined_in_year"         # a new CEO is not a former one
         assert pr.map_role(real_like, ln, "SE", set())["role_detail"] == "ceo"
 
-    def test_group_title_inside_a_person_title_does_not_decide(self, real_like):
+    def test_group_title_on_a_person_line_is_a_member_of_the_group(self, real_like):
+        # 29 Nov 2026: the group's title over one person's row is a plain member, in code
         ln = line("Member of the Executive Board Group", suggested="exco_member")
         m = pr.map_role(real_like, ln, "SE", set())
-        assert (m["role_detail"], m["mapping_source"]) == ("exco_member", "suggestion")
+        assert (m["role_detail"], m["mapping_source"], m["mapping_confidence"]) == \
+            ("exco_member", "auto", "medium")
+        assert "group title" in m["note"] and "member of the group" in m["note"]
+        ln["suggested_role_detail"] = ""                 # no suggestion: still a member
+        assert pr.map_role(real_like, ln, "SE", set())["role_detail"] == "exco_member"
+        ln["is_aggregate"] = True                        # the group's own line
+        m = pr.map_role(real_like, ln, "SE", set())
+        assert (m["role_detail"], m["mapping_source"]) == ("executive_management_group", "auto")
+
+    def test_a_function_the_ai_saw_beats_the_group_title(self, real_like):
+        ln = line("Executive Board Group", suggested="cfo")   # the CFO's row under the heading
+        m = pr.map_role(real_like, ln, "SE", set())
+        assert (m["role_detail"], m["mapping_source"]) == ("cfo", "suggestion")
         assert "group title" in m["note"]
-        ln["is_aggregate"] = True
-        assert pr.map_role(real_like, ln, "SE", set())["mapping_source"] == "auto"
+
+    def test_a_former_member_under_the_group_title_stays_former(self, real_like):
+        ln = line("Ehemalige Executive Board Group", suggested="former_executive")
+        m = pr.map_role(real_like, ln, "DE", set())
+        assert (m["role_detail"], m["mapping_source"]) == ("former_executive", "auto")
+
+    def test_a_printed_function_beats_a_membership_title(self, real_like):
+        ln = line("Member of the Management Board (CFO)", suggested="exco_member")
+        m = pr.map_role(real_like, ln, "DE", set())
+        assert (m["role_detail"], m["role_code"], m["mapping_source"]) == ("cfo", "cfo", "auto")
+        assert "printed with a membership title" in m["note"]
+        assert "also_role_details" not in m
+        ln = line("Member of the Management Board", suggested="cfo")   # CFO not printed
+        assert pr.map_role(real_like, ln, "DE", set())["role_detail"] == "exco_member"
+
+    def test_group_member_picks_supervisory_or_board(self):
+        M = type("M", (), {})
+        b = M(); b.role_code, b.title = "board_aggregate", "Non-executive directors"
+        s = M(); s.role_code, s.title = "board_aggregate", "Supervisory Board"
+        assert pr.group_member(b, {"printed_title": "Non-Executive Directors"}) == "non_executive_director"
+        assert pr.group_member(s, {"printed_title": "Member of Supervisory Board"}) == "supervisory_board_member"
+        b2 = M(); b2.role_code, b2.title = "board_aggregate", "Aufsichtsrat"
+        assert pr.group_member(b2, {"printed_title": "Mitglieder des Aufsichtsrats"}) == "supervisory_board_member"
 
     def test_nomination_committee_member_is_excluded(self, ref):
         ln = line("Head of nomination committee")           # committee fee only, no board fee
@@ -411,3 +445,32 @@ def test_find_reports_reads_the_annual_report_with_source_annual(monkeypatch):
     pr.find_reports([a], object())
     pr.find_reports([b], object(), "annual")
     assert a.report["path"] == rem.path and b.report["path"] == ann.path
+
+
+class TestMapRoleNov29:
+    """29 Nov 2026 role fixes, on a workbook like the real one."""
+
+    @pytest.fixture()
+    def ref(self, tmp_path):
+        from tests.test_ref_roles import DETAILS, ROLES, TITLES
+        roles = ROLES + [("executive_team_aggregate", "Y")]
+        details = DETAILS + [("former_executive", "Y", "other_executive", "R338"),
+                             ("executive_management_group", "Y", "executive_team_aggregate", "")]
+        titles = TITLES + [("executive_management_group", "Senior management", "en", "phrase", "agreed", "")]
+        return ref_roles.load(write(tmp_path / "r.xlsx", roles=roles, details=details, titles=titles))
+
+    def test_a_function_in_the_row_label_only_does_not_count(self, ref):
+        ln = line("Senior Management Member", suggested="exco_member")
+        ln["row_label"] = "Marco Bassetti, who is also Chief Executive Officer of a subsidiary (CEO)"
+        m = pr.map_role(ref, ln, "FR", set())
+        assert m["role_detail"] == "exco_member"
+
+    def test_former_in_the_title_and_the_ai_agrees(self, ref):
+        ln = line("Former Member of the Management Board", suggested="former_executive")
+        m = pr.map_role(ref, ln, "DE", set())
+        assert (m["role_detail"], m["role_code"], m["held_role_detail"]) == \
+            ("former_executive", "other_executive", "exco_member")
+
+    def test_a_past_function_in_the_title_does_not_count(self, ref):
+        ln = line("Member of the Management Board (previously CEO of Insurance)", suggested="exco_member")
+        assert pr.map_role(ref, ln, "GB", set())["role_detail"] == "exco_member"
