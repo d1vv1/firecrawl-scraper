@@ -474,3 +474,14 @@ class TestMapRoleNov29:
     def test_a_past_function_in_the_title_does_not_count(self, ref):
         ln = line("Member of the Management Board (previously CEO of Insurance)", suggested="exco_member")
         assert pr.map_role(ref, ln, "GB", set())["role_detail"] == "exco_member"
+
+    def test_a_proposed_membership_title_gives_way_to_the_ais_function(self, tmp_path):
+        from tests.test_ref_roles import DETAILS, ROLES, TITLES
+        titles = TITLES + [("exco_member", "Management Board member", "en", "phrase", "proposed", "")]
+        ref = ref_roles.load(write(tmp_path / "p.xlsx", roles=ROLES, details=DETAILS, titles=titles))
+        ln = line("Management Board member", suggested="ceo")
+        m = pr.map_role(ref, ln, "NL", set())
+        assert (m["role_detail"], m["mapping_source"]) == ("ceo", "suggestion")
+        assert "proposed membership title" in m["note"]
+        ln = line("Member of the Management Board", suggested="ceo")   # an agreed title stands
+        assert pr.map_role(ref, ln, "NL", set())["role_detail"] == "exco_member"

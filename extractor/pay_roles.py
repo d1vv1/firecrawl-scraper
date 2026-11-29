@@ -305,6 +305,11 @@ _SUPERVISORY = re.compile(r"(?i)supervisory|aufsichtsrat|commissaris|surveillanc
                           r"|sorveglianza|tilsyn|bankrat")
 
 
+def _group_code(member_detail: str) -> str:
+    """The group role code a plain member role belongs to."""
+    return "executive_team_aggregate" if member_detail == "exco_member" else "board_aggregate"
+
+
 def group_member(m, line: dict) -> str | None:
     """The member role for a group title matched on one person's line, or None."""
     if m.role_code == "executive_team_aggregate":
@@ -339,6 +344,15 @@ def _map_role(ref: ref_roles.RefRoles, line: dict, country: str, cdp_ids: set[st
                     "title_part_year": m.part_year, "title_flags": m.flags,
                     "note": group_note + ": a member of the group"}
         m = None
+    if (m and m.role_detail in PLAIN_MEMBERS and m.confidence != "high" and suggested
+            and suggested in ref.details and suggested not in PLAIN_MEMBERS
+            and suggested not in GROUP_PLAIN.get(_group_code(m.role_detail), ())
+            and ref.details[suggested].get("group") == ref.details[m.role_detail].get("group")):
+        # a membership title the workbook only proposes ("Management Board member") where the
+        # AI saw a function of the same group (the CEO's row): the AI's function decides
+        out = _suggested(ref, line, suggested, cdp_ids)
+        out["note"] = f"proposed membership title {m.title!r}; the AI saw {suggested}"
+        return out
     if m:
         return {"role_detail": m.role_detail, "role_code": m.role_code,
                 "cdp_role_id": m.cdp_role_id, "mapping_source": "auto",
