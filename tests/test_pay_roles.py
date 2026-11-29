@@ -34,7 +34,7 @@ def test_read_origin_uses_markdown_for_the_exact_report(tmp_path):
     origin, key = pr.read_origin({"path": str(pdf), "format": "pdf"}, md_only=True,
                                  retriever=Retriever())
     assert key.startswith("md_") and origin.pages[0].number == 9
-    assert origin.pdf == pdf and origin.url.startswith("file:///")
+    assert origin.pdf is None and origin.url.startswith("file:///")
 
 
 def test_role_prompt_preserves_printed_titles_and_months_from_dates():

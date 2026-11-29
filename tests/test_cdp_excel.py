@@ -79,6 +79,18 @@ def sheet(path, name):
     return [dict(zip(rows[0], r)) for r in rows[1:]]
 
 
+def test_same_title_and_salary_preserve_distinct_people(run, datapoints, tmp_path, monkeypatch):
+    monkeypatch.setattr(ce.rl, "default_root", lambda: None)
+    path = run / "companies" / "acme.json"
+    company = json.loads(path.read_text(encoding="utf-8"))
+    second = item("second", "CEO", "ceo", "ceo", "R001", base_salary=cell(900, "thousands"))
+    company["lines"].extend([second, second])
+    path.write_text(json.dumps(company), encoding="utf-8")
+    out = tmp_path / "CDP_data.xlsx"
+    ce.build([run], datapoints, None, [], None, 2025, out)
+    assert sum(r["role_title_internal"] == "CEO" for r in sheet(out, "Pay")) == 2
+
+
 def test_build_fills_the_template(run, datapoints, tmp_path, monkeypatch):
     monkeypatch.setattr(ce.rl, "default_root", lambda: None)
     out = tmp_path / "CDP_data.xlsx"

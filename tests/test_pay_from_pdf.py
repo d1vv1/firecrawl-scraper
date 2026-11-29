@@ -62,7 +62,7 @@ def test_pdf_origin_reads_indexed_markdown_when_requested(tmp_path, monkeypatch)
     origin, key = pf.pdf_origin(pdf, md_only=True, retriever=Retriever())
     assert key.startswith("md_")
     assert [(p.number, p.text) for p in origin.pages] == [(3, "CEO pay table")]
-    assert origin.pdf == pdf and origin.url.startswith("file:///")
+    assert origin.pdf is None and origin.url.startswith("file:///")
 
 
 def test_pdf_origin_md_only_fails_clearly_without_markdown(tmp_path):

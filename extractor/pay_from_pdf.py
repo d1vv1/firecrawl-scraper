@@ -58,7 +58,7 @@ def pdf_origin(pdf: Path, md_only: bool = False, retriever=None) -> tuple[Origin
         key = "md_" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
         chunks = {c.id: c for c in split_chunks(pages)}
         origin = Origin("pdf", pdf.resolve().as_uri(), f"{pdf.name} (PDF)", "PARSE", _now(),
-                        pages, chunks, pdf=pdf)
+                        pages, chunks)
         return origin, key
 
     key = "pdf_" + hashlib.sha1(pdf.read_bytes()).hexdigest()[:16]

@@ -349,7 +349,8 @@ class Pay:
             row[k + "_basis"] = "pct_of_base" if row[k] is not None else None
         if self.rules is not None and not self.cdp_rules(row, who):
             return
-        k = (name, row["role_title_internal"], row["comp_base_salary"], line.get("person_name") or "")
+        row["_person_name"] = line.get("person_name") or ""
+        k = (name, row["role_title_internal"], row["comp_base_salary"], row["_person_name"])
         if k in self._dup:
             self.count["exact duplicate"] += 1
             return
@@ -488,7 +489,8 @@ def build(pay_runs: list[Path], datapoints: Path | None, companies_csv: Path | N
     fin = list({(r["company_name"], r["fiscal_year"]): r for r in reversed(fin)}.values())[::-1]
     own = list({(r["company_name"], r["year"]): r for r in reversed(own)}.values())[::-1]
     n = len(pay.rows)
-    pay.rows = list({(r["company_name"], r["role_title_internal"], r["comp_base_salary"]): r
+    pay.rows = list({(r["company_name"], r["role_title_internal"], r["comp_base_salary"],
+                      r["_person_name"]): r
                      for r in reversed(pay.rows)}.values())[::-1]
     pay.count["same line under two company ids"] += n - len(pay.rows)
 
