@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five layers make a delivered value accurate</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;background:#F5F7F9;color:#1F3550;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:3rem 2rem}
+.frame{max-width:1280px;width:100%}
+.diagram-container{width:100%;overflow-x:auto}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#4F6A85;margin-bottom:.5rem}
+h1{font-family:Cambria,Georgia,serif;font-size:2rem;font-weight:400;color:#1F3550;margin-bottom:1.5rem}
+svg{width:100%;min-width:1280px;display:block}
+@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}
+</style></head>
+<body><div class="frame"><p class="eyebrow">Validation approach</p><h1>Five layers make a delivered value accurate</h1>
+<div class="diagram-container"><svg viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="accuracy_chain-title accuracy_chain-desc">
+<title id="accuracy_chain-title">Five layers make a delivered value accurate</title>
+<desc id="accuracy_chain-desc">Five checking layers from right company to delivery gate, what each checks, what can still get through, and how the residual error is measured.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4F6A85"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0E7C7B"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#F5F7F9"/>
+<text x="60" y="48" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.16em">WHAT IS CHECKED</text>
+<text x="470" y="48" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.16em">HOW IT IS CHECKED</text>
+<text x="900" y="48" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.16em">WHAT CAN STILL GET THROUGH</text>
+<rect x="60" y="64" width="1160" height="76" fill="#FFFFFF"/>
+<line x1="60" y1="140" x2="1220" y2="140" stroke="rgba(31,53,80,0.16)"/>
+<text x="78" y="102" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">01</text>
+<text x="120" y="102" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Right company</text>
+<text x="120" y="122" fill="#4F6A85" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Identity fixed before anything is read</text>
+<text x="470" y="102" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">LEI from the global register (GLEIF); ISINs matched to</text><text x="470" y="119" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">GLEIF&#x27;s list; an ambiguous name match is refused</text>
+<text x="900" y="102" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">An LEI supplied in the input is</text><text x="900" y="119" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">trusted as given</text>
+<rect x="60" y="140" width="1160" height="76" fill="#EEF2F5"/>
+<line x1="60" y1="216" x2="1220" y2="216" stroke="rgba(31,53,80,0.16)"/>
+<text x="78" y="178" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">02</text>
+<text x="120" y="178" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Right documents</text>
+<text x="120" y="198" fill="#4F6A85" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">The company&#x27;s own FY2025 reports</text>
+<text x="470" y="178" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Annual and remuneration report from filings or the company&#x27;s</text><text x="470" y="195" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">site; the report&#x27;s own name, country and year end compared</text>
+<text x="900" y="178" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">Website ownership is not verified;</text><text x="900" y="195" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">a name mismatch only lowers the grade</text>
+<rect x="60" y="216" width="1160" height="76" fill="#FFFFFF"/>
+<line x1="60" y1="292" x2="1220" y2="292" stroke="rgba(31,53,80,0.16)"/>
+<text x="78" y="254" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">03</text>
+<text x="120" y="254" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Right reading</text>
+<text x="120" y="274" fill="#4F6A85" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Every value carries its evidence</text>
+<text x="470" y="254" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Page link and the quote it was read from; the quote is</text><text x="470" y="271" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">looked up again word for word; grade A, B or C</text>
+<text x="900" y="254" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">A correct quote can still be scaled</text><text x="900" y="271" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">wrongly (thousands vs units)</text>
+<rect x="60" y="292" width="1160" height="76" fill="#EEF2F5"/>
+<line x1="60" y1="368" x2="1220" y2="368" stroke="rgba(31,53,80,0.16)"/>
+<text x="78" y="330" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">04</text>
+<text x="120" y="330" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Right value</text>
+<text x="120" y="350" fill="#4F6A85" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">About 25 automatic rules</text>
+<text x="470" y="330" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Standards, plausible ranges, parts vs totals, breakdowns vs</text><text x="470" y="347" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">totals, one currency and period per role</text>
+<text x="900" y="330" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">Ownership has few cross-checks; ranges</text><text x="900" y="347" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">are wide and in local currency</text>
+<rect x="60" y="368" width="1160" height="76" fill="#FFFFFF"/>
+<line x1="60" y1="444" x2="1220" y2="444" stroke="rgba(31,53,80,0.16)"/>
+<text x="78" y="406" fill="#4F6A85" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">05</text>
+<text x="120" y="406" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Delivered safely</text>
+<text x="120" y="426" fill="#4F6A85" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Gates before the client file</text>
+<text x="470" y="406" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Hard fails left out; pay needs a found quote and an agreeing</text><text x="470" y="423" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">table; client bounds in USD; held lines listed with a reason</text>
+<text x="900" y="406" fill="#5F6B7A" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-style="italic">Whatever all five layers miss</text>
+<rect x="60" y="64" width="1160" height="380" fill="none" stroke="#4F6A85"/>
+<path d="M884,126 L884,154" fill="none" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M884,202 L884,230" fill="none" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M884,278 L884,306" fill="none" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M884,354 L884,382" fill="none" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M884,430 L884,462" fill="none" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="60" y="464" width="1160" height="70" rx="6" fill="rgba(14,124,123,0.08)" stroke="#0E7C7B" stroke-width="1.5"/>
+<text x="78" y="492" fill="#0E7C7B" font-size="11" font-weight="600" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start" letter-spacing="0.14em">RESIDUAL</text>
+<text x="170" y="494" fill="#1F3550" font-size="16" font-weight="700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Measured, not assumed</text>
+<text x="170" y="516" fill="#1F3550" font-size="12" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">Hand spot checks on the delivered file and comparison with independent reference data give the accuracy rate.</text>
+<line x1="40" y1="544" x2="1240" y2="544" stroke="rgba(31,53,80,0.16)"/><line x1="40" y1="567" x2="62" y2="567" stroke="#4F6A85" stroke-width="1.4" stroke-dasharray="5,4"/><text x="70" y="571" fill="#5F6B7A" font-size="11" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">can still get through to the next layer</text><rect x="327.8" y="560" width="22" height="14" rx="3" fill="rgba(14,124,123,0.08)" stroke="#0E7C7B"/><text x="357.8" y="571" fill="#5F6B7A" font-size="11" font-weight="400" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" text-anchor="start">how the remaining error is measured</text>
+</svg></div></div></body></html>
