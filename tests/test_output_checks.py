@@ -213,3 +213,13 @@ def test_a_listing_date_may_be_a_year_and_month():
     assert oc.cod_06(row("2000-05-12"), None).outcome == "pass"
     assert oc.cod_06(row("2000-13"), None).outcome == "fail"
     assert oc.cod_06(row("May 2000"), None).outcome == "fail"
+
+
+def test_a_local_report_uri_is_a_locator():
+    """As on the PO's branch: a provided report read on disk is linked by its file: URI."""
+    from extractor.output_checks import core_01
+    from types import SimpleNamespace as NS
+    row = NS(endpoint="file:///C:/reports/X_FY2025_Annual.pdf#page=12", data_point="revenue",
+             read_from_document=True)
+    assert core_01(row, None).outcome == "pass"
+    assert core_01(NS(endpoint="", data_point="revenue", read_from_document=True), None).outcome == "fail"

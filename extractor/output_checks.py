@@ -289,9 +289,11 @@ class Ctx:
 
 
 def core_01(r: Row, ctx: Ctx):
-    """Locator: an http(s) endpoint; a PDF link opens at a page."""
-    if not r.endpoint.startswith(("http://", "https://")):
-        return bad("CORE-01", "no endpoint URL")
+    """Locator: a web endpoint or local report URI (a provided report read on disk, as on the
+    PO's branch lti-extraction: the export turns it into the report's Drive or web link);
+    a PDF opens at a page."""
+    if not r.endpoint.startswith(("http://", "https://", "file:///")):
+        return bad("CORE-01", "no endpoint URL or local report URI")
     if r.data_point in REPORT_LEVEL:
         return ok("CORE-01", "a fact about the whole report")
     if r.read_from_document and ".pdf" in r.endpoint.lower().split("#")[0] and "#page=" not in r.endpoint:
