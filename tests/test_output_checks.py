@@ -30,6 +30,15 @@ def test_quote_and_printed_figure_are_read_from_the_note():
     assert old.printed == (1057880, 1)
 
 
+def test_local_report_uri_passes_locator_check():
+    local = _row(data_point="revenue", value="100",
+                 endpoint="file:///C:/reports/annual.pdf#page=3")
+    assert oc.core_01(local, _ctx(local)).outcome == "pass"
+    missing_page = _row(data_point="revenue", value="100",
+                        endpoint="file:///C:/reports/annual.pdf")
+    assert oc.core_01(missing_page, _ctx(missing_page)).outcome == "fail"
+
+
 def test_core_02_value_in_quote():
     ctx = _ctx()
     base = _row(data_point="base_salary", value="1242000",

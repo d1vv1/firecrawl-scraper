@@ -814,6 +814,26 @@ def _label(quote: str | None) -> str:
     return re.split(r"\d", quote or "", maxsplit=1)[0]
 
 
+NET_INVESTED_CAPITAL = re.compile(
+    r"capitale\s+investito\s+netto|net\s+invested\s+capital", re.I)
+FTE_LABEL = re.compile(
+    r"\bfte\b|full[ -]time\s+equivalents?|vollzeitäquivalente|"
+    r"\betp\b|\bårsverk\b|equivalente[s]?\s+a\s+jornada\s+completa|"
+    r"henkilötyövuotta|henkilötyövuosi", re.I)
+CONTROL_WORDS = re.compile(
+    r"\bcontrol(?:s|led|ling)?\b|\bcontroll(?:a|ata|o)\b|\bkontroll(?:iert|ere|erar)?\b|"
+    r"\bsubsidiary\b|\bfiliale\b", re.I)
+
+
+def supported_report_measure(name: str, quote: str | None) -> bool:
+    """Reject a related measure or table column offered as a company fact."""
+    if name == "total_assets":
+        return not NET_INVESTED_CAPITAL.search(quote or "")
+    if name == "fte":
+        return bool(FTE_LABEL.search(quote or ""))
+    return True
+
+
 def not_a_profit_line(found: list[Found], revenue_quote: str | None) -> list[Found]:
     """A revenue read off a profit line is dropped. A revenue and an EBITDA of the same
     figure can't both be right: "Operating income" is a bank's total income (ProCredit)
@@ -858,11 +878,12 @@ def from_facts(facts: DataPointFacts, origin: Origin | Bundle, country: str | No
 
     for name in ("revenue", "total_assets"):
         n: NumberFact = getattr(facts, name)
-        if n.value is not None and n.unit:
+        if n.value is not None and n.unit and supported_report_measure(name, n.quote):
             shown = printed_figure(n.value, n.unit, n.quote)
-            add(name, full_value_quoted(n.value, n.unit, n.quote), n, unit=n.currency or "",
-                period=n.period_end, figure=shown,
-                extra=f"printed {fmt_number(shown)} {n.unit}")
+            if name != "revenue" or figure_in_quote(shown, n.quote):
+                add(name, full_value_quoted(n.value, n.unit, n.quote), n, unit=n.currency or "",
+                    period=n.period_end, figure=shown,
+                    extra=f"printed {fmt_number(shown)} {n.unit}")
     e = facts.ebitda
     if e.value is not None and e.unit and e.measure:
         what = e.measure.replace("_", " ") + (" (company-defined)" if e.company_defined else "")
@@ -873,6 +894,8 @@ def from_facts(facts: DataPointFacts, origin: Origin | Bundle, country: str | No
     out[:] = not_a_profit_line(out, facts.revenue.quote)
     for name in ("fte", "headcount"):
         n = getattr(facts, name)
+        if not supported_report_measure(name, n.quote):
+            continue
         # "Average employees [A] Thousand ... 88" (Shell): scaled like any printed unit
         scaled = n.unit not in (None, "units")
         shown = printed_figure(n.value, n.unit or "units", n.quote)
@@ -923,11 +946,16 @@ def from_facts(facts: DataPointFacts, origin: Origin | Bundle, country: str | No
             x for x in (owner.holder_type or "", stake) if x))
         if owner.holder_type:
             add("controlling_owner", OWNER_CATEGORY[owner.holder_type], owner, extra=owner.name)
-            add("ownership_type", OWNERSHIP_TYPE[owner.holder_type], owner,
-                extra=f"derived from the controlling owner ({owner.name})")
+            if (OWNERSHIP_TYPE[owner.holder_type] != "subsidiary"
+                    or (owner.stake_pct or 0) > 50
+                    or CONTROL_WORDS.search(owner.quote or "")):
+                add("ownership_type", OWNERSHIP_TYPE[owner.holder_type], owner,
+                    extra=f"derived from the controlling owner ({owner.name})")
             if owner.holder_type in ("listed_company", "other_company") and (owner.stake_pct or 0) > 50:
                 add("ultimate_parent", owner.name, owner, extra="majority owner (immediate parent)")
-    elif owner.quote:
+    elif owner.quote and re.search(
+            r"no (?:single )?(?:shareholder|holder|investor).{0,60}(?:20%|20 percent)|"
+            r"kein.{0,40}(?:aktionär|anteilseigner).{0,40}20\s*%", owner.quote, re.I):
         add("controlling_owner", "none", owner, extra="no shareholder with 20% of the votes")
         add("ownership_type", "widely_held", owner, extra="no shareholder with 20% of the votes")
 
@@ -943,8 +971,7 @@ def from_facts(facts: DataPointFacts, origin: Origin | Bundle, country: str | No
         h = pe[0]
         add("pe_stake_5pct", "yes", h, extra=f"{h.name}"
             + (f" {fmt_number(h.stake_pct)}%" if h.stake_pct is not None else ""))
-    elif big:
-        add("pe_stake_5pct", "no", big[0], extra="no private equity among the holders of 5% or more")
+    # A partial list of named holders cannot prove the absence of a PE investor.
 
     for name in ("revenue_by_country", "staff_by_country", "revenue_by_segment", "staff_by_segment"):
         b = getattr(facts, name)
@@ -2774,7 +2801,6 @@ _GROUP_WORD = (r"(institutional|retail|free[- ]?float|public|others?|treasury|un
 HOLDER_GROUP = re.compile(rf"(other\s+)?{_GROUP_WORD}(\s+(and|&)\s+{_GROUP_WORD})?"
                           r"(\s+(investors|shareholders|holders|shares))?(\s*\(.*\))?", re.I)
 _HOLDER = re.compile(r"(.+?)\s+(\d+(?:\.\d+)?)\s*%$")
-WIDELY_HELD = "derived from largest_holders: no holder of 20% or more (largest: {top})"
 
 
 def holder_stakes(text: str) -> list[tuple[str, float]]:
@@ -2793,11 +2819,10 @@ def ownership_from_holders(by: dict[str, dict]) -> None:
     are "derived from largest_holders"), for a company whose list was read but those
     fields were not. Two or more named holders with stakes are needed: a list of one is
     often a director's holding, not the register.
-    - largest stake under 20%: controlling_owner "none", ownership_type "widely_held"
-      (controlling_owner_name then reads "not applicable", no_controlling_owner);
+    - a largest stake under 20% does not establish that no controlling owner exists;
     - 20% or more: that holder is the controlling owner's name (its type is not in the
       list, so controlling_owner and ownership_type stay open);
-    - every stake under 5%: pe_stake_5pct "no".
+    - absence of a PE holder is not inferred from a partial list.
     `by`: a company's rows by data point."""
     lh = by.get("largest_holders")
     if not lh or not lh["value"]:
@@ -2807,21 +2832,35 @@ def ownership_from_holders(by: dict[str, dict]) -> None:
         return
     name, top = max(stakes, key=lambda s: s[1])
     shown = f"{name} {fmt_number(top)}%"
-    owner, kind, owner_name = (by.get(k) for k in ("controlling_owner", "ownership_type",
-                                                   "controlling_owner_name"))
-    if top < 20:
-        if missing(owner):
-            _derive_from(owner, lh, "none", WIDELY_HELD.format(top=shown))
-        if missing(kind) and (owner or {}).get("value") == "none":
-            _derive_from(kind, lh, "widely_held", WIDELY_HELD.format(top=shown))
-    elif missing(owner_name):
+    owner_name = by.get("controlling_owner_name")
+    if top >= 20 and missing(owner_name):
         _derive_from(owner_name, lh, name, f"derived from largest_holders: {shown}, "
                                            "the only holder of 20% or more"
                      if sum(1 for _, s in stakes if s >= 20) == 1 else
                      f"derived from largest_holders: {shown}, the largest of the holders of 20% or more")
-    pe = by.get("pe_stake_5pct")
-    if missing(pe) and top < 5 and len(stakes) >= 3:
-        _derive_from(pe, lh, "no", f"derived from largest_holders: no holder of 5% or more (largest: {shown})")
+
+
+def hold_unreconciled_breakdowns(by: dict[str, dict]) -> None:
+    """A reported breakdown with a different scope cannot represent the company total."""
+    for field in ("revenue_by_segment", "revenue_by_country", "staff_by_segment", "staff_by_country"):
+        row = by.get(field)
+        whole = by.get("revenue" if field.startswith("revenue") else "headcount")
+        if not row or not row.get("value") or not whole or not whole.get("value"):
+            continue
+        try:
+            total = sum(float(part.rpartition(":")[2].strip())
+                        for part in row["value"].split(";"))
+            base = float(whole["value"])
+        except ValueError:
+            continue
+        unit = row.get("unit", "").lower()
+        scale = (1_000_000 if "million" in unit else 1_000 if "thousand" in unit else 1)
+        if field.startswith("revenue") and whole.get("unit") not in row.get("unit", ""):
+            continue
+        if base and abs(total * scale - base) / abs(base) > 0.05:
+            row.update(value="", unit="", method="", confidence="", retrieved_at="",
+                       note=f"held: breakdown does not reconcile to {whole['data_point']} "
+                            f"({total * scale:g} vs {base:g}); {row.get('note', '')}")
 
 
 ZERO_TOLERANCE = 0.005      # tighter than XF-02's 2%: a benefit is often under 2% of the total
@@ -3068,6 +3107,7 @@ def refresh(rows: list[dict], gleif=None, esef_extras=None) -> list[dict]:
         rows[:] = [r for r in rows if r["grain"] != "role" or r["role_row"] not in totals]
     by = {r["data_point"]: r for r in rows if r["grain"] == "company"}
     no_headcount_from_fte(by)
+    hold_unreconciled_breakdowns(by)
     if gleif:
         parent_from_gleif(by, gleif)
     if esef_extras:

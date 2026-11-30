@@ -134,6 +134,34 @@ def test_owner_facts_map_to_golden_categories():
     assert found["controlling_owner_name"].value == "EQT X"
 
 
+def test_partial_holder_list_does_not_prove_absent_control_or_pe():
+    q = {"quote": "Shareholders A 17%; B 8%", "chunk_id": 0}
+    holders = [{"name": "A", "holder_type": "other_company", "stake_pct": 17, **q},
+               {"name": "B", "holder_type": "other_company", "stake_pct": 8, **q}]
+    found = {f.data_point: f for f in dp.from_facts(
+        _facts(major_shareholders=holders), _origin())}
+    assert "largest_holders" in found
+    assert "pe_stake_5pct" not in found
+
+
+def test_minority_corporate_stake_does_not_prove_subsidiary():
+    owner = {"name": "Holding SA", "holder_type": "other_company", "stake_pct": 29.82,
+             "quote": "Holding SA owns 29.82% of shares", "chunk_id": 0}
+    found = {f.data_point: f for f in dp.from_facts(
+        _facts(controlling_owner=owner), _origin())}
+    assert found["controlling_owner_name"].value == "Holding SA"
+    assert "ownership_type" not in found
+
+
+def test_a_breakdown_with_another_scope_is_held():
+    revenue = {"data_point": "revenue", "value": "836400000", "unit": "SEK"}
+    segment = {"data_point": "revenue_by_segment", "value": "A: 1000; B: 1823.2",
+               "unit": "SEK millions", "method": "PARSE", "confidence": "B",
+               "retrieved_at": "2026-11-30", "note": "segment reporting"}
+    dp.hold_unreconciled_breakdowns({"revenue": revenue, "revenue_by_segment": segment})
+    assert segment["value"] == "" and "does not reconcile" in segment["note"]
+
+
 def test_facts_without_a_quote_are_dropped():
     fact = {"value": "Stockholm", "quote": None, "chunk_id": None}
     assert dp.from_facts(_facts(head_office_city=fact), _origin()) == []
@@ -1085,12 +1113,34 @@ def test_qualitative_call_can_be_skipped(monkeypatch):
 
 def test_employee_counts_printed_in_thousands_are_scaled():
     fte = {"value": 88, "unit": "thousands", "currency": None, "period_end": None,
-           "quote": "Average employee numbers Thousand 2025 Total 88", "chunk_id": 0}
+           "quote": "Average FTE Thousand 2025 Total 88", "chunk_id": 0}
     head = {"value": 470, "unit": "units", "currency": None, "period_end": None,
             "quote": "around 470 employees", "chunk_id": 0}
     found = {f.data_point: f for f in dp.from_facts(_facts(fte=fte, headcount=head), _origin())}
     assert found["fte"].value == 88000 and "printed 88 thousands" in found["fte"].note
     assert found["headcount"].value == 470 and "printed" not in found["headcount"].note
+
+
+def test_related_financial_and_staff_measures_are_not_substituted():
+    q = {"chunk_id": 0, "period_end": "2025-12-31", "currency": "EUR"}
+    assets = {**q, "value": 694170, "unit": "thousands",
+              "quote": "TOTALE CAPITALE INVESTITO NETTO 694.170"}
+    fte = {**q, "value": 335, "unit": "units", "currency": None,
+           "quote": "Henkilöstö keskimäärin 335"}
+    found = {f.data_point: f for f in dp.from_facts(
+        _facts(total_assets=assets, fte=fte), _origin())}
+    assert "total_assets" not in found and "fte" not in found
+
+
+def test_a_column_subtotal_is_not_company_fte_and_unprinted_revenue_is_held():
+    q = {"chunk_id": 0, "period_end": "2025-12-31", "currency": "EUR"}
+    fte = {**q, "value": 758, "unit": "units", "currency": None,
+           "quote": "Nº asalariados (Nº personas/ECJ) Hombres 758 Mujeres 1.227 Total 1.985"}
+    revenue = {**q, "value": 195672, "unit": "thousands",
+               "quote": "Netto renteinntekter 132 964 Netto andre driftsinntekter 62 708"}
+    found = {f.data_point: f for f in dp.from_facts(
+        _facts(revenue=revenue, fte=fte), _origin())}
+    assert "fte" not in found and "revenue" not in found
 
 
 def test_report_values_take_the_reports_period_end():
