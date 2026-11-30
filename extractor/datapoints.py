@@ -88,7 +88,7 @@ from .schemas import DataPointFacts, Holder, NumberFact, TextFact
 from .scraper import Page, cache_stem, local_file, markdown_to_pages, pages_to_markdown
 from .sections import DATAPOINT_TOPICS, Chunk, select_chunks, split_chunks
 from .validate import figure_in_quote, iso_currency, lone_cell, quote_in_text, source_row
-from .website import WebsiteNotFoundError
+from .website import WebsiteNotFoundError, registered_domain
 
 log = logging.getLogger("extractor.datapoints")
 
@@ -1223,7 +1223,8 @@ def normal_year(text: str | None) -> str | None:
 def from_pay(name: str, slug: str, lib: Library | None, report: Origin | None,
              report_key: str, period_end: str, country: str | None = None,
              report_year: int | None = None, supplied: tuple = (),
-             cik: int | None = None, seen: PayDocs | None = None
+             cik: int | None = None, seen: PayDocs | None = None,
+             names: tuple = (), site: str = ""
              ) -> tuple[list[Found], list[Found], list[str]]:
     """Role rows and the company-level pay terms, from the remuneration report (or the
     annual report's remuneration section), plus the remuneration policy for target and
@@ -1279,6 +1280,12 @@ def from_pay(name: str, slug: str, lib: Library | None, report: Origin | None,
 
     facts = origin = None
     for o, pick_words, what, key, given in sources():
+        if o is not report and not pay_doc_is_companys(o, names, site):
+            # C Capital Holdings: Capital Power's annual report; Burgenland Holding: the
+            # Raiffeisenlandesbank Burgenland's (QA, 30 Nov 2026)
+            log.warning("Pay: %s does not name %s on its first pages; not used", o.url, name)
+            read.append(f"{o.source} (not used: {PAY_OTHER_COMPANY})")
+            continue
         # the AI reads the whole document; the pick names the pay-table pages, and is
         # what the AI reads when its answer about the whole document runs out of length
         whole, pick = _pay_chunks(o, pay.PAY_WORDS), _pay_chunks(o, pick_words)
@@ -1301,6 +1308,11 @@ def from_pay(name: str, slug: str, lib: Library | None, report: Origin | None,
             continue
         read.append(o.source)
         year = fiscal_end_year(f.fiscal_year)
+        if year and year < sought_year():
+            # an older year's pay is not this year's, also from a supplied document
+            log.info("Pay: %s gives FY%s pay, before FY%s; not used", o.url, year, sought_year())
+            read.append(f"{o.source} (not used: its pay is for {year}, before FY{sought_year()})")
+            continue
         if year and report_year and year < report_year and not given:
             # Shell: an investor-roadshow deck with the previous year's outcomes; Equinor:
             # the FY2024 remuneration report when the annual report is FY2025
@@ -1354,6 +1366,34 @@ def from_pay(name: str, slug: str, lib: Library | None, report: Origin | None,
         log.info("Pay: %s left out: an accounting line of the table, not a person", ", ".join(items))
     roles = [f for f in roles if f.role_row not in twice + items]
     return roles, terms, read
+
+
+PAY_OTHER_COMPANY = "the document does not name the company on its first pages: possibly another company's"
+
+
+def pay_doc_is_companys(o: Origin, names: tuple, site: str = "") -> bool:
+    """A pay document is the company's when it is on the company's own website or its
+    first three pages name the company (issuer.named_in). No names: nothing to check."""
+    if not names:
+        return True
+    host = urlparse(o.url).netloc if o.url.lower().startswith("http") else ""
+    if host and site and registered_domain(host) == registered_domain(urlparse(site).netloc):
+        return True
+    first = sorted(o.pages, key=lambda p: p.number)[:3]
+    return issuer.named_in(" ".join(p.text for p in first), list(names))
+
+
+def drop_old_pay(roles: list[Found], today: dt.date | None = None) -> tuple[list[Found], str]:
+    """(roles, why): no role rows when the pay is dated before the year sought (the
+    remuneration report of FY2024 read for FY2025: BayWa, Vivoryon, WDP). The rows of
+    one company's pay share one date."""
+    start = first_day_sought(today)
+    old = [f for f in roles if iso_date(f.period_end) and f.period_end < start]
+    if not old:
+        return roles, ""
+    f = old[0]
+    return [], (f"not used: the pay found ({f.source}) is for {f.period_end[:4]}, "
+                f"before FY{start[:4]}")
 
 
 def _opportunities(name: str, facts, origin: Origin, chunks: list[Chunk], what: str, key: str) -> None:
@@ -2298,12 +2338,18 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                 tuple((u, label) for u, label in ((readable(t.remuneration_report_url), "Remuneration report"),
                                                   (readable(t.annual_report_url), "Annual report")) if u),
                 next((int(f.value) for f in values if f.data_point == "cik" and f.value), None),
-                seen)
+                seen,
+                names=tuple(dict.fromkeys(n for n in [c.name, getattr(chosen.get("legal_name"), "value", None),
+                                                      *known_names(values)] if n)),
+                site=site_before or "")
+            roles, old_pay = drop_old_pay(roles)
+            if old_pay:
+                terms = []                     # the same document's terms are that year's too
             values += terms
             tried += [r for r in read if r not in tried]
             if not roles:
-                roles_why = ("not found in: " + ", ".join(read) if read
-                             else "no remuneration report found")
+                roles_why = old_pay or ("not found in: " + ", ".join(read) if read
+                                        else "no remuneration report found")
 
         # 3b. the annual report's route gave no result: the pay step's documents
         values += pay_documents_once()

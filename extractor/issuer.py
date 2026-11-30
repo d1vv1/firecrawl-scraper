@@ -85,6 +85,22 @@ def words(name: str | None) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", text) if w not in _NOISE and len(w) > 1]
 
 
+def named_in(text: str | None, names: list[str | None]) -> bool:
+    """Does a document's text name the company: every distinctive word of one of its
+    names appears in it ("Erste Group Bank AG" on Erste's Vergütungsbericht; not "C
+    Capital Holdings" on Capital Power's annual report). True when there is nothing to
+    compare: no text, or no name with a distinctive word."""
+    known = [w for w in (words(n) for n in names if n) if w]
+    if not known or not (text or "").strip():
+        return True
+    body = _latin(text).replace("&", " and ")
+    for _ in range(3):
+        body = re.sub(r"(?<=\b[a-z])\.(?=[a-z]\b)", "", body)
+    have = set(re.findall(r"[a-z0-9]+", body))
+    squashed = re.sub(r"[^a-z0-9]", "", body)
+    return any(set(w) <= have or "".join(w) in squashed for w in known)
+
+
 def _letters(name: str) -> str:
     """All the letters and digits of a name ("Abitare In S.p.A." -> "abitareinspa")."""
     return re.sub(r"[^a-z0-9]", "", _latin(_clean(name)))

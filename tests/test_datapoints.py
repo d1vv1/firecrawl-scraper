@@ -551,7 +551,13 @@ def test_a_supplied_document_is_read_first_and_skips_the_year_check(monkeypatch)
         url, DOC_TYPES["remuneration"], "pdf", ar.pages, 2025, ""))
     roles, _, _ = dp.from_pay("Equinor", "eq", None, ar, "k", "", "NO", 2025,
                               (("https://cdn.example.com/x.pdf", "Annual report"),))
-    assert asked[0] == "https://cdn.example.com/x.pdf"          # first, and accepted as given
+    assert asked[0] == "https://cdn.example.com/x.pdf"          # first...
+    assert roles == []                  # ...but FY2024 pay is before FY2025: not used, given or not
+    this_year = old_year.model_copy(update={"fiscal_year": "2025"})
+    monkeypatch.setattr(pay, "ask_pay", lambda name, url, *a: this_year)
+    roles, _, _ = dp.from_pay("Equinor", "eq", None, ar, "k", "", "NO", 2026,
+                              (("https://cdn.example.com/x.pdf", "Annual report"),))
+    # a given document skips the check against the annual report's (later) year
     assert any(r.data_point == "base_salary" and r.value == 1_142_000 for r in roles)
 
 
@@ -1411,7 +1417,7 @@ def test_the_pay_documents_are_read_also_when_firecrawl_ran_out(monkeypatch, tmp
     from firecrawl import PaymentRequiredError
     rem = _origin()
 
-    def pay_then_no_credits(*a):
+    def pay_then_no_credits(*a, **k):
         a[-1].origins.append(rem)            # the supplied report was read...
         raise PaymentRequiredError("Payment required", 402)   # ...then the site search failed
     calls = []
@@ -1424,7 +1430,7 @@ def test_the_pay_documents_are_read_also_when_firecrawl_ran_out(monkeypatch, tmp
 def test_a_c_graded_value_from_the_pay_documents_is_looked_for_again(monkeypatch, tmp_path):
     rem = _origin()
 
-    def pay(*a):
+    def pay(*a, **k):
         a[-1].origins.append(rem)
         return [], [], [rem.source]
     undated = Found("revenue", 5e8, unit="DKK", source=rem.source, method="PARSE", confidence="C")

@@ -7,6 +7,7 @@ import pytest
 
 from extractor import datapoints as dp
 from extractor.apis import Found
+from extractor.scraper import Page
 from extractor.issuer import OTHER, SAME, VARIANT, match
 
 # (the report's legal name, the company's names: input, GLEIF legal name, GLEIF other names)
@@ -199,3 +200,31 @@ def test_a_june_year_end_dates_its_reports_values():
     assert [f.data_point for f in dp.drop_old_years(vals, {}, TODAY)] == ["fiscal_year_end", "fiscal_year", "revenue"]
     old = [Found("fiscal_year_end", "2024-06-30", source="AR"), Found("revenue", 1e8, source="AR")]
     assert dp.drop_old_years(old, {}, TODAY) == []
+
+
+def test_a_pay_document_names_the_company():
+    from extractor.issuer import named_in
+    assert named_in("Vergütungsbericht 2025 der Erste Group Bank AG", ["Erste Group Bank AG"])
+    assert not named_in("Capital Power 2025 Integrated Annual Report", ["C Capital Holdings AG"])
+    assert not named_in("Raiffeisenlandesbank Burgenland Vergütungsbericht 2024",
+                        ["Burgenland Holding AG"])
+    assert named_in("BRØNDBYERNES I.F. FODBOLD A/S", ["Brondbyernes IF"])
+    assert named_in("", ["X AG"]) and named_in("anything", [])
+
+
+def test_pay_of_an_earlier_year_is_not_used():
+    rows = [Found("base_salary", 500000, period_end="2024-12-31", source="Remuneration report (PDF)",
+                  grain="role", role_row="CEO")]
+    kept, why = dp.drop_old_pay(rows, TODAY)
+    assert kept == [] and "is for 2024, before FY2025" in why
+    now = [Found("base_salary", 500000, period_end="2025-12-31", grain="role", role_row="CEO")]
+    assert dp.drop_old_pay(now, TODAY) == (now, "")
+
+
+def test_a_pay_document_on_the_companys_site_is_its_own():
+    o = dp.Origin("pdf", "https://www.profilesw.com/wp-content/uploads/2026/05/report.pdf",
+                  "Remuneration report (PDF)", "PARSE", "", [], {})
+    assert dp.pay_doc_is_companys(o, ("Profile Systems & Software SA",), "https://www.profilesw.com")
+    assert not dp.pay_doc_is_companys(dp.Origin("pdf", "https://capitalpower.com/r.pdf",
+                                                "Annual report (PDF)", "PARSE", "", [Page(1, "Capital Power annual report")], {}),
+                                      ("C Capital Holdings AG",), "https://c-capital.ch")
