@@ -34,7 +34,7 @@ from firecrawl import PaymentRequiredError
 from .config import CACHE_DIR, MAP_LIMIT, fold
 from .firecrawl_client import CreditBudgetExceeded, FirecrawlClient
 from .report_finder import EN_MARKERS, NATIVE_MARKERS, _link_titles, _norm, extract_year, is_pdf_url
-from .scraper import (DownloadError, NeedsOCRError, Page, check_not_scanned, download,
+from .scraper import (cache_stem, doc_cache_stem, share_conversion, DownloadError, NeedsOCRError, Page, check_not_scanned, download,
                       local_file, looks_like_pdf, markdown_to_pages, pages_to_markdown,
                       pdf_to_pages)
 from . import source_policy
@@ -315,7 +315,7 @@ def _canonical(url: str) -> str:
 
 
 def _stem(slug: str, url: str) -> str:
-    return f"{slug}_doc_{hashlib.sha1(url.encode()).hexdigest()[:16]}"
+    return doc_cache_stem(slug, url)
 
 
 def _mtime(path) -> str:
@@ -504,6 +504,9 @@ class Library:
         Firecrawl charges per page for those."""
         md_path = CACHE_DIR / f"{_stem(self.slug, c.url)}.md"
         pdf_path = md_path.with_suffix(".pdf")
+        # the report step may have converted this file already (a supplied annual report
+        # read again for its pay section)
+        share_conversion(CACHE_DIR / f"{cache_stem(self.slug, c.url)}.md", md_path)
         try:
             # legal's rules apply to a cached copy too (LEGAL_SOURCE_RULES=true)
             source_policy.gate(c.url, source_policy.DIRECT if c.is_pdf else source_policy.FIRECRAWL)

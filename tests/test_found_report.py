@@ -167,3 +167,20 @@ def test_a_conversion_is_shared_between_the_report_step_and_the_library(tmp_path
     dp.share_conversion("s", url)
     report = tmp_path / dp.cache_stem("s", url)
     assert report.with_suffix(".md").exists() and report.with_suffix(".pdf").exists()
+
+
+def test_one_conversion_serves_both_steps(tmp_path, monkeypatch):
+    """ABB, Barry Callebaut (30 Nov 2026): the report step and the pay step converted the
+    same PDF under two cache names. Each now reuses the other's conversion."""
+    from extractor import scraper
+    monkeypatch.setattr(scraper, "CACHE_DIR", tmp_path)
+    url = "file:///C:/reports/X_FY2025_Annual.pdf"
+    doc_md = tmp_path / f"{scraper.doc_cache_stem('x', url)}.md"
+    doc_md.write_text("<!-- page 1 -->\nAnnual report 2025\n\n<!-- page 2 -->\nRevenue 10",
+                      encoding="utf-8")
+    doc_md.with_suffix(".pdf").write_bytes(b"%PDF-1.4")
+    monkeypatch.setattr(scraper, "download", lambda *a, **k: (_ for _ in ()).throw(AssertionError("converted again")))
+    monkeypatch.setattr(scraper.source_policy, "gate", lambda *a, **k: None)
+    rep = scraper.fetch_report(url, "x", None)
+    assert rep.kind == "pdf" and len(rep.pages) == 2
+    assert (tmp_path / f"{scraper.cache_stem('x', url)}.md").exists()

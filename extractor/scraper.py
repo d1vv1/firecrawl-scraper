@@ -6,6 +6,8 @@ PDF parsing costs ~1 credit per page). Only HTML reports go through Firecrawl.
 
 import hashlib
 import logging
+import os
+import shutil
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -78,6 +80,29 @@ class ReportDocument:
 
 def cache_stem(slug: str, url: str) -> str:
     return f"{slug}_{hashlib.sha1(url.encode()).hexdigest()}"
+
+
+def doc_cache_stem(slug: str, url: str) -> str:
+    """The document step's cache name for a file (documents.Library.fetch)."""
+    return f"{slug}_doc_{hashlib.sha1(url.encode()).hexdigest()[:16]}"
+
+
+def share_conversion(src_md: Path, dst_md: Path) -> bool:
+    """Reuse another step's conversion of the same file: the report step and the document
+    step cache it under different names, and converting a 200-page PDF twice took ABB and
+    Barry Callebaut 15-20 minutes more (30 Nov 2026). Copies the markdown, and links the
+    PDF next to it so the source stays a PDF. False when there is nothing to reuse."""
+    if dst_md.exists() or not src_md.exists():
+        return False
+    src_pdf, dst_pdf = src_md.with_suffix(".pdf"), dst_md.with_suffix(".pdf")
+    if src_pdf.exists() and not dst_pdf.exists():
+        try:
+            os.link(src_pdf, dst_pdf)
+        except OSError:
+            shutil.copyfile(src_pdf, dst_pdf)
+    dst_md.write_text(src_md.read_text(encoding="utf-8"), encoding="utf-8")
+    log.info("Reusing the conversion %s", src_md.name)
+    return True
 
 
 def looks_like_pdf(content: bytes, content_type: str | None) -> bool:
@@ -218,6 +243,8 @@ def fetch_report(report_url: str, slug: str, fc: FirecrawlClient,
     stem = cache_stem(slug, report_url)
     pdf_path = CACHE_DIR / f"{stem}.pdf"
     md_path = CACHE_DIR / f"{stem}.md"
+    if use_cache:
+        share_conversion(CACHE_DIR / f"{doc_cache_stem(slug, report_url)}.md", md_path)
 
     if use_cache and md_path.exists():
         log.info("Using cached markdown %s", md_path.name)
