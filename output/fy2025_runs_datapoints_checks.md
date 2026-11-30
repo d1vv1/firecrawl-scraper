@@ -1,110 +1,110 @@
 # Output checks: fy2025_runs_datapoints.csv
 
-1510 companies, 67635 filled values checked (2026-11-26, `python -m extractor.output_checks`). A check that doesn't apply is n/a and doesn't count; quotes are looked up again in the cached source documents.
+1510 companies, 66806 filled values checked (2026-11-30, `python -m extractor.output_checks`). A check that doesn't apply is n/a and doesn't count; quotes are looked up again in the cached source documents.
 
 | Status | Values |
 |---|---|
-| Pass | 62889 (93%) |
-| Review | 1481 (2%) |
-| Fail | 128 (0%) |
-| Fail (hard) | 3137 (5%) |
+| Pass | 62190 (93%) |
+| Review | 1401 (2%) |
+| Fail | 119 (0%) |
+| Fail (hard) | 3096 (5%) |
 
 ## By category
 
 | Category | Values | Pass | Review | Fail | Fail (hard) |
 |---|---|---|---|---|---|
-| Identity | 7003 | 6982 | 0 | 0 | 21 |
-| Listing and market | 6047 | 5924 | 0 | 0 | 123 |
-| Sector | 2072 | 2039 | 0 | 0 | 33 |
-| Reporting basis | 4962 | 4942 | 0 | 0 | 20 |
-| Financials | 4593 | 4185 | 228 | 1 | 179 |
-| Workforce | 1692 | 1445 | 138 | 4 | 105 |
-| Ownership and control | 5554 | 5335 | 0 | 0 | 219 |
-| Segment and geography | 2073 | 1442 | 355 | 80 | 196 |
-| Pay policy | 3003 | 2869 | 0 | 0 | 134 |
+| Identity | 7002 | 6981 | 0 | 0 | 21 |
+| Listing and market | 6034 | 5921 | 0 | 0 | 113 |
+| Sector | 2051 | 2022 | 0 | 0 | 29 |
+| Reporting basis | 4770 | 4749 | 0 | 0 | 21 |
+| Financials | 4358 | 3967 | 223 | 0 | 168 |
+| Workforce | 1428 | 1244 | 96 | 2 | 86 |
+| Ownership and control | 5514 | 5292 | 0 | 0 | 222 |
+| Segment and geography | 2010 | 1424 | 322 | 74 | 190 |
+| Pay policy | 3003 | 2867 | 0 | 0 | 136 |
 | Role and disclosure | 8184 | 7889 | 11 | 43 | 241 |
-| Pay: fixed | 8583 | 7989 | 70 | 0 | 524 |
+| Pay: fixed | 8583 | 7988 | 70 | 0 | 525 |
 | Pay: STI | 5609 | 5006 | 136 | 0 | 467 |
-| Pay: LTI | 5036 | 4412 | 80 | 0 | 544 |
-| Pay: total | 3154 | 2367 | 463 | 0 | 324 |
+| Pay: LTI | 5036 | 4411 | 80 | 0 | 545 |
+| Pay: total | 3154 | 2366 | 463 | 0 | 325 |
 | Other | 70 | 63 | 0 | 0 | 7 |
 
 ## By check
 
 | Check | What it checks | Hard | Ran | Pass | Fail | n/a | Most common failure |
 |---|---|---|---|---|---|---|---|
-| CORE-01 | Locator present (PDF links open at a page) | yes | 67635 | 67579 | 56 | 0 | no endpoint URL |
-| CORE-02 | Value can be read off its quote | yes | 28864 | 27951 | 913 | 38771 | N not in the quote |
-| CORE-03 | Quote is in the cached source, on the linked page | yes | 44467 | 42566 | 1901 | 23168 | quote not in the source text |
-| CORE-04 | Period end present (dated fields only) |  | 39011 | 38355 | 656 | 28624 | no period_end |
-| CORE-05 | Type matches (number, date, breakdown) |  | 67635 | 67619 | 16 | 0 | period_end 'N-N' is not a date |
-| COD-01 | Value in its code list or closed set | yes | 22257 | 22102 | 155 | 45378 | unit '' is not a target form |
-| COD-02 | Classification scheme named |  | 1031 | 1031 | 0 | 66604 |  |
-| COD-03 | Identifier check digits (LEI, ISIN) | yes | 2096 | 2095 | 1 | 65539 | no ISIN |
-| COD-06 | Dates are valid | yes | 2311 | 2285 | 26 | 65324 | not a yearN a year and monthN or a date |
-| NUM-01 | Money has an ISO 4217 currency | yes | 19988 | 19956 | 32 | 47647 | unit 'KCHF' is not ISO N |
-| NUM-02 | Printed figure and unit recorded |  | 17386 | 17386 | 0 | 50249 |  |
-| NUM-04 | Magnitude in a plausible range |  | 23094 | 23002 | 92 | 44541 | N outside Ne+N |
-| NUM-05 | Counts are whole numbers | yes | 2326 | 2314 | 12 | 65309 | not a whole number |
-| NUM-06 | Percentages in range | yes | 5114 | 5112 | 2 | 62521 | N % of base salary |
-| NUM-07 | Holdings add up to 100% or less | yes | 927 | 912 | 15 | 66708 | holdings add up to N% |
-| NUM-08 | Breakdown adds up to the company total (5%) |  | 2046 | 1606 | 440 | 65589 | adds up to N vs N (N% apart) |
-| NUM-09 | LTI says what it measures (granted, vested, expensed) |  | 2506 | 2506 | 0 | 65129 |  |
-| NUM-11 | STI paid not above its maximum |  | 1382 | 1301 | 81 | 66253 | paid N% of baseN maximum N% |
-| NUM-12 | A role's amounts share currency and period |  | 16395 | 16380 | 15 | 51240 | currency GBPN the role's other amounts EUR |
-| NUM-13 | FTE not above headcount |  | 711 | 655 | 56 | 66924 | FTE N above headcount N |
-| DER-03 | Derived value recalculates | yes | 504 | 504 | 0 | 67131 |  |
-| DER-06 | Derived value shows its formula |  | 4413 | 4413 | 0 | 63222 |  |
-| XF-01 | Parts not above the stated total (2%) | yes | 2862 | 2688 | 174 | 64773 | parts add up to N more than the stated N |
-| XF-02 | Total equals its parts (2%) |  | 2862 | 2218 | 644 | 64773 | parts add up to N stated N |
+| CORE-01 | Locator present (PDF links open at a page) | yes | 66806 | 66748 | 58 | 0 | no endpoint URL |
+| CORE-02 | Value can be read off its quote | yes | 28561 | 27656 | 905 | 38245 | N not in the quote |
+| CORE-03 | Quote is in the cached source, on the linked page | yes | 43878 | 41992 | 1886 | 22928 | source not cached; the run itself did not find the quote |
+| CORE-04 | Period end present (dated fields only) |  | 38407 | 37764 | 643 | 28399 | no period_end |
+| CORE-05 | Type matches (number, date, breakdown) |  | 66806 | 66794 | 12 | 0 | period_end 'N-N' is not a date |
+| COD-01 | Value in its code list or closed set | yes | 22143 | 21989 | 154 | 44663 | unit '' is not a target form |
+| COD-02 | Classification scheme named |  | 1020 | 1020 | 0 | 65786 |  |
+| COD-03 | Identifier check digits (LEI, ISIN) | yes | 2104 | 2103 | 1 | 64702 | no ISIN |
+| COD-06 | Dates are valid | yes | 2262 | 2240 | 22 | 64544 | not a yearN a year and monthN or a date |
+| NUM-01 | Money has an ISO 4217 currency | yes | 19793 | 19765 | 28 | 47013 | unit 'KCHF' is not ISO N |
+| NUM-02 | Printed figure and unit recorded |  | 17286 | 17286 | 0 | 49520 |  |
+| NUM-04 | Magnitude in a plausible range |  | 22595 | 22539 | 56 | 44211 | N outside Ne+N |
+| NUM-05 | Counts are whole numbers | yes | 2062 | 2054 | 8 | 64744 | not a whole number |
+| NUM-06 | Percentages in range | yes | 5110 | 5108 | 2 | 61696 | N % of base salary |
+| NUM-07 | Holdings add up to 100% or less | yes | 923 | 909 | 14 | 65883 | holdings add up to N% |
+| NUM-08 | Breakdown adds up to the company total (5%) |  | 1911 | 1518 | 393 | 64895 | adds up to N vs N (N% apart) |
+| NUM-09 | LTI says what it measures (granted, vested, expensed) |  | 2506 | 2506 | 0 | 64300 |  |
+| NUM-11 | STI paid not above its maximum |  | 1382 | 1301 | 81 | 65424 | paid N% of baseN maximum N% |
+| NUM-12 | A role's amounts share currency and period |  | 16395 | 16380 | 15 | 50411 | currency GBPN the role's other amounts EUR |
+| NUM-13 | FTE not above headcount |  | 504 | 462 | 42 | 66302 | FTE N above headcount N |
+| DER-03 | Derived value recalculates | yes | 501 | 501 | 0 | 66305 |  |
+| DER-06 | Derived value shows its formula |  | 4206 | 4206 | 0 | 62600 |  |
+| XF-01 | Parts not above the stated total (2%) | yes | 2862 | 2688 | 174 | 63944 | parts add up to N more than the stated N |
+| XF-02 | Total equals its parts (2%) |  | 2862 | 2218 | 644 | 63944 | parts add up to N stated N |
 
 ## Fill rate
 
-Company fields: 36999 of 61910 filled (60%). Blank values are not checked above.
+Company fields: 36170 of 61910 filled (58%). Blank values are not checked above.
 
 | Field | Filled | Of |
 |---|---|---|
 | cik | 92 | 1510 |
-| staff_by_segment | 250 | 1510 |
-| staff_by_country | 481 | 1510 |
-| market_cap_band | 592 | 1510 |
-| other_names | 597 | 1510 |
-| share_price | 612 | 1510 |
-| revenue_by_country | 630 | 1510 |
-| exchange_segment | 690 | 1510 |
-| revenue_by_segment | 712 | 1510 |
-| fte | 713 | 1510 |
-| controlling_owner_name | 714 | 1510 |
-| listing_date | 838 | 1510 |
-| ticker | 875 | 1510 |
+| staff_by_segment | 248 | 1510 |
+| staff_by_country | 464 | 1510 |
+| market_cap_band | 568 | 1510 |
+| share_price | 591 | 1510 |
+| other_names | 602 | 1510 |
+| revenue_by_country | 605 | 1510 |
+| fte | 673 | 1510 |
+| exchange_segment | 689 | 1510 |
+| revenue_by_segment | 693 | 1510 |
+| controlling_owner_name | 706 | 1510 |
+| headcount | 755 | 1510 |
+| listing_date | 839 | 1510 |
+| ticker | 879 | 1510 |
+| pe_stake_5pct | 905 | 1510 |
 | shareholding_requirement | 905 | 1510 |
-| pe_stake_5pct | 909 | 1510 |
-| largest_holders | 927 | 1510 |
-| isin | 961 | 1510 |
-| headcount | 979 | 1510 |
-| ebitda | 984 | 1510 |
-| ownership_type | 984 | 1510 |
-| controlling_owner | 985 | 1510 |
-| accounting_basis | 990 | 1510 |
-| revenue | 996 | 1510 |
-| shares_outstanding | 1000 | 1510 |
-| total_assets | 1001 | 1510 |
-| sector_code | 1031 | 1510 |
-| website | 1032 | 1510 |
-| ultimate_parent | 1035 | 1510 |
-| sub_sector | 1041 | 1510 |
-| reporting_currency | 1041 | 1510 |
-| lei | 1043 | 1510 |
+| largest_holders | 923 | 1510 |
+| revenue | 933 | 1510 |
+| ebitda | 933 | 1510 |
+| total_assets | 941 | 1510 |
+| shares_outstanding | 960 | 1510 |
+| accounting_basis | 966 | 1510 |
+| isin | 968 | 1510 |
+| ownership_type | 971 | 1510 |
+| controlling_owner | 972 | 1510 |
+| reporting_currency | 992 | 1510 |
+| sector_code | 1020 | 1510 |
+| website | 1024 | 1510 |
+| sub_sector | 1031 | 1510 |
+| ultimate_parent | 1037 | 1510 |
 | exchange | 1043 | 1510 |
+| lei | 1044 | 1510 |
 | benefits | 1047 | 1510 |
 | listing_status | 1048 | 1510 |
 | pension_type | 1051 | 1510 |
-| business_id | 1057 | 1510 |
+| business_id | 1058 | 1510 |
 | head_office_city | 1060 | 1510 |
 | legal_name | 1061 | 1510 |
 | country_code | 1061 | 1510 |
-| fiscal_year | 1458 | 1510 |
-| fiscal_year_end | 1473 | 1510 |
+| fiscal_year | 1389 | 1510 |
+| fiscal_year_end | 1423 | 1510 |
 
 Pay fields, over 3411 executive roles:
 
@@ -122,50 +122,51 @@ Pay fields, over 3411 executive roles:
 | pension_contribution | 2739 (80%) |
 | total_remuneration | 3150 (92%) |
 
-## Failed values (3265)
+## Failed values (3215)
 
 | Company | Field | Role | Value | Status | Why |
 |---|---|---|---|---|---|
 | 2invest-ag-bf4e0781 | benefits |  | Dienstwagen, Telekommunikation | Fail (hard) | CORE-03: quote not in the source text |
 | 4imprint-group-plc | lti_target | Chief Financial Officer (from  | 37.5 | Fail (hard) | CORE-02: 37.5 not in the quote |
-| 4imprint-group-plc | revenue_by_segment |  | North America: 1321.5; UK & Ir | Fail (hard) | CORE-03: quote not in the source text |
-| 4imprint-group-plc | total_assets |  | 308900000 | Fail (hard) | CORE-03: quote not in the source text |
+| 4imprint-group-plc | revenue_by_segment |  | North America: 1321.5; UK & Ir | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| 4imprint-group-plc | total_assets |  | 308900000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | T0002 | total_remuneration | Executive Management | -24000000 | Fail (hard) | NUM-04: -2.4e+07 outside 0..5e+10; XF-01: parts add up to -24,000,000, more than the stated -24,000,000 |
 | T0089 | share_price |  | 19.9 | Fail (hard) | CORE-03: quote not in the source text |
 | T0099 | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | T0099 | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | T0143 | controlling_owner_name |  | Skeie Teknologi AS | Fail (hard) | CORE-02: not in the quote: teknologi as |
 | T0143 | staff_by_country |  | Kristiansand: 75; Vestby: 73;  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 204 vs 8 (2450.0% apart) |
+| T0255 | share_price |  | 0.135 | Fail (hard) | CORE-02: 0.135 not in the quote |
 | T0295 | share_price |  | 0.046 | Fail (hard) | CORE-02: 0.046 not in the quote |
 | T0325 | revenue_by_segment |  | Advertising: 293448; Search: 1 | Fail | CORE-04: no period_end; NUM-08: adds up to 480,648,000 vs 2,535,000 (18860.5% apart) |
+| T0443 | share_price |  | 4.14 | Fail (hard) | CORE-03: quote not in the source text |
 | T0448 | staff_by_segment |  | Pulp and Sawn Timber Industry: | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 8,767 vs 2,230 (293.1% apart) |
 | T0531 | sti_max | President and CEO | 0.666667 | Fail (hard) | CORE-02: 0.666667 not in the quote; CORE-03: quote not in the source text |
 | T0531 | total_remuneration | President and CEO | 702283 | Fail (hard) | XF-01: parts add up to 820,466, more than the stated 702,283; XF-02: parts add up to 820,466, stated 702,283 |
 | T0604 | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
 | T0604 | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
-| T0604 | staff_by_country |  | Suomi: 4608 | Fail (hard) | CORE-03: quote not in the source text |
-| a-i-s-ag-4ae0fbee | headcount |  | 5313 | Fail (hard) | CORE-03: quote not in the source text |
+| T0604 | staff_by_country |  | Suomi: 4608 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| a-i-s-ag-4ae0fbee | headcount |  | 5313 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | a2a | fte |  | 14762 | Fail (hard) | CORE-02: 14762 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | aalberts-nv | total_remuneration | CFO (up to 10 April 2025) | -16000 | Fail (hard) | NUM-04: -16000 outside 0..5e+10; XF-01: parts add up to -16,000, more than the stated -16,000 |
 | ab-inbev | ebitda |  | 21223000000 | Fail (hard) | NUM-01: unit 'US dollar' is not ISO 4217 |
 | ab-inbev | listing_date |  | 2000 | Fail (hard) | CORE-02: not in the quote: 2000 |
+| abb-ltd | staff_by_segment |  | Electrification: 53400; Motion | Fail | NUM-08: adds up to 103,900 vs 111,900 (7.1% apart) |
 | abb-ltd | sti_paid | Other EC members | 1500000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | abb-ltd | sti_target | Other EC members | 1190000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| aberdeen-group-plc | benefits_value | Chief Executive Officer | 1000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | lti_granted | Chief Financial Officer (appoi | 282000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | lti_vested | Chief Executive Officer | 497000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | pension_contribution | Chief Executive Officer | 144000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | pension_contribution | Chief Financial Officer (appoi | 40000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | sti_paid | Chief Executive Officer | 1550000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | sti_paid | Chief Financial Officer (appoi | 258000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | total_remuneration | Chief Executive Officer | 2992000 | Fail (hard) | CORE-03: quote not in the source text |
-| aberdeen-group-plc | total_remuneration | Chief Financial Officer (appoi | 802000 | Fail (hard) | CORE-03: quote not in the source text |
+| aberdeen-group-plc | benefits_value | Chief Executive Officer | 1000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | lti_granted | Chief Financial Officer (appoi | 282000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | lti_vested | Chief Executive Officer | 497000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | pension_contribution | Chief Executive Officer | 144000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | pension_contribution | Chief Financial Officer (appoi | 40000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | sti_paid | Chief Executive Officer | 1550000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | sti_paid | Chief Financial Officer (appoi | 258000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | total_remuneration | Chief Executive Officer | 2992000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aberdeen-group-plc | total_remuneration | Chief Financial Officer (appoi | 802000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | abitare-in | total_remuneration | Presidente del Consiglio di Am | 335564 | Fail (hard) | XF-01: parts add up to 375,872, more than the stated 335,564; XF-02: parts add up to 375,872, stated 335,564 |
 | abitare-in | total_remuneration | Amministratore Delegato | 290500 | Fail (hard) | XF-01: parts add up to 336,372, more than the stated 290,500; XF-02: parts add up to 336,372, stated 290,500 |
 | abitare-in | total_remuneration | Dirigente con responsabilità s | 106000 | Fail (hard) | XF-01: parts add up to 117,432, more than the stated 106,000; XF-02: parts add up to 117,432, stated 106,000 |
 | abn-amro-bank-n-v | staff_by_segment |  | Personal & Business Banking: 4 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 23,125 vs 24,632 (6.1% apart) |
-| abo-group | revenue |  | 200000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| abo-group | total_assets |  | 150000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | accelleron-industries-ag | revenue_by_country |  | Asia, Middle East & Africa: 54 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | accelleron-industries-ag | staff_by_country |  | Switzerland: 1014; Asia & Midd | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | acciona-s-a | revenue_by_segment |  | Energy: 3547; Infrastructure:  | Fail | CORE-04: no period_end; NUM-08: adds up to 17,758,000,000 vs 20,236,000,000 (12.2% apart) |
@@ -176,11 +177,10 @@ Pay fields, over 3411 executive roles:
 | acg-metals-limited | listing_date |  | 2024-09-05 | Fail (hard) | CORE-03: quote not in the source text |
 | acg-metals-limited | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | acg-metals-limited | total_remuneration | Chairman & Chief Executive Off | 1256156 | Fail (hard) | XF-01: parts add up to 1,497,823, more than the stated 1,256,156; XF-02: parts add up to 1,497,823, stated 1,256,156 |
-| ackermans-v-haaren | base_salary | co-CEO (John-Eric Bertrand) | 637500 | Fail (hard) | CORE-03: quote not in the source text |
-| ackermans-v-haaren | base_salary | Other members of the Executive | 439836 | Fail (hard) | CORE-03: quote not in the source text |
-| ackermans-v-haaren | staff_by_country |  | België: 6725; Rest van Europa: | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 24,930 vs 10,183 (144.8% apart) |
-| ackermans-v-haaren | staff_by_segment |  | Marine Engineering & Contracti | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 24,931 vs 10,183 (144.8% apart) |
-| acs-actividades-de-construccion-y-servicios-s-a | staff_by_country |  | Spain: 86216; Australia: 21776 | Fail | CORE-04: no period_end; NUM-08: adds up to 167,803 vs 73 (229767.1% apart) |
+| ackermans-v-haaren | base_salary | co-CEO (John-Eric Bertrand) | 637500 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ackermans-v-haaren | base_salary | Other members of the Executive | 439836 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ackermans-v-haaren | staff_by_country |  | België: 6725; Rest van Europa: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 24,930 vs 10,183 (144.8% apart) |
+| ackermans-v-haaren | staff_by_segment |  | Marine Engineering & Contracti | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 24,931 vs 10,183 (144.8% apart) |
 | addiko-bank-ag-167fa5c3 | total_remuneration | CEO | 899204.92 | Fail (hard) | XF-01: parts add up to 1,132,160, more than the stated 899,205; XF-02: parts add up to 1,132,160, stated 899,205 |
 | addiko-bank-ag-167fa5c3 | total_remuneration | CRO | 649204.82 | Fail (hard) | XF-01: parts add up to 731,888, more than the stated 649,205; XF-02: parts add up to 731,888, stated 649,205 |
 | addiko-bank-ag-167fa5c3 | total_remuneration | CMO/CIO | 649204.82 | Fail (hard) | XF-01: parts add up to 858,865, more than the stated 649,205; XF-02: parts add up to 858,865, stated 649,205 |
@@ -200,9 +200,9 @@ Pay fields, over 3411 executive roles:
 | admiral-group-plc | sti_target | Chief Executive Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | admiral-group-plc | sti_target | Chief Financial Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | adolfo-dominguez-s-a | benefits |  | póliza de responsabilidad civi | Fail (hard) | CORE-03: quote not in the source text |
-| adval-tech-holding-ag | base_salary | Other members of Konzernleitun | 791334 | Fail (hard) | CORE-03: quote not in the source text |
-| adval-tech-holding-ag | benefits_value | CEO | 27774 | Fail (hard) | CORE-02: 27774 not in the quote; CORE-03: quote not in the source text |
-| adval-tech-holding-ag | benefits_value | Other members of Konzernleitun | 76213 | Fail (hard) | CORE-02: 76213 not in the quote; CORE-03: quote not in the source text |
+| adval-tech-holding-ag | base_salary | Other members of Konzernleitun | 791334 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| adval-tech-holding-ag | benefits_value | CEO | 27774 | Fail (hard) | CORE-02: 27774 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| adval-tech-holding-ag | benefits_value | Other members of Konzernleitun | 76213 | Fail (hard) | CORE-02: 76213 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | adval-tech-holding-ag | listing_date |  | 1998 | Fail (hard) | CORE-02: not in the quote: 1998 |
 | aedas-homes-s-a | base_salary | personal directivo | 1896000 | Fail (hard) | CORE-02: 1896 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | aedes | exchange_segment |  | Regulated Market | Fail (hard) | CORE-02: not in the quote: regulated market |
@@ -219,7 +219,6 @@ Pay fields, over 3411 executive roles:
 | airtel-africa-plc | staff_by_segment |  | Executive management: 174; Man | Fail | CORE-04: no period_end; NUM-08: adds up to 4,132 vs 11,520 (64.1% apart) |
 | airtel-africa-plc | sub_sector |  | the provision of telecommunica | Fail (hard) | CORE-03: quote not in the source text |
 | airtel-africa-plc | ultimate_parent |  | Bharti Enterprises (Holding) P | Fail (hard) | CORE-03: quote not in the source text |
-| airtel-mobile-commerce-n-v | revenue |  | 1381020 | Fail (hard) | NUM-01: unit 'US dollar' is not ISO 4217 |
 | aj-bell-plc | lti_max | Chief Executive Officer | 266.67 | Fail (hard) | CORE-02: 266.67 not in the quote; CORE-03: quote not in the source text |
 | aj-bell-plc | lti_max | Chief Financial Officer | 233.33 | Fail (hard) | CORE-02: 233.33 not in the quote; CORE-03: quote not in the source text |
 | aj-bell-plc | lti_target | Chief Executive Officer | 133.33 | Fail (hard) | CORE-02: 133.33 not in the quote; CORE-03: quote not in the source text |
@@ -233,15 +232,15 @@ Pay fields, over 3411 executive roles:
 | ajax | ebitda |  | -19405000 | Fail (hard) | CORE-02: -19.405 not in the quote |
 | aktor-societe-anonyme-holding-company-technical-and-energy-projects | other_names |  | INTRAKAT ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΤΕΧΝ | Fail (hard) | CORE-02: not in the quote: intrakat |
 | aktor-societe-anonyme-holding-company-technical-and-energy-projects | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: quote not in the source text |
-| aktor-societe-anonyme-holding-company-technical-and-energy-projects | ticker |  | ΑΚΤΩΡ | Fail (hard) | CORE-03: quote not in the source text |
+| aktor-societe-anonyme-holding-company-technical-and-energy-projects | ticker |  | ΑΚΤΩΡ | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | albis-leasing-ag-30344d1d | sti_target | Vorstand | 32 | Fail (hard) | COD-01: unit '' is not a target form |
 | alcon-inc | controlling_owner |  | none | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | alcon-inc | lti_max | CEO | 1150 | Fail (hard) | NUM-06: 1150 % of base salary |
 | alcon-inc | ownership_type |  | widely_held | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | alcon-inc | revenue_by_country |  | United States: 4657; Switzerla | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| alfa-financial-software-holdings-plc | revenue_by_segment |  | Subscription: 43.6; Software E | Fail (hard) | CORE-03: quote not in the source text |
-| alfa-financial-software-holdings-plc | total_remuneration | Executive Chairman | 30000 | Fail (hard) | CORE-03: quote not in the source text |
-| alfa-financial-software-holdings-plc | total_remuneration | Chief Executive Officer | 32000 | Fail (hard) | CORE-03: quote not in the source text |
+| alfa-financial-software-holdings-plc | revenue_by_segment |  | Subscription: 43.6; Software E | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| alfa-financial-software-holdings-plc | total_remuneration | Executive Chairman | 30000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| alfa-financial-software-holdings-plc | total_remuneration | Chief Executive Officer | 32000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | alfen | benefits_value | CEO (from 1 November 2025) | 17000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | alfen | benefits_value | CEO (until 1 November 2025) | 43000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | alfen | benefits_value | CFO (from 1 January 2025) | 34000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -277,24 +276,20 @@ Pay fields, over 3411 executive roles:
 | also-holding-ag | sti_paid | Group Management | 2064000 | Fail (hard) | CORE-03: quote not in the source text |
 | also-holding-ag | total_remuneration | Other members of Group Managem | 6874000 | Fail (hard) | CORE-02: 6874 not in the quote |
 | also-holding-ag | total_remuneration | Group Management | 9293000 | Fail (hard) | CORE-03: quote not in the source text |
-| alter-ego-media-s-a | revenue_by_country |  | Ελλάδα: 131527883; Λοιπές χώρε | Fail (hard) | CORE-03: quote not in the source text |
-| alter-ego-media-s-a | revenue_by_segment |  | Ευρυεκπομπής σε τηλεόραση και  | Fail (hard) | CORE-03: quote not in the source text |
-| alumil-aluminium-industry-s-a | listing_date |  | May 2007 | Fail (hard) | COD-06: not a year, a year and month, or a date |
-| amadeus-it-group-s-a | revenue_by_segment |  | Personnel Services segment: 20 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 363,868,000 vs 6,517,000,000 (94.4% apart) |
-| amadeus-it-group-s-a | staff_by_country |  | Germany: 4058 | Fail | CORE-04: no period_end; NUM-08: adds up to 4,058 vs 3,199 (26.9% apart) |
-| amadeus-it-group-s-a | staff_by_segment |  | Employees working for customer | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 3,376 vs 3,199 (5.5% apart) |
-| amadeus-it-group-s-a | ticker |  | AAD | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| alter-ego-media-s-a | revenue_by_country |  | Ελλάδα: 131527883; Λοιπές χώρε | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| alter-ego-media-s-a | revenue_by_segment |  | Ευρυεκπομπής σε τηλεόραση και  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| amadeus-it-group-s-a | revenue_by_segment |  | Air IT Solutions: 2345.9; Hosp | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| amadeus-it-group-s-a | ticker |  | AMS | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | amag-austria-metall-ag-9da856cd | share_price |  | 32 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | amag-austria-metall-ag-9da856cd | staff_by_country |  | Austria: 1866; Germany: 249 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | amaroq-ltd | pension_type |  | The Corporation does not opera | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| amaroq-ltd | revenue |  | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| amaroq-ltd | total_assets |  | 14000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| amicorp-fs-uk-plc | fte |  | 172 | Fail (hard) | CORE-03: quote not in the source text |
-| amigo-resources-plc | total_assets |  | 4000 | Fail (hard) | CORE-03: quote not in the source text |
-| aminex-plc | base_salary | Executive Chairman | 107000 | Fail (hard) | CORE-03: quote not in the source text |
-| aminex-plc | ebitda |  | -2885000 | Fail (hard) | CORE-02: -2.885 not in the quote |
-| aminex-plc | sti_paid | Executive Chairman | 40000 | Fail (hard) | CORE-03: quote not in the source text |
-| aminex-plc | total_remuneration | Executive Chairman | 147000 | Fail (hard) | CORE-03: quote not in the source text |
+| amaroq-ltd | revenue |  | 26984361 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| amaroq-ltd | total_assets |  | 354522908 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| amicorp-fs-uk-plc | fte |  | 172 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| amigo-resources-plc | total_assets |  | 4000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aminex-plc | base_salary | Executive Chairman | 107000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aminex-plc | sti_paid | Executive Chairman | 40000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aminex-plc | total_remuneration | Executive Chairman | 147000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | amper-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
 | amper-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
 | amrest-holdings-se | benefits_value | Executive Chairman | 2000 | Fail (hard) | CORE-02: 2 not in the quote |
@@ -303,15 +298,15 @@ Pay fields, over 3411 executive roles:
 | amrize-ltd | shareholding_requirement |  | CEO: shares worth 10 times bas | Fail (hard) | CORE-03: quote not in the source text |
 | anima-holding | sti_max | Amministratore Delegato e Dire | 200 | Fail (hard) | CORE-02: 200 not in the quote |
 | anima-holding | sti_max | Altri Dirigenti con responsabi | 200 | Fail (hard) | CORE-02: 200 not in the quote |
-| antofagasta-plc | headcount |  | 8457 | Fail (hard) | CORE-02: 8457 not in the quote |
+| antofagasta-plc | headcount |  | 8457 | Fail (hard) | CORE-02: 8457 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | antofagasta-plc | listing_date |  | 1888 | Fail (hard) | CORE-02: not in the quote: 1888; COD-06: not a year, a year and month, or a date |
 | antofagasta-plc | lti_target | CEO | 150 | Fail (hard) | CORE-02: 150 not in the quote |
-| antofagasta-plc | staff_by_country |  | Chile: 6053; United Kingdom: 5 | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 6,062 vs 8,457 (28.3% apart) |
+| antofagasta-plc | staff_by_country |  | Chile: 6053; United Kingdom: 5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 6,062 vs 8,457 (28.3% apart) |
 | antofagasta-plc | sti_target | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| ao-world-plc | lti_target | CEO | 125 | Fail (hard) | CORE-02: 125 not in the quote; CORE-03: quote not in the source text |
-| ao-world-plc | lti_target | CFO and COO | 125 | Fail (hard) | CORE-02: 125 not in the quote; CORE-03: quote not in the source text |
-| ao-world-plc | sti_target | CEO | 62.5 | Fail (hard) | CORE-03: quote not in the source text |
-| ao-world-plc | sti_target | CFO and COO | 62.5 | Fail (hard) | CORE-03: quote not in the source text |
+| ao-world-plc | lti_target | CEO | 125 | Fail (hard) | CORE-02: 125 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| ao-world-plc | lti_target | CFO and COO | 125 | Fail (hard) | CORE-02: 125 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| ao-world-plc | sti_target | CEO | 62.5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ao-world-plc | sti_target | CFO and COO | 62.5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | apg-sga-sa | base_salary | Executive Board (excluding CEO | 1385000000 | Fail (hard) | CORE-02: 1385000 not in the quote; NUM-04: 1.385e+09 outside 0..1e+09 |
 | apg-sga-sa | benefits_value | Executive Board (excluding CEO | 437000000 | Fail (hard) | CORE-02: 437000 not in the quote |
 | apg-sga-sa | lti_granted | Executive Board (excluding CEO | 288000000 | Fail (hard) | CORE-02: 288000 not in the quote |
@@ -324,7 +319,7 @@ Pay fields, over 3411 executive roles:
 | applied-nutrition-plc | lti_target | Chief Financial Officer | 22 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; COD-01: unit '' is not a target form |
 | applied-nutrition-plc | lti_target | Chief Operating Officer | 22 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; COD-01: unit '' is not a target form |
 | applied-nutrition-plc | revenue_by_country |  | UK: 48.4; Europe: 15.6; Intern | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| aptitude-software-group-plc | revenue_by_country |  | United Kingdom: 10586; Rest of | Fail (hard) | CORE-03: quote not in the source text |
+| aptitude-software-group-plc | revenue_by_country |  | United Kingdom: 10586; Rest of | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | aptitude-software-group-plc | staff_by_country |  | United Kingdom: 102; Rest of W | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start); NUM-08: adds up to 359 vs 317 (13.2% apart) |
 | arbonia-ag | base_salary | Other members of Group Managem | 628000 | Fail (hard) | CORE-02: 628 not in the quote |
 | arbonia-ag | lti_max | CEO | 75 | Fail (hard) | CORE-02: 75 not in the quote; CORE-03: quote not in the source text |
@@ -332,7 +327,7 @@ Pay fields, over 3411 executive roles:
 | arbonia-ag | lti_target | CEO | 35 | Fail (hard) | CORE-02: 35 not in the quote; CORE-03: quote not in the source text |
 | arbonia-ag | lti_target | Other members of Group Managem | 35 | Fail (hard) | CORE-02: 35 not in the quote; CORE-03: quote not in the source text |
 | arbonia-ag | role_disclosure | Other members of Group Managem | aggregate | Fail (hard) | CORE-03: quote not in the source text |
-| arbonia-ag | shareholding_requirement |  | Making the Board of Directors  | Fail (hard) | CORE-03: quote not in the source text |
+| arbonia-ag | shareholding_requirement |  | Making the Board of Directors  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | arbonia-ag | sti_max | CEO | 75 | Fail (hard) | CORE-02: 75 not in the quote; CORE-03: quote not in the source text |
 | arbonia-ag | sti_max | Other members of Group Managem | 75 | Fail (hard) | CORE-02: 75 not in the quote; CORE-03: quote not in the source text |
 | arbonia-ag | sti_target | CEO | 35 | Fail (hard) | CORE-02: 35 not in the quote; CORE-03: quote not in the source text |
@@ -345,19 +340,17 @@ Pay fields, over 3411 executive roles:
 | aryzta-ag | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | aryzta-ag | revenue_by_country |  | Switzerland: 280.9; Germany: 6 | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | aryzta-ag | revenue_by_segment |  | ARYZTA Europe: 1977; ARYZTA Re | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| aryzta-ag | role_disclosure | Other Executive Management | aggregate | Fail (hard) | CORE-03: quote not in the source text |
-| aryzta-ag | total_remuneration | Group Chief Executive Officer  | 1714000 | Fail (hard) | CORE-03: quote not in the source text |
-| aryzta-ag | total_remuneration | Other Executive Management | 3601000 | Fail (hard) | CORE-02: 3601 not in the quote; CORE-03: quote not in the source text |
+| aryzta-ag | role_disclosure | Other Executive Management | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aryzta-ag | total_remuneration | Group Chief Executive Officer  | 1714000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| aryzta-ag | total_remuneration | Other Executive Management | 3601000 | Fail (hard) | CORE-02: 3601 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | arzneiwerk-ag-vida | revenue |  | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | arzneiwerk-ag-vida | total_assets |  | 1000 | Fail (hard) | CORE-03: quote not in the source text |
 | asa-international-group-plc | lti_vested | Deputy Chairperson and Special | 60 | Fail (hard) | NUM-01: unit '' is not ISO 4217 |
 | ascencio | aggregate_headcount | Other members of the executive | 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| ascom-holding-ag | revenue_by_country |  | DACH: 53.2; France & Spain: 18 | Fail | NUM-08: adds up to 272,100,000 vs 286,700,000 (5.1% apart) |
-| ascom-holding-ag | revenue_by_segment |  | OEM: 14.6 | Fail | NUM-08: adds up to 14,600,000 vs 286,700,000 (94.9% apart) |
 | ascopiave | share_price |  | 3.3 | Fail (hard) | CORE-02: 3.3 not in the quote |
 | ashmore-group-plc | listing_date |  | 2006 | Fail (hard) | CORE-02: not in the quote: 2006 |
 | ashtead-technology-holdings-plc | listing_date |  | 2021-MM | Fail (hard) | COD-06: not a year, a year and month, or a date |
-| asia-strategic-holdings-limited | revenue_by_segment |  | Education: 24970269; Services: | Fail (hard) | CORE-03: quote not in the source text |
+| asia-strategic-holdings-limited | sub_sector |  | The principal activities of th | Fail (hard) | CORE-03: quote not in the source text |
 | asmallworld-ag | sub_sector |  | ASMALLWORLD Bespoke Travel tea | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | asml | pay_currency | President and CEO | EUR | Fail | CORE-04: no period_end |
 | asml | pay_currency | Other Board of Management memb | EUR | Fail | CORE-04: no period_end |
@@ -371,7 +364,7 @@ Pay fields, over 3411 executive roles:
 | asml | sti_target_pct | Other Board of Management memb | 110 | Fail (hard) | CORE-03: quote not in the source text |
 | asos-plc | lti_target | Chief Executive Officer | 15 | Fail (hard) | COD-01: unit '' is not a target form |
 | asos-plc | lti_target | Chief Financial Officer | 6 | Fail (hard) | CORE-02: 6 not in the quote; COD-01: unit '' is not a target form |
-| assicurazioni-generali | revenue |  | 84690000000 | Fail (hard) | CORE-03: quote not in the source text |
+| assicurazioni-generali | revenue |  | 84690000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | assicurazioni-generali | revenue_by_segment |  | PROPERTY & CASUALTY (P&C): 361 | Fail | CORE-04: no period_end; NUM-08: adds up to 36,181,000,000 vs 84,690,000,000 (57.3% apart) |
 | associated-british-foods-plc | largest_holders |  | Wittington Investments Limited | Fail (hard) | NUM-07: holdings add up to 121.6% |
 | associated-british-foods-plc | lti_target | Chief Executive | 200 | Fail (hard) | CORE-02: 200 not in the quote |
@@ -394,7 +387,6 @@ Pay fields, over 3411 executive roles:
 | athens-international-airport-s-a | lti_granted | Managing Director (CEO), Execu | 269000 | Fail (hard) | CORE-03: quote not in the source text |
 | athens-international-airport-s-a | role_disclosure | Board of Directors (non-execut | aggregate | Fail (hard) | CORE-03: quote not in the source text |
 | athens-international-airport-s-a | sti_paid | Managing Director (CEO), Execu | 450000 | Fail (hard) | CORE-03: quote not in the source text |
-| athens-international-airport-s-a | sub_sector |  | To carry out any and/or all th | Fail (hard) | CORE-03: quote not in the source text |
 | athens-international-airport-s-a | total_remuneration | Managing Director (CEO), Execu | 1719000 | Fail (hard) | CORE-03: quote not in the source text |
 | athens-medical-c-s-a | listing_date |  | 1991 | Fail (hard) | CORE-02: not in the quote: 1991 |
 | athens-water-supply-and-sewerage-company-s-a | staff_by_country |  | Αττική: 2610; Φωκίδα, Βοιωτία  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -422,7 +414,7 @@ Pay fields, over 3411 executive roles:
 | attica-holdings-s-a | sti_max | Μέλος Δ.Σ. Θυγατρικών Εταιριών | 8 | Fail (hard) | COD-01: unit '' is not a target form |
 | attica-holdings-s-a | sti_max | Μέλος Δ.Σ. Θυγατρικών Εταιριών | 8 | Fail (hard) | COD-01: unit '' is not a target form |
 | attica-holdings-s-a | sti_max | Μέλος Δ.Σ. Θυγατρικών Εταιριών | 8 | Fail (hard) | COD-01: unit '' is not a target form |
-| aurskog-sparebank | revenue_by_segment |  | Personmarked: 393456; Bedrifts | Fail (hard) | CORE-03: quote not in the source text |
+| aurskog-sparebank | revenue_by_segment |  | Personmarked: 393456; Bedrifts | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | aurskog-sparebank | sti_max | Administrerende banksjef | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
 | aurskog-sparebank | sti_max | CFO/banksjef | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
 | aurskog-sparebank | sti_max | Leder bankdrift | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
@@ -430,7 +422,7 @@ Pay fields, over 3411 executive roles:
 | aurskog-sparebank | sti_max | Kommunikasjons- og markedssjef | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
 | aurskog-sparebank | sti_max | Leder personmarked | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
 | aurskog-sparebank | sti_max | Leder bedriftsmarked | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
-| aurskog-sparebank | sub_sector |  | Aurskog Sparebank skal være en | Fail (hard) | CORE-03: quote not in the source text |
+| aurskog-sparebank | sub_sector |  | Aurskog Sparebank skal være en | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | austriacard-holdings-ag | benefits_value | Executive Vice President Türki | 13810 | Fail (hard) | CORE-02: 13810 not in the quote |
 | austriacard-holdings-ag | lti_max | Executive Vice President Türki | 10 | Fail (hard) | COD-01: unit '' is not a target form |
 | austriacard-holdings-ag | lti_target | Executive Vice President Türki | 1 | Fail (hard) | CORE-02: 1 not in the quote; COD-01: unit '' is not a target form |
@@ -438,11 +430,10 @@ Pay fields, over 3411 executive roles:
 | austriacard-holdings-ag | total_remuneration | Stellvertretender Vorsitzender | 130691 | Fail (hard) | XF-01: parts add up to 135,116, more than the stated 130,691; XF-02: parts add up to 135,116, stated 130,691 |
 | austriacard-holdings-ag | total_remuneration | Executive Vice President Türki | 278255 | Fail (hard) | XF-01: parts add up to 292,065, more than the stated 278,255; XF-02: parts add up to 292,065, stated 278,255 |
 | austriacard-holdings-ag | total_remuneration | Executive Vice President Weste | 1252850 | Fail (hard) | XF-01: parts add up to 1,278,896, more than the stated 1,252,850; XF-02: parts add up to 1,278,896, stated 1,252,850 |
-| autoneum-holding-ag | aggregate_headcount | Group Executive Board | 7 | Fail (hard) | CORE-03: quote not in the source text |
+| autoneum-holding-ag | aggregate_headcount | Group Executive Board | 7 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | autoneum-holding-ag | base_salary | Group Executive Board | 3012658 | Fail (hard) | CORE-02: 3012658 not in the quote |
 | autoneum-holding-ag | benefits_value | Group Executive Board | 1014408 | Fail (hard) | CORE-02: 1014408 not in the quote |
 | autostrade-meridionali | benefits |  | Erogazione di beni e/o servizi | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| autostrade-meridionali | headcount |  | 0 | Fail (hard) | CORE-02: 0 not in the quote; CORE-04: no period_end; NUM-04: 0 outside 1..5e+06 |
 | avax-s-a | controlling_owner_name |  | Joannou family | Fail (hard) | CORE-02: not in the quote: joannou family |
 | avax-s-a | role_disclosure | Executive Members of the Board | aggregate | Fail (hard) | CORE-03: quote not in the source text |
 | avax-s-a | sti_paid | Executive Members of the Board | 1500000 | Fail (hard) | CORE-03: quote not in the source text |
@@ -452,12 +443,13 @@ Pay fields, over 3411 executive roles:
 | avax-s-a | total_remuneration | Executive Director (Anthony Mi | 490000 | Fail (hard) | XF-01: parts add up to 523,967, more than the stated 490,000; XF-02: parts add up to 523,967, stated 490,000 |
 | avax-s-a | total_remuneration | Executive Director (Athena Eli | 718854 | Fail (hard) | XF-01: parts add up to 741,502, more than the stated 718,854; XF-02: parts add up to 741,502, stated 718,854 |
 | aviva-plc | headcount |  | 36160 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| avolta-ag | revenue_by_segment |  | Europe, Middle East and Africa | Fail (hard) | CORE-03: quote on page 207, link says page 206 |
-| avolta-ag | sti_max | Chief Executive Officer (CEO) | 199.995 | Fail (hard) | CORE-03: quote not in the source text |
-| avon-technologies-plc | fte |  | 911 | Fail (hard) | CORE-03: quote not in the source text |
-| avon-technologies-plc | total_assets |  | 314800000 | Fail (hard) | CORE-03: quote not in the source text |
-| azelis-group | lti_granted | Other members of the Executive | 1118033 | Fail (hard) | CORE-02: 1118033 not in the quote; CORE-03: quote not in the source text |
-| azkoyen | sub_sector |  | fabricación y comercialización | Fail (hard) | CORE-03: quote not in the source text |
+| avolta-ag | revenue_by_segment |  | Europe, Middle East and Africa | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| avolta-ag | sti_max | Chief Executive Officer (CEO) | 199.995 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| avon-technologies-plc | fte |  | 911 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| avon-technologies-plc | staff_by_segment |  | Avon Protection: 442; Team Wen | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 911 vs 982 (7.2% apart) |
+| avon-technologies-plc | total_assets |  | 314800000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| azelis-group | lti_granted | Other members of the Executive | 1118033 | Fail (hard) | CORE-02: 1118033 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| azkoyen | sub_sector |  | fabricación y comercialización | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | b-c-speakers | exchange_segment |  | MTF | Fail (hard) | CORE-02: not in the quote: mtf |
 | b-f | lti_vested | Presidente del Consiglio di Am | 273486 | Fail (hard) | CORE-02: 273486 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | bachem-holding-ag | revenue |  | 695070000 | Fail (hard) | CORE-02: 695070 not in the quote |
@@ -470,18 +462,15 @@ Pay fields, over 3411 executive roles:
 | bae-systems-plc | lti_target | President and Chief Executive  | 220 | Fail (hard) | CORE-03: quote not in the source text |
 | bae-systems-plc | revenue_by_segment |  | Electronic Systems: 7507; Plat | Fail (hard) | CORE-03: quote not in the source text |
 | bae-systems-plc | sti_target | President and Chief Executive  | 112.5 | Fail (hard) | CORE-03: quote not in the source text |
-| bajaj-mobility-ag-8e6bef55 | ebitda |  | 874000000 | Fail (hard) | CORE-03: quote not in the source text |
+| bajaj-mobility-ag-8e6bef55 | ebitda |  | 874000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bakkafrost | sti_max | Chief Executive Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | bakkafrost | sti_max | Managing Director | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | bakkafrost | sti_max | Chief Financial Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | bakkafrost | total_remuneration | Chief Executive Officer | 6895000 | Fail (hard) | CORE-02: 6895 not in the quote; XF-02: parts add up to 3,035,000, stated 6,895,000 |
 | bakkafrost | total_remuneration | Managing Director | 2011000 | Fail (hard) | XF-01: parts add up to 2,128,000, more than the stated 2,011,000; XF-02: parts add up to 2,128,000, stated 2,011,000 |
 | bakkafrost | total_remuneration | Chief Financial Officer | 2010000 | Fail (hard) | XF-01: parts add up to 2,217,000, more than the stated 2,010,000; XF-02: parts add up to 2,217,000, stated 2,010,000 |
-| balfour-beatty-plc | pension_contribution | Outgoing Group Chief Executive | 43183 | Fail (hard) | CORE-03: quote not in the source text |
+| balfour-beatty-plc | pension_contribution | Outgoing Group Chief Executive | 43183 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | balfour-beatty-plc | total_remuneration | Group Chief Executive (appoint | 2938735 | Fail (hard) | XF-01: parts add up to 3,217,745, more than the stated 2,938,735; XF-02: parts add up to 3,217,745, stated 2,938,735 |
-| bally-s-intralot-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| bally-s-intralot-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| bally-s-intralot-s-a | share_price |  | 0.222 | Fail (hard) | CORE-02: 0.222 not in the quote |
 | baltic-classifieds-group-plc | benefits |  | minimal and available on an eq | Fail (hard) | CORE-03: quote not in the source text |
 | baltic-classifieds-group-plc | ebitda |  | 64400000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | baltic-classifieds-group-plc | revenue_by_segment |  | Auto: 31392; Real Estate: 2224 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -558,34 +547,32 @@ Pay fields, over 3411 executive roles:
 | banqup-group | sti_target | CFO (until April 2024) | 33.33 | Fail (hard) | CORE-02: 33.33 not in the quote |
 | banqup-group | sti_target | CFO (from April 2024) | 25 | Fail (hard) | COD-01: unit '' is not a target form |
 | barco | lti_granted | CEO | 2528269 | Fail (hard) | CORE-02: 2528269 not in the quote |
-| barco | lti_granted | Core Leadership Team | 3026313 | Fail (hard) | CORE-02: 3026313 not in the quote; CORE-03: quote not in the source text |
+| barco | lti_granted | Core Leadership Team | 3026313 | Fail (hard) | CORE-02: 3026313 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | barco | lti_target | CEO | 25 | Fail (hard) | COD-01: unit '' is not a target form |
-| barco | lti_vested | Core Leadership Team | 2726349 | Fail (hard) | CORE-02: 2726349 not in the quote; CORE-03: quote not in the source text |
+| barco | lti_vested | Core Leadership Team | 2726349 | Fail (hard) | CORE-02: 2726349 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | barco | sti_max | CEO | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | barco | sti_max | Core Leadership Team | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | barco | sti_target | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | barco | sti_target | Core Leadership Team | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| barr-a-g-plc | benefits_value | Chief Executive Officer | 32000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | benefits_value | Chief Finance and Operating Of | 16000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | lti_vested | Chief Finance and Operating Of | 678000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | pension_contribution | Chief Executive Officer | 47000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | pension_contribution | Chief Finance and Operating Of | 38000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | sti_paid | Chief Executive Officer | 476000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | sti_paid | Chief Finance and Operating Of | 299000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | total_remuneration | Chief Executive Officer | 1221000 | Fail (hard) | CORE-03: quote not in the source text |
-| barr-a-g-plc | total_remuneration | Chief Finance and Operating Of | 1451000 | Fail (hard) | CORE-03: quote not in the source text |
+| barr-a-g-plc | benefits_value | Chief Executive Officer | 32000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | benefits_value | Chief Finance and Operating Of | 16000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | lti_vested | Chief Finance and Operating Of | 678000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | pension_contribution | Chief Executive Officer | 47000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | pension_contribution | Chief Finance and Operating Of | 38000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | sti_paid | Chief Executive Officer | 476000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | sti_paid | Chief Finance and Operating Of | 299000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | total_remuneration | Chief Executive Officer | 1221000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| barr-a-g-plc | total_remuneration | Chief Finance and Operating Of | 1451000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | barry-callebaut-ag | base_salary | Other Executive Committee memb | 2853752 | Fail (hard) | CORE-02: 2853752 not in the quote |
 | barry-callebaut-ag | benefits_value | Other Executive Committee memb | 406099 | Fail (hard) | CORE-02: 406099 not in the quote |
 | barry-callebaut-ag | lti_granted | Other Executive Committee memb | 3789152 | Fail (hard) | CORE-02: 3789152 not in the quote |
-| barry-callebaut-ag | share_price |  | 1376 | Fail (hard) | CORE-03: quote not in the source text |
+| barry-callebaut-ag | share_price |  | 1080 | Fail (hard) | CORE-03: quote not in the source text |
 | barry-callebaut-ag | sti_paid | Other Executive Committee memb | 2967901 | Fail (hard) | CORE-02: 2967901 not in the quote |
 | basellandschaftliche-kantonalbank | base_salary | CEO (until 31.7.2025) | 650000 | Fail (hard) | CORE-03: quote not in the source text |
-| basellandschaftliche-kantonalbank | headcount |  | 1054 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | basellandschaftliche-kantonalbank | lti_granted | Other members of the Executive | 605000 | Fail (hard) | CORE-03: quote not in the source text |
 | basellandschaftliche-kantonalbank | shareholding_requirement |  | Bankrat members must hold a mi | Fail (hard) | CORE-03: quote not in the source text |
-| basellandschaftliche-kantonalbank | staff_by_country |  | Canton of Basel-Landschaft: 92 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | basellandschaftliche-kantonalbank | sti_paid | CEO (until 31.7.2025) | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | basellandschaftliche-kantonalbank | sti_paid | Other members of the Executive | 605000 | Fail (hard) | CORE-03: quote not in the source text |
 | basellandschaftliche-kantonalbank | total_remuneration | CEO (until 31.7.2025) | 664000 | Fail (hard) | XF-01: parts add up to 844,926, more than the stated 664,000; XF-02: parts add up to 844,926, stated 664,000 |
@@ -613,7 +600,7 @@ Pay fields, over 3411 executive roles:
 | basler-ag-o-n | role_disclosure | Vorstandsvorsitzender (CEO) (u | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | basler-ag-o-n | role_disclosure | Vorstand Commercial (CCO) und  | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | basler-ag-o-n | role_disclosure | Vorstand Finanzen (CFO) (from  | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| basler-ag-o-n | staff_by_segment |  | R&D: 238 | Fail | CORE-04: no period_end; NUM-08: adds up to 238 vs 811 (70.7% apart) |
+| basler-ag-o-n | staff_by_segment |  | R&D: 238 | Fail | CORE-04: no period_end |
 | basler-ag-o-n | sti_max | Vorstandsvorsitzender (CEO) (u | 75 | Fail (hard) | COD-01: unit '' is not a target form |
 | basler-ag-o-n | sti_max | Vorstand Commercial (CCO) und  | 75 | Fail (hard) | COD-01: unit '' is not a target form |
 | basler-ag-o-n | sti_max | Vorstand Finanzen (CFO) (from  | 75 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -628,9 +615,9 @@ Pay fields, over 3411 executive roles:
 | basler-kantonalbank | total_remuneration | Geschäftsleitungsmitglieder | 3498135 | Fail (hard) | XF-01: parts add up to 4,265,533, more than the stated 3,498,135; XF-02: parts add up to 4,265,533, stated 3,498,135 |
 | bastogi | listing_date |  | 1863 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | bastogi | other_names |  | Società Italiana per le Strade | Fail (hard) | CORE-02: not in the quote: italiana per |
-| batm-advanced-communications-limited | base_salary | Former CFO (until 21 June 2025 | 207000 | Fail (hard) | CORE-03: quote not in the source text |
+| batm-advanced-communications-limited | base_salary | Former CFO (until 21 June 2025 | 207000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | batm-advanced-communications-limited | ebitda |  | 18940000 | Fail (hard) | CORE-02: 18.94 not in the quote |
-| batm-advanced-communications-limited | total_remuneration | Former CFO (until 21 June 2025 | 207000 | Fail (hard) | CORE-03: quote not in the source text |
+| batm-advanced-communications-limited | total_remuneration | Former CFO (until 21 June 2025 | 207000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bawag-group-ag | lti_max | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | bawag-group-ag | sti_max | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | bay-motoren-werke-ag-2bc720d9 | total_remuneration | Chairman of the Board of Manag | 5784538 | Fail (hard) | XF-01: parts add up to 6,411,795, more than the stated 5,784,538; XF-02: parts add up to 6,411,795, stated 5,784,538 |
@@ -642,7 +629,6 @@ Pay fields, over 3411 executive roles:
 | baywa-ag-na-o-n | base_salary | Chief Restructuring Officer (f | 150000 | Fail (hard) | CORE-02: 150 not in the quote |
 | baywa-ag-na-o-n | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | controlling_owner_name |  | Bayerische Raiffeisen-Beteilig | Fail (hard) | CORE-03: quote not in the source text |
-| baywa-ag-na-o-n | ebitda |  | -162500000 | Fail (hard) | CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | largest_holders |  | Bayerische Raiffeisen-Beteilig | Fail (hard) | CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | lti_max | Chief Executive Officer (until | 950000 | Fail (hard) | CORE-02: 950000 not in the quote; CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | lti_max | Chief Financial Officer | 475000 | Fail (hard) | CORE-02: 475000 not in the quote; CORE-03: quote not in the source text |
@@ -652,8 +638,7 @@ Pay fields, over 3411 executive roles:
 | baywa-ag-na-o-n | lti_target | Member of the Board of Managem | 350000 | Fail (hard) | CORE-02: 350000 not in the quote; CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
 | baywa-ag-na-o-n | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
-| baywa-ag-na-o-n | share_price |  | 2.24 | Fail (hard) | CORE-03: quote not in the source text |
-| baywa-ag-vink-na-o-n | controlling_owner_name |  | Bayerische Raiffeisen-Beteilig | Fail (hard) | CORE-02: not in the quote: bayerische raiffeisen beteiligungs ag |
+| baywa-ag-vink-na-o-n | controlling_owner_name |  | Bayerische Raiffeisen-Beteilig | Fail (hard) | CORE-02: not in the quote: aktiengesellschaft |
 | be-semiconductor | sti_max | Chief Executive Officer, Chair | 500 | Fail (hard) | CORE-02: 500 not in the quote |
 | be-semiconductor | total_remuneration | Chief Executive Officer, Chair | 9925053 | Fail (hard) | XF-01: parts add up to 10,213,053, more than the stated 9,925,053; XF-02: parts add up to 10,213,053, stated 9,925,053 |
 | beiersdorf-ag-o-n | lti_max | Vorstandsvorsitzender | 8640000 | Fail (hard) | CORE-02: 8640000 not in the quote |
@@ -670,15 +655,12 @@ Pay fields, over 3411 executive roles:
 | bekaert | benefits_value | Other members of the Executive | 393967 | Fail (hard) | CORE-02: 393967 not in the quote |
 | bekaert | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | belimo-holding-ag | base_salary | Other members, Executive Commi | 2108000 | Fail (hard) | CORE-03: quote not in the source text |
-| belimo-holding-ag | revenue_by_country |  | EMEA: 240.3; Americas: 341.3;  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| belimo-holding-ag | revenue_by_segment |  | Damper Actuators: 253.8; Contr | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | belimo-holding-ag | sti_paid | Other members, Executive Commi | 2449000 | Fail (hard) | CORE-03: quote not in the source text |
+| belimo-holding-ag | sub_sector |  | Belimo is a global market lead | Fail (hard) | CORE-03: quote not in the source text |
 | belimo-holding-ag | total_remuneration | CEO | 1749000 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 1,539,000, stated 1,749,000 |
 | belimo-holding-ag | total_remuneration | Other members, Executive Commi | 5573000 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 5,108,000, stated 5,573,000 |
-| bellevue-group-ag | headcount |  | 72.8 | Fail (hard) | NUM-05: not a whole number |
 | bellevue-group-ag | revenue_by_country |  | Switzerland: 47705; United Kin | Fail (hard) | CORE-03: quote not in the source text |
-| bellevue-group-ag | total_assets |  | 155563000 | Fail (hard) | CORE-02: 155563 not in the quote; CORE-04: no period_end |
-| belysse-group | largest_holders |  | LSF9 Belysse Holdco S.à r.l. 5 | Fail (hard) | NUM-07: holdings add up to 114.08% |
+| belysse-group | headcount |  | 958 | Fail (hard) | CORE-03: quote not in the source text |
 | berentzen-gruppe-ag-957f8708 | benefits |  | Dienstwagen, einschließlich Pr | Fail (hard) | CORE-03: quote not in the source text |
 | berner-kantonalbank-ag | benefits |  | No specific benefits mentioned | Fail (hard) | CORE-03: quote not in the source text |
 | berner-kantonalbank-ag | listing_date |  | 2000 | Fail (hard) | CORE-02: not in the quote: 2000 |
@@ -715,12 +697,10 @@ Pay fields, over 3411 executive roles:
 | biokarpet-s-a | benefits |  | medical/hospital care programs | Fail (hard) | CORE-03: quote not in the source text |
 | biokarpet-s-a | pension_type |  | defined benefit (for retiremen | Fail (hard) | CORE-03: quote not in the source text |
 | biosenic | aggregate_headcount | Other Members of the Executive | 4 | Fail (hard) | CORE-03: quote not in the source text |
-| biosenic | headcount |  | 11 | Fail (hard) | CORE-02: 11 not in the quote |
 | biotalys | role_disclosure | Chief Executive Officer | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | biotalys | role_disclosure | Chief Financial Officer (from  | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | biotalys | role_disclosure | Other members of the Executive | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bioversys-ag | base_salary | CEO | 1224000 | Fail (hard) | CORE-03: quote not in the source text |
-| bioversys-ag | headcount |  | 39 | Fail (hard) | CORE-02: 39 not in the quote; CORE-04: no period_end |
 | bioversys-ag | lti_granted | CEO | 960000 | Fail (hard) | CORE-03: quote not in the source text |
 | bioversys-ag | pension_contribution | CEO | 260000 | Fail (hard) | CORE-03: quote not in the source text |
 | bioversys-ag | pension_type |  | The basic Swiss pension plan q | Fail (hard) | CORE-03: quote not in the source text |
@@ -733,7 +713,7 @@ Pay fields, over 3411 executive roles:
 | bkw-ag | lti_granted | Group Executive Board | 1127000 | Fail (hard) | CORE-02: 1127 not in the quote |
 | bkw-ag | pension_contribution | Group Executive Board | 1047000 | Fail (hard) | CORE-02: 1047 not in the quote |
 | bkw-ag | revenue_by_segment |  | Energy Solutions: 1995.3; Powe | Fail | CORE-04: no period_end; NUM-08: adds up to 4,790,100,000 vs 4,201,200,000 (14.0% apart) |
-| bkw-ag | shareholding_requirement |  | 25 percent of base fee in rest | Fail (hard) | CORE-03: quote not in the source text |
+| bkw-ag | shareholding_requirement |  | 25 percent of base fee in rest | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bkw-ag | staff_by_segment |  | Energy Solutions: 1058; Power  | Fail | CORE-04: no period_end; NUM-08: adds up to 11,740 vs 12,618 (7.0% apart) |
 | bkw-ag | sti_paid | Group Executive Board | 1343000 | Fail (hard) | CORE-02: 1343 not in the quote |
 | bkw-ag | sti_target | CEO | 30 | Fail (hard) | CORE-03: quote not in the source text |
@@ -741,14 +721,12 @@ Pay fields, over 3411 executive roles:
 | bkw-ag | total_remuneration | Group Executive Board | 7308000 | Fail (hard) | CORE-02: 7308 not in the quote |
 | ble-kedros-reic | accounting_basis |  | Διεθνή Πρότυπα Χρηματοοικονομι | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ble-kedros-reic | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
-| blencowe-resources-plc | website |  | blencowresourcesplc.com | Fail (hard) | CORE-03: quote not in the source text |
+| blencowe-resources-plc | website |  | blencowresourcesplc.com | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bodegas-riojanas-s-a | largest_holders |  | Van Gestión y Asesoramiento Em | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bodegas-riojanas-s-a | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bodegas-riojanas-s-a | total_remuneration | Presidente Ejecutivo | 139000 | Fail (hard) | XF-01: parts add up to 145,512, more than the stated 139,000; XF-02: parts add up to 145,512, stated 139,000 |
 | bodycote-plc | benefits_value | Chief Executive Officer | 19000 | Fail (hard) | CORE-02: 19 not in the quote |
 | bodycote-plc | benefits_value | Chief Financial Officer | 16000 | Fail (hard) | CORE-02: 16 not in the quote |
-| borgosesia | revenue_by_segment |  | Real Estate: 16427; Alternativ | Fail (hard) | CORE-03: quote not in the source text |
-| borgosesia | share_price |  | 0.576 | Fail (hard) | CORE-02: 0.576 not in the quote |
 | bp-plc | base_salary | Interim CEO (from 18 December  | 733000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bp-plc | base_salary | Chief executive officer (until | 854000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bp-plc | base_salary | Chief financial officer | 387000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -772,20 +750,19 @@ Pay fields, over 3411 executive roles:
 | braemar-plc | pension_contribution | Group Chief Financial and Oper | 23100 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | braemar-plc | sti_paid | Group Chief Financial and Oper | 400000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | branicks-group-ag | benefits |  | company vehicle, mobile phone, | Fail (hard) | CORE-03: quote not in the source text |
-| branicks-group-ag | revenue |  | 100000000 | Fail (hard) | CORE-03: quote not in the source text |
-| branicks-group-ag | share_price |  | 2.23 | Fail (hard) | CORE-03: quote on page 14, link says page 13 |
-| breedon-group-plc | base_salary | Chief Executive Officer | 692000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | base_salary | Chief Financial Officer | 477000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | benefits_value | Chief Executive Officer | 21000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | benefits_value | Chief Financial Officer | 20000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | fte |  | 4780 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | lti_vested | Chief Executive Officer | 186000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | lti_vested | Chief Financial Officer | 126000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | pension_contribution | Chief Executive Officer | 30000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | pension_contribution | Chief Financial Officer | 20000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | sti_paid | Chief Financial Officer | 250000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | total_remuneration | Chief Executive Officer | 1289000 | Fail (hard) | CORE-03: quote not in the source text |
-| breedon-group-plc | total_remuneration | Chief Financial Officer | 893000 | Fail (hard) | CORE-03: quote not in the source text |
+| branicks-group-ag | controlling_owner_name |  | Deutsche Immobilien Chancen-Gr | Fail (hard) | CORE-02: not in the quote: gruppe |
+| breedon-group-plc | base_salary | Chief Executive Officer | 692000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | base_salary | Chief Financial Officer | 477000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | benefits_value | Chief Executive Officer | 21000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | benefits_value | Chief Financial Officer | 20000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | fte |  | 4780 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | lti_vested | Chief Executive Officer | 186000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | lti_vested | Chief Financial Officer | 126000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | pension_contribution | Chief Executive Officer | 30000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | pension_contribution | Chief Financial Officer | 20000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | sti_paid | Chief Financial Officer | 250000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | total_remuneration | Chief Executive Officer | 1289000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| breedon-group-plc | total_remuneration | Chief Financial Officer | 893000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bridgepoint-group-plc | revenue_by_segment |  | Private Equity: 241.3; Credit: | Fail | NUM-08: adds up to 427,000,000 vs 629,900,000 (32.2% apart) |
 | bridgepoint-group-plc | share_price |  | 2.838 | Fail (hard) | CORE-02: 2.838 not in the quote |
 | bridgepoint-group-plc | staff_by_country |  | UK: 273; USA: 115; Other: 262 | Fail | NUM-08: adds up to 650 vs 542 (19.9% apart) |
@@ -793,13 +770,8 @@ Pay fields, over 3411 executive roles:
 | british-american-tobacco-plc | revenue_by_segment |  | NGP: 397; Strategic Portfolio: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end; NUM-08: adds up to 17,108,000,000 vs 25,610,000,000 (33.2% apart) |
 | brunel-internat | lti_granted | CEO | 199000 | Fail (hard) | CORE-02: 199 not in the quote |
 | brunel-internat | total_remuneration | CEO | 814000 | Fail (hard) | XF-01: parts add up to 877,000, more than the stated 814,000; XF-02: parts add up to 877,000, stated 814,000 |
-| bsf-enterprise-plc | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| bsf-enterprise-plc | largest_holders |  | GBF Nominees Limited 19.48%; B | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| bsf-enterprise-plc | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| bsf-enterprise-plc | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | bt-group-plc | fte |  | 81600 | Fail (hard) | CORE-02: 81.6 not in the quote |
-| bt-group-plc | headcount |  | 77200 | Fail (hard) | CORE-02: 77.2 not in the quote |
-| btv-vier-lander-bank-ag-9e06fc63 | aggregate_headcount | Mitglieder des Vorstandes | 5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| btv-vier-lander-bank-ag-9e06fc63 | aggregate_headcount | Mitglieder des Vorstandes | 5 | Fail (hard) | CORE-03: quote not in the source text |
 | btv-vier-lander-bank-ag-9e06fc63 | base_salary | Mitglied und Vorsitzender des  | 629100 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | base_salary | Mitglied des Vorstandes (Mario | 384200 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | base_salary | Mitglied des Vorstandes (Dr. M | 356000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -808,13 +780,10 @@ Pay fields, over 3411 executive roles:
 | btv-vier-lander-bank-ag-9e06fc63 | benefits_value | Mitglied des Vorstandes (Mario | 10800 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | benefits_value | Mitglied des Vorstandes (Dr. M | 12700 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | benefits_value | Mitglied des Vorstandes (Dr. H | 12400 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| btv-vier-lander-bank-ag-9e06fc63 | controlling_owner_name |  | CABO Beteiligungsgesellschaft  | Fail (hard) | CORE-02: not in the quote: m |
-| btv-vier-lander-bank-ag-9e06fc63 | headcount |  | 1888.7 | Fail (hard) | NUM-05: not a whole number |
 | btv-vier-lander-bank-ag-9e06fc63 | pension_contribution | Mitglied und Vorsitzender des  | 170400 | Fail (hard) | CORE-02: 170.4 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | pension_contribution | Mitglied des Vorstandes (Mario | 63000 | Fail (hard) | CORE-02: 63 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | pension_contribution | Mitglied des Vorstandes (Dr. M | 58300 | Fail (hard) | CORE-02: 58.3 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | pension_contribution | Mitglied des Vorstandes (Dr. H | 48300 | Fail (hard) | CORE-02: 48.3 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
-| btv-vier-lander-bank-ag-9e06fc63 | revenue |  | 396520000 | Fail (hard) | CORE-02: 396520 not in the quote |
 | btv-vier-lander-bank-ag-9e06fc63 | shareholding_requirement |  | 50 % der variablen Vergütung,  | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | btv-vier-lander-bank-ag-9e06fc63 | sti_max | Mitglied und Vorsitzender des  | 40 | Fail (hard) | CORE-03: quote not in the source text |
 | btv-vier-lander-bank-ag-9e06fc63 | sti_max | Mitglied des Vorstandes (Mario | 40 | Fail (hard) | CORE-03: quote not in the source text |
@@ -831,14 +800,14 @@ Pay fields, over 3411 executive roles:
 | burckhardt-compression-holding-ag | pay_currency | Other members of the Executive | CHF | Fail | CORE-04: no period_end |
 | burckhardt-compression-holding-ag | pension_contribution | CEO | 221000 | Fail (hard) | CORE-02: 221 not in the quote; CORE-04: no period_end |
 | burckhardt-compression-holding-ag | pension_contribution | Other members of the Executive | 488000 | Fail (hard) | CORE-02: 488 not in the quote; CORE-04: no period_end |
-| burckhardt-compression-holding-ag | revenue_by_country |  | Europe: 194414; Africa: 10564; | Fail (hard) | CORE-03: quote not in the source text |
+| burckhardt-compression-holding-ag | revenue_by_country |  | Europe: 194414; Africa: 10564; | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | burkhalter-holding-ag | listing_date |  | June 2008 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | burkhalter-holding-ag | staff_by_segment |  | Elektro: 3410; HLKS: 1525 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end; NUM-08: adds up to 4,935 vs 3,361 (46.8% apart) |
 | burkhalter-holding-ag | sti_max | Verwaltungsrat | 60 | Fail (hard) | COD-01: unit '' is not a target form |
 | burkhalter-holding-ag | sti_max | CEO | 60 | Fail (hard) | COD-01: unit '' is not a target form |
 | burkhalter-holding-ag | sti_max | CFO | 60 | Fail (hard) | COD-01: unit '' is not a target form |
 | buzzi | staff_by_segment |  | Italia: 1560; Germania, Lussem | Fail | CORE-04: no period_end; NUM-08: adds up to 9,620 vs 10,532 (8.7% apart) |
-| bvz-holding-ag | revenue_by_segment |  | Gornergrat: 47.1; Immobilien:  | Fail (hard) | CORE-03: quote on page 5, link says page 4; NUM-08: adds up to 181,900,000 vs 216,170,312 (15.9% apart) |
+| bvz-holding-ag | shares_outstanding |  | 197278 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
 | bystronic-ag | aggregate_headcount | Other members of the Executive | 3.1 | Fail (hard) | NUM-05: not a whole number |
 | bystronic-ag | base_salary | Other members of the Executive | 803600 | Fail (hard) | CORE-02: 803.6 not in the quote |
 | bystronic-ag | benefits_value | Other members of the Executive | 134100 | Fail (hard) | CORE-02: 134.1 not in the quote |
@@ -856,11 +825,11 @@ Pay fields, over 3411 executive roles:
 | c-c-group-plc | revenue_by_country |  | Ireland: 269.5; Great Britain: | Fail | NUM-08: adds up to 1,665,500,000 vs 2,009,400,000 (17.1% apart) |
 | c-c-group-plc | revenue_by_segment |  | Branded: 298.6; Distribution:  | Fail | NUM-08: adds up to 1,665,500,000 vs 2,009,400,000 (17.1% apart) |
 | ca-immobilien-anlagen-ag-a9ff4a4a | staff_by_segment |  | Austria: 80; Germany/Switzerla | Fail | CORE-04: no period_end; NUM-08: adds up to 348 vs 254 (37.0% apart) |
-| cab-payments-holdings-plc | revenue |  | 109400000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| cab-payments-holdings-plc | total_assets |  | 188000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| cabka | benefits_value | Chief Executive Officer | 42000 | Fail (hard) | CORE-03: quote not in the source text |
-| cabka | benefits_value | Chief Financial Officer | 6000 | Fail (hard) | CORE-03: quote not in the source text |
-| cabka | benefits_value | Former CFO (until September 20 | 61000 | Fail (hard) | CORE-03: quote not in the source text |
+| cab-payments-holdings-plc | revenue |  | 118989000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cab-payments-holdings-plc | total_assets |  | 1659724000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cabka | benefits_value | Chief Executive Officer | 42000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cabka | benefits_value | Chief Financial Officer | 6000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cabka | benefits_value | Former CFO (until September 20 | 61000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cabka | sti_target | Chief Executive Officer | 15 | Fail (hard) | COD-01: unit '' is not a target form |
 | cabka | sti_target | Chief Financial Officer | 15 | Fail (hard) | COD-01: unit '' is not a target form |
 | cabka | sti_target | Former CFO (until September 20 | 15 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -869,39 +838,36 @@ Pay fields, over 3411 executive roles:
 | cadogan-energy-solutions-plc | share_price |  | 0.04 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
 | caffyns-plc | headcount |  | 455 | Fail (hard) | CORE-02: 455 not in the quote |
 | cairo-communication | controlling_owner_name |  | Urbano Roberto Cairo | Fail (hard) | CORE-02: not in the quote: roberto |
-| caledonia-investments-plc | benefits_value | Executive Director | 31000 | Fail (hard) | CORE-03: quote not in the source text |
+| caledonia-investments-plc | benefits_value | Executive Director | 31000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | caledonia-investments-plc | headcount |  | 82 | Fail (hard) | CORE-02: 82 not in the quote |
-| caledonia-investments-plc | lti_vested | Executive Director | 409000 | Fail (hard) | CORE-03: quote not in the source text |
-| caledonia-investments-plc | sti_paid | Executive Director | 259000 | Fail (hard) | CORE-03: quote not in the source text |
+| caledonia-investments-plc | lti_vested | Executive Director | 409000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| caledonia-investments-plc | sti_paid | Executive Director | 259000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | caleffi | staff_by_country |  | Italy: 1295; Other European co | Fail | CORE-04: no period_end; NUM-08: adds up to 1,638 vs 165 (892.7% apart) |
 | caltagirone | base_salary | Consigliere (Sarah Moscatelli) | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | caltagirone | base_salary | Consigliere (Filomena Passeggi | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | caltagirone | benefits_value | Consigliere (Elena De Simone) | 39500 | Fail (hard) | CORE-02: 39500 not in the quote |
-| caltagirone | largest_holders |  | Francesco Gaetano Caltagirone  | Fail (hard) | NUM-07: holdings add up to 122.622% |
 | caltagirone | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: quote not in the source text |
-| caltagirone-editore | fiscal_year_end |  | 2023-12-31 | Fail (hard) | CORE-03: quote not in the source text |
 | canal-s-a | controlling_owner_name |  | Bolloré SE | Fail (hard) | CORE-02: not in the quote: se |
-| cancom-se-o-n | lti_granted | Vorstand | 355640 | Fail (hard) | CORE-02: 355.64 not in the quote; CORE-03: quote not in the source text |
+| cancom-se-o-n | lti_granted | Vorstand | 355640 | Fail (hard) | CORE-02: 355.64 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | capita-plc | pension_type |  | defined contribution, and/or a | Fail (hard) | CORE-03: quote not in the source text |
 | capita-plc | share_price |  | 4.055 | Fail (hard) | CORE-02: 4.055 not in the quote |
-| capita-plc | staff_by_segment |  | Public Service: 10000; Experie | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 26,000 vs 31,508 (17.5% apart) |
-| capital-limited | base_salary | Executive Chair | 528000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | base_salary | CEO (until March 2025) | 442000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | base_salary | Executive Director | 417000 | Fail (hard) | CORE-03: quote not in the source text |
+| capita-plc | staff_by_segment |  | Public Service: 10000; Experie | Fail (hard) | CORE-03: quote not in the source text |
+| capital-limited | base_salary | Executive Chair | 528000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | base_salary | CEO (until March 2025) | 442000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | base_salary | Executive Director | 417000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capital-limited | lti_max | Executive Chair | 200 | Fail (hard) | CORE-02: 200 not in the quote |
 | capital-limited | lti_max | CEO (until March 2025) | 200 | Fail (hard) | CORE-02: 200 not in the quote |
 | capital-limited | lti_max | Executive Director | 200 | Fail (hard) | CORE-02: 200 not in the quote |
-| capital-limited | lti_vested | CEO (until March 2025) | 73000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | lti_vested | Executive Director | 49000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | sti_paid | Executive Chair | 722000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | sti_paid | Executive Director | 546000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | total_remuneration | Executive Chair | 1345000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | total_remuneration | CEO (until March 2025) | 515000 | Fail (hard) | CORE-03: quote not in the source text |
-| capital-limited | total_remuneration | Executive Director | 1012000 | Fail (hard) | CORE-03: quote not in the source text |
+| capital-limited | lti_vested | CEO (until March 2025) | 73000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | lti_vested | Executive Director | 49000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | sti_paid | Executive Chair | 722000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | sti_paid | Executive Director | 546000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | total_remuneration | Executive Chair | 1345000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | total_remuneration | CEO (until March 2025) | 515000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| capital-limited | total_remuneration | Executive Director | 1012000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | benefits_value | Chief Executive Officer | 14082 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | ebitda |  | 5700000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | fte |  | 41 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| capricorn-energy-plc | headcount |  | 41 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | lti_vested | Chief Executive Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | pension_contribution | Chief Executive Officer | 62500 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | capricorn-energy-plc | revenue_by_country |  | Egypt: 134.3; Mongolia: 0.6 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -911,15 +877,15 @@ Pay fields, over 3411 executive roles:
 | capricorn-energy-plc | sti_target | Chief Executive Officer | 62.5 | Fail (hard) | CORE-02: 62.5 not in the quote |
 | capricorn-energy-plc | total_remuneration | Chief Executive Officer | 1126582 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | carclo-plc | lti_granted | Chief Financial Officer | 472500 | Fail (hard) | CORE-02: 472500 not in the quote |
-| card-factory-plc | benefits_value | Chief Executive Officer | 23000 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | benefits_value | Chief Financial Officer | 7000 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | lti_granted | Chief Executive Officer | 429975 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | lti_granted | Chief Financial Officer | 274482 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | lti_vested | Chief Executive Officer | 396214 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | lti_vested | Chief Financial Officer | 247970 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | pension_contribution | Chief Executive Officer | 13313 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | pension_contribution | Chief Financial Officer | 10756 | Fail (hard) | CORE-03: quote not in the source text |
-| card-factory-plc | total_remuneration | Chief Financial Officer | 631840 | Fail (hard) | CORE-03: quote not in the source text |
+| card-factory-plc | benefits_value | Chief Executive Officer | 23000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | benefits_value | Chief Financial Officer | 7000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | lti_granted | Chief Executive Officer | 429975 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | lti_granted | Chief Financial Officer | 274482 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | lti_vested | Chief Executive Officer | 396214 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | lti_vested | Chief Financial Officer | 247970 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | pension_contribution | Chief Executive Officer | 13313 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | pension_contribution | Chief Financial Officer | 10756 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| card-factory-plc | total_remuneration | Chief Financial Officer | 631840 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | care-property-inv | benefits_value | CEO | 8095 | Fail (hard) | CORE-02: 8095 not in the quote |
 | care-property-inv | benefits_value | CFO | 7416 | Fail (hard) | CORE-02: 7416 not in the quote |
 | care-property-inv | benefits_value | COO | 7429 | Fail (hard) | CORE-02: 7429 not in the quote |
@@ -927,9 +893,8 @@ Pay fields, over 3411 executive roles:
 | care-property-inv | benefits_value | Chief Legal Officer | 8765 | Fail (hard) | CORE-02: 8765 not in the quote |
 | care-property-inv | role_disclosure | CEO | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | care-property-inv | sti_paid | Former CEO (until 31 December  | 110028 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| castings-plc | headcount |  | 1041 | Fail (hard) | CORE-02: 1041 not in the quote |
-| castings-plc | lti_vested | Company Secretary | 45000 | Fail (hard) | CORE-03: quote not in the source text |
-| castings-plc | sti_paid | Company Secretary | 6000 | Fail (hard) | CORE-03: quote not in the source text |
+| castings-plc | lti_vested | Company Secretary | 45000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| castings-plc | sti_paid | Company Secretary | 6000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cellularline | lti_granted | Vicepresidente e Amministrator | 9720 | Fail (hard) | CORE-02: 9720 not in the quote |
 | cellularline | lti_granted | Amministratore Esecutivo | 29495 | Fail (hard) | CORE-02: 29495 not in the quote |
 | cellularline | revenue_by_country |  | Italia: 77.2; International: 8 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
@@ -947,28 +912,26 @@ Pay fields, over 3411 executive roles:
 | celyad-oncology | total_remuneration | CEO (until September 2024) | 80612 | Fail (hard) | CORE-03: quote not in the source text |
 | celyad-oncology | total_remuneration | CEO | 179740 | Fail (hard) | CORE-03: quote not in the source text |
 | celyad-oncology | total_remuneration | Comité Exécutif (hors CEO) | 977035 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | base_salary | Chief Executive Officer | 630000 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | base_salary | Other Management Board Members | 2350585 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | benefits_value | Chief Executive Officer | 12624 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | benefits_value | Other Management Board Members | 87596 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | lti_granted | Chief Executive Officer | 373161 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | lti_granted | Other Management Board Members | 1050930 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | pension_contribution | Chief Executive Officer | 101959 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | pension_contribution | Other Management Board Members | 354564 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | sti_paid | Chief Executive Officer | 311850 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | sti_paid | Other Management Board Members | 926706 | Fail (hard) | CORE-03: quote not in the source text |
-| cembra-money-bank-ag-752ce099 | total_remuneration | Chief Executive Officer | 1517803 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 1,429,594, stated 1,517,803 |
-| cembra-money-bank-ag-752ce099 | total_remuneration | Other Management Board Members | 5079996 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 4,770,381, stated 5,079,996 |
+| cembra-money-bank-ag-752ce099 | base_salary | Chief Executive Officer | 630000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | base_salary | Other Management Board Members | 2350585 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | benefits_value | Chief Executive Officer | 12624 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | benefits_value | Other Management Board Members | 87596 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | lti_granted | Chief Executive Officer | 373161 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | lti_granted | Other Management Board Members | 1050930 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | pension_contribution | Chief Executive Officer | 101959 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | pension_contribution | Other Management Board Members | 354564 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | sti_paid | Chief Executive Officer | 311850 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | sti_paid | Other Management Board Members | 926706 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cembra-money-bank-ag-752ce099 | total_remuneration | Chief Executive Officer | 1517803 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 1,429,594, stated 1,517,803 |
+| cembra-money-bank-ag-752ce099 | total_remuneration | Other Management Board Members | 5079996 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 4,770,381, stated 5,079,996 |
 | cembre | lti_target | Chair of BOD and Managing Dire | 180000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cembre | lti_target | Director | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cembre | sti_target | Director | 140000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| centric-holdings-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| centric-holdings-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| centric-holdings-s-a | ticker |  | CNA | Fail (hard) | CORE-03: quote not in the source text |
 | centrica-plc | listing_date |  | 1997-02-17 | Fail (hard) | CORE-02: not in the quote: 1997 |
-| ceres-power-holdings-plc | lti_target | Chief Financial Officer | 120 | Fail (hard) | CORE-03: quote not in the source text |
-| ceres-power-holdings-plc | total_assets |  | 145796000 | Fail (hard) | CORE-02: 145796 not in the quote; CORE-03: quote not in the source text |
-| ceres-power-holdings-plc | total_remuneration | Chief Financial Officer | 554167 | Fail (hard) | CORE-03: quote not in the source text |
+| centrica-plc | revenue_by_segment |  | Retail: 16300; Optimisation: 5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 22,365,000,000 vs 19,492,000,000 (14.7% apart) |
+| ceres-power-holdings-plc | lti_target | Chief Financial Officer | 120 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ceres-power-holdings-plc | total_assets |  | 145796000 | Fail (hard) | CORE-02: 145796 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| ceres-power-holdings-plc | total_remuneration | Chief Financial Officer | 554167 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cfe | revenue_by_segment |  | Dredging, Environmental & Mari | Fail | CORE-04: no period_end; NUM-08: adds up to 3,055,600,000 vs 2,797,100,000 (9.2% apart) |
 | cham-swiss-properties-ag-7d9cb227 | base_salary | Former members of the Manageme | 747000 | Fail (hard) | CORE-02: 747 not in the quote |
 | cham-swiss-properties-ag-7d9cb227 | lti_granted | Former members of the Manageme | 112000 | Fail (hard) | CORE-02: 112 not in the quote; CORE-03: quote not in the source text |
@@ -994,25 +957,29 @@ Pay fields, over 3411 executive roles:
 | cherry-se-57089b55 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | cherry-se-57089b55 | total_remuneration | CEO | 886868 | Fail (hard) | CORE-04: no period_end; XF-01: parts add up to 1,029,355, more than the stated 886,868; XF-02: parts add up to 1,029,355, stated 886,868 |
 | chesnara-plc | lti_max | Group CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| chill-brands-group-plc | share_price |  | 1.575 | Fail (hard) | CORE-02: 1.575 not in the quote |
+| chill-brands-group-plc | share_price |  | 0.01575 | Fail (hard) | CORE-02: 1.575 not in the quote |
 | chocoladefabriken-lindt-sprungli-ag-f056b804 | shares_outstanding |  | 1095704 | Fail (hard) | CORE-02: 1095704 not in the quote |
 | cicor-technologies-ltd-39bd9715 | base_salary | Group Management | 1204000 | Fail (hard) | CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | benefits |  | contributions to professional  | Fail (hard) | CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | benefits_value | Group Management | 420000 | Fail (hard) | CORE-02: 420 not in the quote; CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | lti_granted | Group Management | 2272000 | Fail (hard) | CORE-02: 2272 not in the quote; CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | lti_granted | CEO | 980000 | Fail (hard) | CORE-02: 980 not in the quote |
-| cicor-technologies-ltd-39bd9715 | pension_type |  | collective pension scheme, con | Fail (hard) | CORE-03: quote not in the source text |
+| cicor-technologies-ltd-39bd9715 | pension_type |  | collective pension scheme, con | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cicor-technologies-ltd-39bd9715 | role_disclosure | Group Management | aggregate | Fail (hard) | CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | sti_paid | Group Management | 669000 | Fail (hard) | CORE-03: quote not in the source text |
 | cicor-technologies-ltd-39bd9715 | total_remuneration | Group Management | 4564000 | Fail (hard) | CORE-03: quote not in the source text |
 | cie-automotive-s-a | revenue_by_country |  | EUROPA: 1415.2; NORTEAMÉRICA:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cie-bois-sauvage | revenue_by_country |  | Belgique: 54618; France: 21158 | Fail (hard) | CORE-03: quote not in the source text |
+| cie-bois-sauvage | revenue_by_segment |  | Chocolat: 304886; Industrie et | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 305,120,000 vs 323,819,000 (5.8% apart) |
+| cie-bois-sauvage | sub_sector |  | Compagnie du Bois Sauvage est  | Fail (hard) | CORE-03: quote not in the source text |
 | cindrigo-holdings-limited | base_salary | Director & Chief Executive Off | 195000 | Fail (hard) | CORE-02: 195000 not in the quote |
 | cindrigo-holdings-limited | base_salary | Director & Chief Financial Off | 45000 | Fail (hard) | CORE-02: 45000 not in the quote |
 | cindrigo-holdings-limited | base_salary | Executive Director (resigned 1 | 103783 | Fail (hard) | CORE-02: 103783 not in the quote |
 | cir | benefits_value | Amministratore Delegato e Dire | 0 | Fail (hard) | CORE-02: 0 not in the quote |
+| cir | controlling_owner_name |  | F.lli De Benedetti S.p.A | Fail (hard) | CORE-02: not in the quote: lli de benedetti |
 | cizzle-biotechnology-holdings-plc | fte |  | 0 | Fail | CORE-04: no period_end; NUM-04: 0 outside 0.5..5e+06 |
 | cizzle-biotechnology-holdings-plc | shares_outstanding |  | 13005176000 | Fail (hard) | CORE-02: 13005176000 not in the quote |
-| clarkson-plc | fte |  | 2103 | Fail (hard) | CORE-03: quote not in the source text |
+| clarkson-plc | fte |  | 2103 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | clarkson-plc | lti_max | Chief Executive Officer | 310 | Fail (hard) | COD-01: unit '' is not a target form |
 | clarkson-plc | lti_max | Chief Financial Officer & Chie | 310 | Fail (hard) | COD-01: unit '' is not a target form |
 | clarkson-plc | lti_target | Chief Executive Officer | 290 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -1027,14 +994,14 @@ Pay fields, over 3411 executive roles:
 | class-editori | ownership_type |  | family_owned | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | class-editori | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | class-editori | revenue |  | 80374000 | Fail (hard) | CORE-02: 80374 not in the quote |
-| clinica-baviera-s-a | shares_outstanding |  | 16307.58 | Fail (hard) | CORE-02: 16307.58 not in the quote; CORE-04: no period_end; NUM-05: not a whole number |
-| close-brothers-group-plc | benefits_value | Group Chief Executive (until J | 12000 | Fail (hard) | CORE-03: quote not in the source text |
-| close-brothers-group-plc | benefits_value | Chief Executive | 20000 | Fail (hard) | CORE-03: quote not in the source text |
+| clinica-baviera-s-a | ebitda |  | 84535000 | Fail (hard) | CORE-03: quote not in the source text |
+| close-brothers-group-plc | benefits_value | Group Chief Executive (until J | 12000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| close-brothers-group-plc | benefits_value | Chief Executive | 20000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | close-brothers-group-plc | listing_date |  | 2983 | Fail (hard) | COD-06: not a year, a year and month, or a date |
-| close-brothers-group-plc | pension_contribution | Group Chief Executive (until J | 42000 | Fail (hard) | CORE-03: quote not in the source text |
-| close-brothers-group-plc | pension_contribution | Chief Executive | 80000 | Fail (hard) | CORE-03: quote not in the source text |
-| close-brothers-group-plc | total_remuneration | Group Chief Executive (until J | 472000 | Fail (hard) | CORE-03: quote not in the source text |
-| close-brothers-group-plc | total_remuneration | Chief Executive | 1044000 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 907,000, stated 1,044,000 |
+| close-brothers-group-plc | pension_contribution | Group Chief Executive (until J | 42000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| close-brothers-group-plc | pension_contribution | Chief Executive | 80000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| close-brothers-group-plc | total_remuneration | Group Chief Executive (until J | 472000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| close-brothers-group-plc | total_remuneration | Chief Executive | 1044000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 907,000, stated 1,044,000 |
 | cls-holdings-plc | fte |  | 113 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-13: FTE 113 above headcount 86 |
 | cls-holdings-plc | listing_date |  | 1994 | Fail (hard) | CORE-02: not in the quote: 1994 |
 | cls-holdings-plc | revenue_by_country |  | United Kingdom: 66.2; Germany: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1042,27 +1009,27 @@ Pay fields, over 3411 executive roles:
 | cls-holdings-plc | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | cls-holdings-plc | share_price |  | 0.4425 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cls-holdings-plc | staff_by_segment |  | Property: 95; Hotel: 18 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 113 vs 86 (31.4% apart) |
-| cmb-tech | base_salary | Chief Executive Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
-| cmb-tech | base_salary | Chief Financial Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
-| cmb-tech | base_salary | Chief Chartering Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
-| cmb-tech | base_salary | Chief Commercial Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
-| cmb-tech | base_salary | Chief Strategy Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
+| cmb-tech | base_salary | Chief Executive Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | base_salary | Chief Financial Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | base_salary | Chief Chartering Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | base_salary | Chief Commercial Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | base_salary | Chief Strategy Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | cmb-tech | headcount |  | 2826 | Fail (hard) | CORE-02: 2826 not in the quote |
-| cmb-tech | pension_contribution | Chief Executive Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | pension_contribution | Chief Financial Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | pension_contribution | Chief Chartering Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | pension_contribution | Chief Commercial Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | pension_contribution | Chief Strategy Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | sti_paid | Chief Executive Officer | 62499 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | sti_paid | Chief Financial Officer | 62499 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | sti_paid | Chief Chartering Officer | 62499 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | sti_paid | Chief Commercial Officer | 62499 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | sti_paid | Chief Strategy Officer | 62499 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | total_remuneration | Chief Executive Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | total_remuneration | Chief Financial Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | total_remuneration | Chief Chartering Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | total_remuneration | Chief Commercial Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
-| cmb-tech | total_remuneration | Chief Strategy Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
+| cmb-tech | pension_contribution | Chief Executive Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | pension_contribution | Chief Financial Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | pension_contribution | Chief Chartering Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | pension_contribution | Chief Commercial Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | pension_contribution | Chief Strategy Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | sti_paid | Chief Executive Officer | 62499 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | sti_paid | Chief Financial Officer | 62499 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | sti_paid | Chief Chartering Officer | 62499 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | sti_paid | Chief Commercial Officer | 62499 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | sti_paid | Chief Strategy Officer | 62499 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | total_remuneration | Chief Executive Officer | 312495 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | total_remuneration | Chief Financial Officer | 312495 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | total_remuneration | Chief Chartering Officer | 312495 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | total_remuneration | Chief Commercial Officer | 312495 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmb-tech | total_remuneration | Chief Strategy Officer | 312495 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cmb-tech-nv | base_salary | CEO | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
 | cmb-tech-nv | base_salary | CFO | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
 | cmb-tech-nv | base_salary | Chief Chartering Officer | 249996 | Fail (hard) | CORE-02: 249996 not in the quote; CORE-03: quote not in the source text |
@@ -1090,15 +1057,19 @@ Pay fields, over 3411 executive roles:
 | cmb-tech-nv | total_remuneration | Chief Chartering Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
 | cmb-tech-nv | total_remuneration | Chief Commercial Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
 | cmb-tech-nv | total_remuneration | Chief Strategy Officer | 312495 | Fail (hard) | CORE-03: quote not in the source text |
-| cmc-markets-plc | revenue_by_country |  | UK: 133.4; Rest of the world:  | Fail (hard) | CORE-03: quote not in the source text |
-| cobra-resources-plc | base_salary | Managing Director & Chief Exec | 150000 | Fail (hard) | CORE-03: quote not in the source text |
-| cobra-resources-plc | base_salary | Executive Director, Business D | 50000 | Fail (hard) | CORE-03: quote not in the source text |
+| cmc-markets-plc | controlling_owner |  | family | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmc-markets-plc | controlling_owner_name |  | Lord Peter Andrew Cruddas | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmc-markets-plc | ownership_type |  | family_owned | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cmc-markets-plc | revenue_by_country |  | UK: 133.4; Rest of the world:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cobra-resources-plc | base_salary | Managing Director & Chief Exec | 150000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cobra-resources-plc | base_salary | Executive Director, Business D | 50000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cobra-resources-plc | shares_outstanding |  | 935886000 | Fail (hard) | CORE-02: 935886000 not in the quote |
-| cobra-resources-plc | sti_paid | Managing Director & Chief Exec | 80000 | Fail (hard) | CORE-03: quote not in the source text |
+| cobra-resources-plc | sti_paid | Managing Director & Chief Exec | 80000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | coca-cola-europacific-partners-plc | lti_max | Chief Executive Officer (CEO) | 500 | Fail (hard) | CORE-02: 500 not in the quote |
-| coca-cola-europacific-partners-plc | revenue_by_country |  | Great Britain: 3470; Iberia: 3 | Fail (hard) | CORE-03: quote not in the source text |
-| coca-cola-europacific-partners-plc | revenue_by_segment |  | Europe: 15404; APS: 5497 | Fail (hard) | CORE-03: quote not in the source text |
-| colonial-sfl-socimi-s-a | share_price |  | 5.115 | Fail (hard) | CORE-02: 5.115 not in the quote |
+| coca-cola-europacific-partners-plc | revenue_by_country |  | Great Britain: 3470; Iberia: 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| coca-cola-europacific-partners-plc | revenue_by_segment |  | Europe: 15404; APS: 5497 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| colonial-sfl-socimi-s-a | share_price |  | 5.085 | Fail (hard) | CORE-02: 5.085 not in the quote; CORE-03: quote not in the source text |
+| colonial-sfl-socimi-s-a | staff_by_country |  | Spain: 158; France: 68 | Fail (hard) | CORE-03: quote not in the source text |
 | comer-industries | headcount |  | 2806 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | commerzbank-ag | lti_granted | Vorsitzende (seit 1. Oktober 2 | 777000 | Fail (hard) | CORE-02: 777 not in the quote |
 | commerzbank-ag | lti_granted | Stellvertretender Vorsitzender | 634000 | Fail (hard) | CORE-02: 634 not in the quote |
@@ -1118,17 +1089,14 @@ Pay fields, over 3411 executive roles:
 | commerzbank-ag | total_remuneration | Stellvertretender Vorsitzender | 2917000 | Fail (hard) | XF-01: parts add up to 3,047,000, more than the stated 2,917,000; XF-02: parts add up to 3,047,000, stated 2,917,000 |
 | commerzbank-ag | total_remuneration | Chief of Group Human Resources | 2116000 | Fail (hard) | XF-01: parts add up to 2,296,000, more than the stated 2,116,000; XF-02: parts add up to 2,296,000, stated 2,116,000 |
 | compagnie-financiere-tradition-sa-940d20ce | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: quote not in the source text |
-| computacenter-plc | revenue_by_segment |  | UK: 1419.2; Germany: 2109.3; W | Fail (hard) | CORE-03: quote not in the source text |
+| computacenter-plc | revenue_by_segment |  | UK: 1419.2; Germany: 2109.3; W | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | conduit-holdings-limited | exchange |  | London Stock Exchange | Fail (hard) | CORE-02: not in the quote: london stock exchange |
 | conduit-holdings-limited | staff_by_country |  | Bermuda: 64 | Fail | CORE-04: no period_end; NUM-08: adds up to 64 vs 68 (5.9% apart) |
 | conduit-holdings-limited | sub_sector |  | Conduit Re is a Bermuda-based, | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | construcciones-y-auxiliar-de-ferrocarriles-s-a | revenue_by_segment |  | Railway: 3285; Buses: 927 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end; NUM-08: adds up to 4,212,000,000 vs 4,486,534,000 (6.1% apart) |
 | construcciones-y-auxiliar-de-ferrocarriles-s-a | staff_by_country |  | Europe: 13582; Spain: 7687; Po | Fail | CORE-04: no period_end; NUM-08: adds up to 30,333 vs 15,451 (96.3% apart) |
-| contango-holdings-plc | fte |  | 10 | Fail (hard) | CORE-03: quote not in the source text |
-| contango-holdings-plc | headcount |  | 10 | Fail (hard) | CORE-03: quote not in the source text |
-| contango-holdings-plc | listing_date |  | 2020-06-18 | Fail (hard) | CORE-02: not in the quote: 2020 18 |
-| contango-holdings-plc | sub_sector |  | advancing the Muchesu Mine (‘M | Fail (hard) | CORE-03: quote not in the source text |
-| continental-ag-o-n | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: quote not in the source text |
+| contango-holdings-plc | fte |  | 10 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-13: FTE 10 above headcount 4 |
+| continental-ag-o-n | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | continental-ag-o-n | base_salary | Former Group Finance and Contr | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | continental-ag-o-n | base_salary | Former Member of the Executive | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | continental-ag-o-n | base_salary | Former Member of the Executive | 0 | Fail (hard) | CORE-03: quote not in the source text |
@@ -1155,7 +1123,7 @@ Pay fields, over 3411 executive roles:
 | continental-ag-o-n | role_disclosure | Former Member of the Executive | individual | Fail (hard) | CORE-03: quote not in the source text |
 | continental-ag-o-n | role_disclosure | Former Member of the Executive | individual | Fail (hard) | CORE-03: quote not in the source text |
 | continental-ag-o-n | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| continental-ag-o-n | sub_sector |  | The Tires group sector offers  | Fail (hard) | CORE-03: quote not in the source text |
+| continental-ag-o-n | sub_sector |  | The Tires group sector offers  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | continental-ag-o-n | total_remuneration | Tires, Member of the Executive | 1739000 | Fail (hard) | XF-01: parts add up to 2,132,000, more than the stated 1,739,000; XF-02: parts add up to 2,132,000, stated 1,739,000 |
 | continental-ag-o-n | total_remuneration | ContiTech, Member of the Execu | 1467000 | Fail (hard) | XF-01: parts add up to 1,860,000, more than the stated 1,467,000; XF-02: parts add up to 1,860,000, stated 1,467,000 |
 | continental-ag-o-n | total_remuneration | Group Human Relations and Sust | 1186000 | Fail (hard) | XF-01: parts add up to 1,381,000, more than the stated 1,186,000; XF-02: parts add up to 1,381,000, stated 1,186,000 |
@@ -1163,52 +1131,49 @@ Pay fields, over 3411 executive roles:
 | continental-ag-o-n | total_remuneration | Former Member of the Executive | 446000 | Fail (hard) | CORE-03: quote not in the source text; XF-02: parts add up to 0, stated 446,000 |
 | continental-ag-o-n | total_remuneration | Executive Board | 22000000 | Fail (hard) | XF-01: parts add up to 24,000,000, more than the stated 22,000,000; XF-02: parts add up to 24,000,000, stated 22,000,000 |
 | convatec-group-plc | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| convatec-group-plc | staff_by_country |  | Europe: 5276; North America: 3 | Fail (hard) | CORE-03: quote not in the source text |
-| convatec-group-plc | staff_by_segment |  | Operations: 3467; Sales and ma | Fail (hard) | CORE-03: quote not in the source text |
+| convatec-group-plc | staff_by_country |  | Europe: 5276; North America: 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| convatec-group-plc | staff_by_segment |  | Operations: 3467; Sales and ma | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | corem-property-d | base_salary | Other senior executives | 8317000 | Fail (hard) | CORE-02: 8317 not in the quote |
-| corem-property-pref | revenue_by_country |  | Sweden: 3244; Denmark: 59; Uni | Fail (hard) | CORE-03: quote not in the source text |
+| corem-property-pref | revenue_by_country |  | Sweden: 3244; Denmark: 59; Uni | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | corem-property-pref | sti_max | VD | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| corpus-resources-plc | shares_outstanding |  | 3309339766 | Fail (hard) | CORE-02: 3309339766 not in the quote |
 | costain-group-plc | base_salary | Chief Financial Officer | 439544 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | benefits_value | Chief Financial Officer | 14945 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | fte |  | 3049 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| costain-group-plc | headcount |  | 3049 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | lti_vested | Chief Financial Officer | 1040064 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | pension_contribution | Chief Financial Officer | 43954 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | revenue_by_segment |  | Natural Resources: 440.4; Tran | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | staff_by_country |  | UK: 3049 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | costain-group-plc | sti_paid | Chief Financial Officer | 565196 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| cox-infrastructure-group-s-a | staff_by_segment |  | Management 1: 12; Management 2 | Fail (hard) | CORE-03: quote not in the source text |
 | cph-group-ag-2a655fb2 | aggregate_headcount | Other members of the Group Exe | 3 | Fail (hard) | CORE-03: quote not in the source text |
 | cph-group-ag-2a655fb2 | benefits_value | CEO (up to 31.03.2025) | 662000 | Fail (hard) | CORE-02: 662 not in the quote |
 | cph-group-ag-2a655fb2 | benefits_value | Other members of the Group Exe | 558000 | Fail (hard) | CORE-02: 558 not in the quote |
-| cranswick-plc | fte |  | 13033 | Fail (hard) | CORE-03: quote not in the source text |
-| cranswick-plc | headcount |  | 13033 | Fail (hard) | CORE-03: quote not in the source text |
+| cranswick-plc | fte |  | 13033 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cranswick-plc | lti_granted | Chief Executive | 2923784 | Fail (hard) | CORE-02: 2923784 not in the quote |
 | cranswick-plc | lti_granted | Chief Financial Officer | 1456866 | Fail (hard) | CORE-02: 1456866 not in the quote |
 | cranswick-plc | lti_granted | Chief Commercial Officer | 1456866 | Fail (hard) | CORE-02: 1456866 not in the quote |
 | cranswick-plc | lti_granted | Chief Operating Officer | 1456866 | Fail (hard) | CORE-02: 1456866 not in the quote |
 | crediabank-s-a | benefits |  | ασφάλιση αστικής, επαγγελματικ | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| crediabank-s-a | other_names |  | Attica Bank S.A. | Fail (hard) | CORE-02: not in the quote: attica |
 | credito-emiliano-credem | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
 | credito-emiliano-credem | controlling_owner_name |  | Credito Emiliano Holding S.p.A | Fail (hard) | CORE-03: quote not in the source text |
 | credito-emiliano-credem | headcount |  | 6771 | Fail (hard) | CORE-03: quote not in the source text |
 | credito-emiliano-credem | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
 | credito-emiliano-credem | share_price |  | 15.28 | Fail (hard) | CORE-03: quote not in the source text |
 | credito-emiliano-credem | staff_by_country |  | Italy: 6771 | Fail (hard) | CORE-03: quote not in the source text |
-| crest-nicholson-holdings-plc | revenue_by_segment |  | UK housebuilding: 610.8 | Fail (hard) | CORE-03: quote not in the source text |
+| crest-nicholson-holdings-plc | revenue_by_segment |  | UK housebuilding: 610.8 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | crest-nicholson-holdings-plc | sti_target | Chief Executive Officer | 75 | Fail (hard) | CORE-02: 75 not in the quote |
 | crest-nicholson-holdings-plc | sti_target | Chief Financial Officer | 75 | Fail (hard) | CORE-02: 75 not in the quote |
-| critical-metals-plc | share_price |  | 0.1425 | Fail (hard) | CORE-03: quote not in the source text |
-| croda-international-plc | benefits_value | Chief Financial Officer | 37453 | Fail (hard) | CORE-03: quote not in the source text |
-| croda-international-plc | pension_contribution | Chief Financial Officer | 87000 | Fail (hard) | CORE-03: quote not in the source text |
-| croda-international-plc | sti_paid | Chief Financial Officer | 359203 | Fail (hard) | CORE-03: quote not in the source text |
+| croda-international-plc | benefits_value | Chief Financial Officer | 37453 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| croda-international-plc | pension_contribution | Chief Financial Officer | 87000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| croda-international-plc | sti_paid | Chief Financial Officer | 359203 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | croda-international-plc | total_remuneration | Chief Financial Officer | 1745977 | Fail (hard) | XF-01: parts add up to 2,078,640, more than the stated 1,745,977; XF-02: parts add up to 2,078,640, stated 1,745,977 |
-| csg | shares_outstanding |  | 20 | Fail (hard) | CORE-02: 20 not in the quote; NUM-04: 20 outside 1000..1e+12 |
 | csp-international-industria-calze | base_salary | Presidente e Amministratore De | 253009 | Fail (hard) | CORE-02: 253009 not in the quote |
 | csp-international-industria-calze | base_salary | Vice Presidente e Amministrato | 249618 | Fail (hard) | CORE-02: 249618 not in the quote |
 | ctp | sti_max | Chief Financial Officer | 200 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | cts-eventim-kgaa-1664614e | other_names |  | CTS Computer Ticket Service Gm | Fail (hard) | CORE-03: quote not in the source text |
-| cumulex | revenue |  | 1234567000 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
-| cumulex | total_assets |  | 890123000 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
+| cumulex | revenue |  | 1234567000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
+| cumulex | total_assets |  | 890123000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | currys-plc | fte |  | 25076 | Fail (hard) | CORE-02: 25076 not in the quote |
 | cy4gate | staff_by_country |  | Italy: 470 | Fail | CORE-04: no period_end; NUM-08: adds up to 470 vs 548 (14.2% apart) |
 | cykel-ai-plc | largest_holders |  | Charitable Impact Foundation ( | Fail (hard) | CORE-03: quote not in the source text |
@@ -1222,21 +1187,20 @@ Pay fields, over 3411 executive roles:
 | data-modul-ag-9cac6e64 | revenue_by_segment |  | Displays: 126601; Systems: 862 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | datwyler-holding-ag-eca04fdb | listing_date |  | 1986 | Fail (hard) | CORE-02: not in the quote: 1986 |
 | datwyler-holding-ag-eca04fdb | lti_target | CEO | 33.33 | Fail (hard) | CORE-02: 33.33 not in the quote |
-| datwyler-holding-ag-eca04fdb | revenue_by_country |  | Switzerland: 235.4; Rest of Eu | Fail (hard) | CORE-03: quote not in the source text |
-| datwyler-holding-ag-eca04fdb | staff_by_segment |  | Healthcare: 2522; Industrial:  | Fail (hard) | CORE-03: quote not in the source text |
-| dcc-energy-plc | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
+| datwyler-holding-ag-eca04fdb | revenue_by_country |  | Switzerland: 235.4; Rest of Eu | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| datwyler-holding-ag-eca04fdb | staff_by_segment |  | Healthcare: 2522; Industrial:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| dcc-energy-plc | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dcc-energy-plc | listing_date |  | 1994 | Fail (hard) | CORE-02: not in the quote: 1994 |
 | dcc-energy-plc | lti_target | Chief Financial Officer | 112.5 | Fail (hard) | CORE-02: 112.5 not in the quote; CORE-03: quote not in the source text |
-| dcc-energy-plc | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
+| dcc-energy-plc | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dcc-energy-plc | sti_paid | Chief Executive | 1928000 | Fail (hard) | CORE-03: quote not in the source text |
 | de-longhi | total_remuneration | Chairman and Chief Executive O | 2022823 | Fail (hard) | XF-01: parts add up to 2,602,823, more than the stated 2,022,823; XF-02: parts add up to 2,602,823, stated 2,022,823 |
 | defence-holdings-plc | lti_vested | Executive Director, Chief Fina | 648000 | Fail (hard) | CORE-02: 648 not in the quote |
 | defence-holdings-plc | total_assets |  | 3265000 | Fail (hard) | CORE-03: quote not in the source text |
-| delticom-ag-na-o-n | listing_date |  | October 2006 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | delticom-ag-na-o-n | sti_max | Vorstandsmitglied (Philip von  | 63000 | Fail (hard) | CORE-02: 63000 not in the quote |
 | delticom-ag-na-o-n | sti_max | Vorstandsmitglied (Andreas Prü | 243750 | Fail (hard) | CORE-02: 243750 not in the quote |
 | delticom-ag-na-o-n | sti_max | Vorstandsmitglied (Nathalie Kr | 105000 | Fail (hard) | CORE-02: 105000 not in the quote |
-| deme-group | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: quote not in the source text |
+| deme-group | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | deme-group | total_remuneration | CEO | 2306000 | Fail (hard) | XF-01: parts add up to 2,539,000, more than the stated 2,306,000; XF-02: parts add up to 2,539,000, stated 2,306,000 |
 | deme-group | total_remuneration | Executive Committee members | 5458000 | Fail (hard) | XF-01: parts add up to 6,064,000, more than the stated 5,458,000; XF-02: parts add up to 6,064,000, stated 5,458,000 |
 | demire-deutsche-mittelstand-real-estate-ag | lti_granted | Chief Executive Officer (since | 243750 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1280,19 +1244,20 @@ Pay fields, over 3411 executive roles:
 | dfs-furniture-plc | pension_contribution | Interim Chief Financial Office | 13000 | Fail (hard) | CORE-02: 13 not in the quote |
 | diageo-plc | revenue_by_country |  | United States: 7408; India: 32 | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | diageo-plc | revenue_by_segment |  | North America: 7249; Europe: 5 | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start); NUM-08: adds up to 19,643,000,000 vs 27,762,000,000 (29.2% apart) |
-| diageo-plc | staff_by_segment |  | SC&P: 6963; Corporate and othe | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start); NUM-08: adds up to 12,605 vs 27,972 (54.9% apart) |
-| dialight-plc | lti_max | Executive Group Chair | 35 | Fail (hard) | CORE-03: quote not in the source text |
+| diageo-plc | staff_by_segment |  | SC&P: 6963; Corporate and othe | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
+| dialight-plc | lti_max | Executive Group Chair | 35 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | diasorin | total_remuneration | General Manager | 1964661.67 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 1,880,046, stated 1,964,662 |
 | diasorin | total_remuneration | Strategy Executive | 1002763.21 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 959,686, stated 1,002,763 |
 | diasorin | total_remuneration | Other Executives with Strategi | 1335407.5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 1,226,608, stated 1,335,408 |
 | dierig-holding-ag-91dc6032 | staff_by_country |  | Deutschland: 98; Österreich: 3 | Fail (hard) | CORE-03: quote not in the source text |
 | digi-spain-telecom-s-a | total_remuneration | Executive Board Members | 3040000 | Fail (hard) | CORE-02: 3.04 not in the quote |
-| digia-oyj | aggregate_headcount | Key Management | 15 | Fail (hard) | CORE-03: quote not in the source text |
+| digia-oyj | aggregate_headcount | Key Management | 15 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| digia-oyj | staff_by_country |  | Finland: 1409; Sweden: 120; Po | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | digital-bros | lti_granted | Chairman/CEO | 131706 | Fail (hard) | CORE-03: quote not in the source text |
 | digital-bros | lti_granted | CEO | 131706 | Fail (hard) | CORE-03: quote not in the source text |
 | digital-bros | lti_granted | CFO/Executive Director | 79024 | Fail (hard) | CORE-03: quote not in the source text |
 | digital-bros | lti_granted | Executive Director | 32926 | Fail (hard) | CORE-03: quote not in the source text |
-| digital-bros | staff_by_country |  | Italy: 105; outside Italy: 165 | Fail (hard) | CORE-03: quote not in the source text |
+| digital-bros | staff_by_country |  | Italy: 105; outside Italy: 165 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | digital-bros | sti_max | Chairman/CEO | 120000 | Fail (hard) | CORE-02: 120000 not in the quote |
 | digital-bros | sti_max | CEO | 120000 | Fail (hard) | CORE-02: 120000 not in the quote |
 | digital-bros | sti_max | CFO/Executive Director | 99606.6 | Fail (hard) | CORE-02: 99606.6 not in the quote |
@@ -1302,16 +1267,16 @@ Pay fields, over 3411 executive roles:
 | digital-bros | sti_target | CFO/Executive Director | 23 | Fail (hard) | COD-01: unit '' is not a target form |
 | diploma-plc | lti_target | Chief Executive Officer | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | diploma-plc | lti_target | Acting Chief Financial Officer | 62.5 | Fail (hard) | CORE-02: 62.5 not in the quote |
-| diploma-plc | lti_vested | Acting Chief Financial Officer | 498000 | Fail (hard) | CORE-03: quote not in the source text |
-| diploma-plc | revenue_by_segment |  | Controls: 836.4; Seals: 456; L | Fail (hard) | CORE-03: quote not in the source text |
-| diploma-plc | sti_target | Chief Executive Officer | 100 | Fail (hard) | CORE-03: quote not in the source text |
-| diploma-plc | sti_target | Acting Chief Financial Officer | 75 | Fail (hard) | CORE-03: quote not in the source text |
+| diploma-plc | lti_vested | Acting Chief Financial Officer | 498000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| diploma-plc | revenue_by_segment |  | Controls: 836.4; Seals: 456; L | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| diploma-plc | sti_target | Chief Executive Officer | 100 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| diploma-plc | sti_target | Acting Chief Financial Officer | 75 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | discoverie-group-plc-d676c327 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | distribuidora-internacional-de-alimentacion-s-a | ebitda |  | 316000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | distribuidora-internacional-de-alimentacion-s-a | fte |  | 27364 | Fail (hard) | CORE-02: 27364 not in the quote; NUM-13: FTE 27,364 above headcount 16,887 |
 | do-co-aktiengesellschaft-1ce4abbb | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | do-co-aktiengesellschaft-1ce4abbb | revenue_by_country |  | Türkiye: 648.16; Great Britain | Fail | CORE-04: no period_end; NUM-08: adds up to 2,298,120,000 vs 2,461,590,000 (6.6% apart) |
-| do-co-aktiengesellschaft-1ce4abbb | staff_by_country |  | Austria: 1641; Germany: 2493;  | Fail | CORE-04: no period_end; NUM-08: adds up to 19,330 vs 14,762 (30.9% apart) |
+| do-co-aktiengesellschaft-1ce4abbb | staff_by_country |  | Austria: 1641; Germany: 2493;  | Fail | CORE-04: no period_end |
 | docmorris-ag-be190279 | base_salary | Other members of the Executive | 1426000 | Fail (hard) | CORE-02: 1426 not in the quote |
 | docmorris-ag-be190279 | benefits_value | Other members of the Executive | 35000 | Fail (hard) | CORE-02: 35 not in the quote |
 | docmorris-ag-be190279 | lti_granted | Other members of the Executive | 714000 | Fail (hard) | CORE-02: 714 not in the quote |
@@ -1326,7 +1291,7 @@ Pay fields, over 3411 executive roles:
 | dormakaba-holding-ag-9c17f7d1 | benefits_value | Other EC | 1365000 | Fail (hard) | CORE-02: 1365 not in the quote |
 | dormakaba-holding-ag-9c17f7d1 | benefits_value | Former EC | 452000 | Fail (hard) | CORE-02: 452 not in the quote |
 | dormakaba-holding-ag-9c17f7d1 | role_disclosure | Board of Directors (non-execut | aggregate | Fail (hard) | CORE-01: PDF link without #page= |
-| dormakaba-holding-ag-9c17f7d1 | shareholding_requirement |  | CEO: 300% of annual base salar | Fail (hard) | CORE-03: quote not in the source text |
+| dormakaba-holding-ag-9c17f7d1 | shareholding_requirement |  | CEO: 300% of annual base salar | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dottikon-es-holding-ag-d22b9c0d | lti_max | Präsident des Verwaltungsrates | 0 | Fail (hard) | CORE-02: 0 not in the quote; COD-01: unit '' is not a target form |
 | dottikon-es-holding-ag-d22b9c0d | lti_target | Präsident des Verwaltungsrates | 0 | Fail (hard) | CORE-02: 0 not in the quote; COD-01: unit '' is not a target form |
 | dottikon-es-holding-ag-d22b9c0d | sti_max | Präsident des Verwaltungsrates | 0 | Fail (hard) | CORE-02: 0 not in the quote; COD-01: unit '' is not a target form |
@@ -1343,15 +1308,11 @@ Pay fields, over 3411 executive roles:
 | draegerwerk-be66d9df | total_remuneration | Vorstand Vertrieb und Personal | 1096600 | Fail (hard) | XF-01: parts add up to 1,149,100, more than the stated 1,096,600; XF-02: parts add up to 1,149,100, stated 1,096,600 |
 | draegerwerk-be66d9df | total_remuneration | Vorständin Nachhaltigkeit und  | 458800 | Fail (hard) | XF-01: parts add up to 533,800, more than the stated 458,800; XF-02: parts add up to 533,800, stated 458,800 |
 | drax-group-plc | fte |  | 3128 | Fail (hard) | CORE-02: 3128 not in the quote |
-| drax-group-plc | share_price |  | 837.8 | Fail (hard) | CORE-03: quote not in the source text |
-| dromeas-sa | ebitda |  | 2439338 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| dromeas-sa | revenue_by_country |  | ΕΛΛΑΔΑ: 7768741; ΤΡΙΤΕΣ ΧΩΡΕΣ: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| dsm-firmenich-ag-62366aa6 | controlling_owner_name |  | Firmenich Family | Fail (hard) | CORE-02: not in the quote: family |
+| drax-group-plc | share_price |  | 837.8 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dt-konsum-real-estae-ag-4e32eb34 | aggregate_headcount | Management Board | 3 | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | dt-konsum-real-estae-ag-4e32eb34 | exchange |  | Frankfurt | Fail (hard) | COD-01: 'Frankfurt' matches no ISO 10383 exchange |
 | dt-konsum-real-estae-ag-4e32eb34 | lti_granted | Management Board | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dt-konsum-real-estae-ag-4e32eb34 | lti_vested | Management Board | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| dt-konsum-real-estae-ag-4e32eb34 | staff_by_country |  | Germany: 20 | Fail | CORE-04: no period_end; NUM-08: adds up to 20 vs 23 (13.0% apart) |
 | dt-pfandbriefbk-ag-71e35702 | revenue_by_country |  | Germany: 421; Rest of Europe:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | dt-telekom-ag-9dfbbd0c | revenue_by_segment |  | Germany: 25610; United States: | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | dt-telekom-ag-9dfbbd0c | staff_by_country |  | Germany: 70751; other EU membe | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
@@ -1361,20 +1322,19 @@ Pay fields, over 3411 executive roles:
 | east-star-resources-plc | base_salary | Chief Executive Officer | 125000 | Fail (hard) | CORE-02: 125 not in the quote |
 | east-star-resources-plc | base_salary | Technical Director | 68000 | Fail (hard) | CORE-02: 68 not in the quote |
 | east-star-resources-plc | fte |  | 13 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| east-star-resources-plc | headcount |  | 13 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | easyjet-plc | revenue_by_segment |  | Airline: 8666; Holidays: 1917 | Fail (hard) | CORE-03: quote not in the source text |
-| easyjet-plc | shareholding_requirement |  | The CEO and the CFO are requir | Fail (hard) | CORE-03: quote not in the source text |
+| easyjet-plc | shareholding_requirement |  | The CEO and the CFO are requir | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ebusco-holding | lti_granted | CFO | 187500 | Fail (hard) | CORE-02: 187500 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | econocom-group | role_disclosure | Chairman of the Board of Direc | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | econocom-group | sti_max | Chairman of the Board of Direc | 50 | Fail (hard) | COD-01: unit '' is not a target form |
 | econocom-group | sti_max | Executive Directors, non-Execu | 50 | Fail (hard) | COD-01: unit '' is not a target form |
-| ecora-royalties-plc | base_salary | Chief Executive Officer | 485000 | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | base_salary | Chief Financial Officer | 345000 | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | lti_vested | Chief Financial Officer | 52000 | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | revenue_by_country |  | Australia: 19664; Americas: 31 | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | revenue_by_segment |  | Cobalt: 18871; Copper: 14180;  | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | sti_paid | Chief Financial Officer | 220000 | Fail (hard) | CORE-03: quote not in the source text |
-| ecora-royalties-plc | total_remuneration | Chief Financial Officer | 654000 | Fail (hard) | CORE-03: quote not in the source text |
+| ecora-royalties-plc | base_salary | Chief Executive Officer | 485000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | base_salary | Chief Financial Officer | 345000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | lti_vested | Chief Financial Officer | 52000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | revenue_by_country |  | Australia: 19664; Americas: 31 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | revenue_by_segment |  | Cobalt: 18871; Copper: 14180;  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | sti_paid | Chief Financial Officer | 220000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| ecora-royalties-plc | total_remuneration | Chief Financial Officer | 654000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | edison | fte |  | 6118 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | edp-s-a | ebitda |  | 5028000000 | Fail (hard) | CORE-02: 5028 not in the quote |
 | edp-s-a | share_price |  | 3.915 | Fail (hard) | CORE-02: 3.915 not in the quote |
@@ -1416,24 +1376,24 @@ Pay fields, over 3411 executive roles:
 | el-en | sti_max | Consigliere delegato | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | elastron-s-a-steel-service-centers | base_salary | Σύμβουλος - Εκτελεστικό Μέλος  | 133837.46 | Fail (hard) | CORE-02: 133837.46 not in the quote |
 | elastron-s-a-steel-service-centers | headcount |  | 234 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| elementis-plc | sti_target | CEO (from April 2025) | 75 | Fail (hard) | CORE-03: quote not in the source text |
-| elementis-plc | sti_target | Former CEO (until July 2025) | 75 | Fail (hard) | CORE-03: quote not in the source text |
-| elementis-plc | sti_target | Former CFO (until December 202 | 62.5 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Executive Officer (since | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Executive Officer of 50H | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Executive Officer of Eli | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Financial Officer (since | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Human Resources Officer  | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Co-Chief Human Resources Offic | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Chief Digital Officer (until 2 | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_max | Co-Chief Financial Officer (un | 45 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Executive Officer (since | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Executive Officer of 50H | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Executive Officer of Eli | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Financial Officer (since | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Human Resources Officer  | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Co-Chief Human Resources Offic | 30 | Fail (hard) | CORE-03: quote not in the source text |
-| elia-group | lti_target | Chief Digital Officer (until 2 | 30 | Fail (hard) | CORE-03: quote not in the source text |
+| elementis-plc | sti_target | CEO (from April 2025) | 75 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elementis-plc | sti_target | Former CEO (until July 2025) | 75 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elementis-plc | sti_target | Former CFO (until December 202 | 62.5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Executive Officer (since | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Executive Officer of 50H | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Executive Officer of Eli | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Financial Officer (since | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Human Resources Officer  | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Co-Chief Human Resources Offic | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Chief Digital Officer (until 2 | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_max | Co-Chief Financial Officer (un | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Executive Officer (since | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Executive Officer of 50H | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Executive Officer of Eli | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Financial Officer (since | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Human Resources Officer  | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Co-Chief Human Resources Offic | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| elia-group | lti_target | Chief Digital Officer (until 2 | 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | elica | share_price |  | 1.665 | Fail (hard) | CORE-02: 1.665 not in the quote |
 | elinoil-hellenic-petroleum-company-s-a | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
 | elinoil-hellenic-petroleum-company-s-a | staff_by_country |  | Kifissia: 113; Aspropyrgos: 25 | Fail | CORE-04: no period_end; NUM-08: adds up to 224 vs 301 (25.6% apart) |
@@ -1443,8 +1403,6 @@ Pay fields, over 3411 executive roles:
 | elton-international-trading-company-s-a | exchange_segment |  | Small Cap | Fail (hard) | CORE-02: not in the quote: small cap |
 | elton-international-trading-company-s-a | shares_outstanding |  | 26426617 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | elve-s-a | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| emak | ebitda |  | 591478000 | Fail (hard) | CORE-02: 591478 not in the quote |
-| emak | staff_by_country |  | Mexico: 12357; USA: 6854; Euro | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | emerald-horizon-ag-a6420623 | base_salary | Vorstand | 133354 | Fail (hard) | CORE-02: 133354 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | emmi-ag-ad10f47a | base_salary | CEO | 767000 | Fail (hard) | NUM-01: unit 'KCHF' is not ISO 4217 |
 | emmi-ag-ad10f47a | base_salary | Other members of Group Executi | 2973000 | Fail (hard) | NUM-01: unit 'KCHF' is not ISO 4217 |
@@ -1460,35 +1418,32 @@ Pay fields, over 3411 executive roles:
 | emmi-ag-ad10f47a | total_remuneration | Other members of Group Executi | 4733000 | Fail (hard) | NUM-01: unit 'KCHF' is not ISO 4217 |
 | emporiki-eisagogiki-aftokiniton-ditrohon-kai-mihanon-thalassis-societe-anonyme | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
 | emporiki-eisagogiki-aftokiniton-ditrohon-kai-mihanon-thalassis-societe-anonyme | staff_by_segment |  | Management positions: 43; Prof | Fail | CORE-04: no period_end; NUM-08: adds up to 317 vs 390 (18.7% apart) |
-| ems-chemie-holding-ag-d319099b | pension_type |  | Defined benefit plans for Swis | Fail (hard) | CORE-03: quote not in the source text |
+| ems-chemie-holding-ag-d319099b | pension_type |  | Defined benefit plans for Swis | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | enav | controlling_owner_name |  | Ministry for the Economy and F | Fail (hard) | CORE-02: not in the quote: for |
-| ence-energia-y-celulosa-s-a | fte |  | 1305 | Fail (hard) | CORE-03: quote not in the source text |
+| ence-energia-y-celulosa-s-a | fte |  | 1305 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ence-energia-y-celulosa-s-a | share_price |  | 2.406 | Fail (hard) | CORE-02: 2.406 not in the quote |
 | endeavour-mining-plc | controlling_owner |  | corporate | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | endeavour-mining-plc | controlling_owner_name |  | La Mancha | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | endeavour-mining-plc | fte |  | 5659 | Fail (hard) | CORE-02: 5659 not in the quote |
 | endeavour-mining-plc | ownership_type |  | subsidiary | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | endeavour-mining-plc | revenue_by_segment |  | Ity Mine: 838.1; Houndé Mine:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| energean-plc | lti_vested | Chief Executive Officer | 272000 | Fail (hard) | CORE-03: quote not in the source text |
+| energean-plc | lti_vested | Chief Executive Officer | 272000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | energean-plc | sti_target | Chief Executive Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | energean-plc | sti_target | Chief Financial Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | enervit | ebitda |  | 9411000 | Fail (hard) | CORE-02: 9.411 not in the quote; CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | enervit | staff_by_country |  | Province of Como: 162; Provinc | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
-| enquest-plc | revenue_by_country |  | North Sea: 895313; Malaysia: 1 | Fail (hard) | CORE-03: quote not in the source text |
+| enquest-plc | revenue_by_country |  | North Sea: 895313; Malaysia: 1 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | entain-plc | share_price |  | 7.666 | Fail (hard) | CORE-02: 7.666 not in the quote |
 | envipco-holding | fte |  | 531 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | envipco-holding | listing_date |  | December 2024 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | envipco-holding | revenue_by_segment |  | Europe: 56.048; North America: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | eph-invest | controlling_owner_name |  | RONA Limited Company S.r.l | Fail (hard) | CORE-02: not in the quote: limited company |
-| eph-invest | headcount |  | 0 | Fail (hard) | CORE-02: 0 not in the quote; NUM-04: 0 outside 1..5e+06 |
 | epic-suisse-ag-7c2f8dc4 | sti_max | Chief Executive Officer | 60.1 | Fail (hard) | CORE-02: 60.1 not in the quote |
 | epic-suisse-ag-7c2f8dc4 | sti_max | Other members of Group Executi | 50.6 | Fail (hard) | CORE-02: 50.6 not in the quote |
 | epigenomics-ag-ddb6ea6d | total_remuneration | Former Vorstand (until January | -33000 | Fail (hard) | NUM-04: -33000 outside 0..5e+10; XF-01: parts add up to -32,468, more than the stated -33,000 |
 | equita-group | controlling_owner_name |  | Management and employees | Fail (hard) | CORE-02: not in the quote: management |
 | equita-group | staff_by_country |  | Italia: 194; Estero: 8 | Fail (hard) | CORE-03: quote not in the source text |
-| erg | ebitda |  | 4700000000 | Fail (hard) | NUM-01: unit 'Rs' is not ISO 4217 |
-| erg | staff_by_country |  | Kenya: 492; Madagascar: 185; M | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 916 vs 7,278 (87.4% apart) |
-| erste-group-bank-ag | exchange |  | Vienna | Fail (hard) | COD-01: 'Vienna' matches no ISO 10383 exchange |
+| erg | staff_by_country |  | Italy: 502; France: 70; German | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | erste-group-bank-ag | listing_date |  | 1997-12-04 | Fail (hard) | CORE-02: not in the quote: 1997 |
 | erste-group-bank-ag | lti_granted | Vorsitzender des Vorstands / C | 800128.68 | Fail (hard) | CORE-02: 800128.68 not in the quote |
 | erste-group-bank-ag | lti_granted | Chief Corporates and Markets O | 530136.54 | Fail (hard) | CORE-02: 530136.54 not in the quote |
@@ -1510,8 +1465,6 @@ Pay fields, over 3411 executive roles:
 | erste-group-bank-ag | lti_vested | Chief Risk Officer | 426532.06 | Fail (hard) | CORE-02: 426532.06 not in the quote; CORE-03: quote not in the source text |
 | erste-group-bank-ag | lti_vested | Chief Platform Officer / Chief | 312811.9 | Fail (hard) | CORE-02: 312811.9 not in the quote; CORE-03: quote not in the source text |
 | erste-group-bank-ag | lti_vested | Ehemalige Vorstandsmitglieder | 3066144.73 | Fail (hard) | CORE-02: 3066144.73 not in the quote; CORE-03: quote not in the source text |
-| erste-group-bank-ag | other_names |  | Erste oesterreichische Spar-Ca | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| erste-group-bank-ag | staff_by_country |  | Austria: 20111; Czechia: 10097 | Fail | CORE-04: no period_end; NUM-08: adds up to 49,024 vs 46,000 (6.6% apart) |
 | erste-group-bank-ag | sti_max | Vorsitzender des Vorstands / C | 100 | Fail (hard) | COD-01: unit '' is not a target form |
 | erste-group-bank-ag | sti_max | Chief Corporates and Markets O | 100 | Fail (hard) | COD-01: unit '' is not a target form |
 | erste-group-bank-ag | sti_max | Chief Financial Officer | 100 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -1541,20 +1494,21 @@ Pay fields, over 3411 executive roles:
 | eurobank-s-a | sti_paid | CEO | 1230000 | Fail (hard) | CORE-03: quote not in the source text; NUM-11: paid 205% of base, maximum 175% |
 | eurobank-s-a | sti_paid | Deputy CEO Group Chief Operati | 950000 | Fail (hard) | CORE-03: quote not in the source text; NUM-11: paid 192% of base, maximum 175% |
 | eurobank-s-a | sti_paid | Deputy CEO Head of Corporate & | 950000 | Fail (hard) | CORE-03: quote not in the source text; NUM-11: paid 190% of base, maximum 175% |
-| eurobank-s-a | sub_sector |  | The Bank along with its subsid | Fail (hard) | CORE-03: quote not in the source text |
+| eurobank-s-a | sub_sector |  | The Bank along with its subsid | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | eurocommercial | revenue_by_segment |  | Belgium: 28385; France: 49862; | Fail | CORE-04: no period_end; NUM-08: adds up to 241,864,000 vs 274,219,000 (11.8% apart) |
 | eurogroup-laminations | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
-| euronext-athens-holding-s-a | revenue_by_segment |  | Listing: 5.7; Trading: 8.6; Po | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end; NUM-08: adds up to 47,000,000 vs 82,855,000 (43.3% apart) |
+| euronext-athens-holding-s-a | controlling_owner_name |  | EURONEXT NV | Fail (hard) | CORE-02: not in the quote: nv |
+| euronext-athens-holding-s-a | ebitda |  | 42213000 | Fail (hard) | CORE-02: 42213 not in the quote |
 | european-innovation-solutions-s-a | benefits |  | insurance coverage for medical | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | eurotech | lti_vested | Dirigenti strategici | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | eurotech | sti_paid | Amministratore Delegato (from  | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | eurotelesites-ag | revenue_by_country |  | Austria: 164807; Bulgaria: 325 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | eurotelesites-ag | revenue_by_segment |  | Austria: 164807; Bulgaria: 325 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| everest-global-plc | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
-| everest-global-plc | controlling_owner_name |  | Golden Nice International Grou | Fail (hard) | CORE-03: quote not in the source text |
-| everest-global-plc | largest_holders |  | Golden Nice International Grou | Fail (hard) | CORE-03: quote not in the source text |
-| everest-global-plc | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
-| everest-global-plc | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
+| everest-global-plc | controlling_owner |  | corporate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| everest-global-plc | controlling_owner_name |  | Golden Nice International Grou | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| everest-global-plc | largest_holders |  | Golden Nice International Grou | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| everest-global-plc | ownership_type |  | subsidiary | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| everest-global-plc | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | evn-ag-90cea5f3 | listing_date |  | 1989 und 1990 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | evn-ag-90cea5f3 | other_names |  | NIOGAS Niederösterreichische G | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | evn-ag-90cea5f3 | share_price |  | 28.8 | Fail (hard) | CORE-02: 28.8 not in the quote |
@@ -1571,7 +1525,9 @@ Pay fields, over 3411 executive roles:
 | evonext-holdings-sa-be1893c4 | total_remuneration | CEO | 487500 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | evonext-holdings-sa-be1893c4 | total_remuneration | Other members of Group Managem | 585000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | evotec-se-0d298d1f | staff_by_country |  | FRANCE: 874; GERMANY: 1143; IT | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start); NUM-08: adds up to 4,553 vs 3,682 (23.7% apart) |
+| evs | ebitda |  | 43342000 | Fail (hard) | CORE-02: 43.342 not in the quote |
 | exor-nv | lti_max | Executive Directors | 300 | Fail (hard) | CORE-02: 300 not in the quote |
+| exor-nv | other_names |  | IFI; IFIL | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | facc-ag-5f4b658e | headcount |  | 4050 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | facc-ag-5f4b658e | revenue_by_country |  | Germany: 354938; USA: 149717;  | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | facc-ag-5f4b658e | revenue_by_segment |  | Aerostructures: 345100; Engine | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1582,7 +1538,7 @@ Pay fields, over 3411 executive roles:
 | fagron | pension_contribution | Other members of Executive Lea | 22517 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | fagron | sti_paid | Other members of Executive Lea | 2432078 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | fair-value-reit-ag-cef1dc63 | exchange |  | Frankfurt Stock Exchange | Fail (hard) | CORE-02: not in the quote: stock exchange |
-| fair-value-reit-ag-cef1dc63 | sub_sector |  | Immobilienbestandshalter mit F | Fail (hard) | CORE-03: quote not in the source text |
+| fair-value-reit-ag-cef1dc63 | sub_sector |  | Immobilienbestandshalter mit F | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | fairview-international-plc-ae11bf81 | pension_type |  | nil | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | fastighetsbolag-emilshus-pref | aggregate_headcount | Övriga ledande befattningshava | 5 | Fail (hard) | CORE-03: quote not in the source text |
 | fastighetsbolag-emilshus-pref | benefits |  | other benefits | Fail (hard) | CORE-03: quote not in the source text |
@@ -1594,7 +1550,7 @@ Pay fields, over 3411 executive roles:
 | fastpartner-d | sti_max | Other Executive Management Tea | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | fastpartner-d | sti_max | Other members of the Executive | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | fdm-group-holdings-plc-5f964aeb | total_remuneration | Directors | 2108000 | Fail (hard) | XF-01: parts add up to 2,289,000, more than the stated 2,108,000; XF-02: parts add up to 2,289,000, stated 2,108,000 |
-| ferretti | sub_sector |  | The Group designs, produces an | Fail (hard) | CORE-03: quote not in the source text |
+| ferretti | sub_sector |  | The Group designs, produces an | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ferrexpo-plc-5653b4e7 | controlling_owner_name |  | Kostiantyn Zhevago | Fail (hard) | CORE-02: not in the quote: kostiantyn zhevago |
 | ferrexpo-plc-5653b4e7 | revenue |  | 787324000 | Fail (hard) | CORE-02: 787324 not in the quote; CORE-04: no period_end |
 | ferrexpo-plc-5653b4e7 | revenue_by_country |  | Europe, including Turkey: 3547 | Fail | NUM-08: adds up to 1,460,235,000 vs 787,324,000 (85.5% apart) |
@@ -1608,15 +1564,14 @@ Pay fields, over 3411 executive roles:
 | fila | ebitda |  | 93259000 | Fail (hard) | CORE-02: 93.259 not in the quote |
 | fila | revenue_by_country |  | Europe: 293841; North America: | Fail | CORE-04: no period_end; NUM-08: adds up to 928,500,000 vs 572,213,000 (62.3% apart) |
 | finecobank | share_price |  | 15.79 | Fail (hard) | CORE-02: 15.79 not in the quote |
-| first-class-metals-plc-ae225da0 | revenue_by_segment |  | Kounrad: 129734; Sasa: 100126 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| first-tin-plc-9086dd77 | headcount |  | 24 | Fail (hard) | CORE-02: 24 not in the quote |
-| fisher-james-sons-plc-1d273817 | headcount |  | 1947 | Fail (hard) | CORE-03: quote not in the source text |
+| first-tin-plc-9086dd77 | total_assets |  | 45589013 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| fisher-james-sons-plc-1d273817 | headcount |  | 1947 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | fisher-james-sons-plc-1d273817 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | fisher-james-sons-plc-1d273817 | total_remuneration | CEO | 1426000 | Fail (hard) | XF-01: parts add up to 1,694,000, more than the stated 1,426,000; XF-02: parts add up to 1,694,000, stated 1,426,000 |
 | fisher-james-sons-plc-1d273817 | total_remuneration | CFO | 886000 | Fail (hard) | XF-01: parts add up to 993,000, more than the stated 886,000; XF-02: parts add up to 993,000, stated 886,000 |
 | flexdeal-simfe-s-a | total_remuneration | Presidente do Conselho de Admi | 177236 | Fail (hard) | XF-01: parts add up to 201,986, more than the stated 177,236; XF-02: parts add up to 201,986, stated 177,236 |
 | flexdeal-simfe-s-a | total_remuneration | Administradora Executiva | 157847 | Fail (hard) | XF-01: parts add up to 180,122, more than the stated 157,847; XF-02: parts add up to 180,122, stated 157,847 |
-| flexopack-societe-anonyme-commercial-and-industrial-plastics-company | ebitda |  | 25861000 | Fail (hard) | NUM-01: unit 'Ευρώ' is not ISO 4217 |
+| flexopack-societe-anonyme-commercial-and-industrial-plastics-company | ebitda |  | 25861000 | Fail (hard) | CORE-02: 25.861 not in the quote |
 | flexopack-societe-anonyme-commercial-and-industrial-plastics-company | lti_target | Αντιπρόεδρος ΔΣ εκτελεστικό μέ | 10000 | Fail (hard) | CORE-03: quote not in the source text |
 | flexopack-societe-anonyme-commercial-and-industrial-plastics-company | lti_target | Διευθύνων Σύμβουλος (Σταμάτιος | 10000 | Fail (hard) | CORE-03: quote not in the source text |
 | flexopack-societe-anonyme-commercial-and-industrial-plastics-company | lti_target | Εκτελεστικό Μέλος ΔΣ (Ασημίνα  | 10000 | Fail (hard) | CORE-03: quote not in the source text |
@@ -1625,9 +1580,9 @@ Pay fields, over 3411 executive roles:
 | floridienne | ebitda |  | 109977000 | Fail (hard) | CORE-02: 109.977 not in the quote |
 | floridienne | revenue_by_segment |  | Life Sciences: 538.3; Food: 15 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | floridienne | role_disclosure | CEO | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| flughafen-wien-ag | exchange_segment |  | Kassamarkt | Fail (hard) | CORE-03: quote not in the source text |
-| flughafen-wien-ag | pension_contribution | Key employees | 40000 | Fail (hard) | CORE-03: quote not in the source text |
-| flughafen-wien-ag | revenue_by_country |  | Austria: 971981.6; Malta: 1569 | Fail (hard) | CORE-03: quote on page 103, link says page 102 |
+| flughafen-wien-ag | exchange_segment |  | Kassamarkt | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| flughafen-wien-ag | pension_contribution | Key employees | 40000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| flughafen-wien-ag | revenue_by_country |  | Austria: 971981.6; Malta: 1569 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | flughafen-wien-ag | sub_sector |  | The FWAG Group generates reven | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | flughafen-wien-ag | total_remuneration | Management Board | 2514400 | Fail (hard) | XF-01: parts add up to 2,684,000, more than the stated 2,514,400; XF-02: parts add up to 2,684,000, stated 2,514,400 |
 | fluxys-belgium-d | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
@@ -1638,7 +1593,9 @@ Pay fields, over 3411 executive roles:
 | fnm | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | fnm | sti_target | Dirigente | 40 | Fail (hard) | CORE-03: quote not in the source text |
 | forfarmers | lti_target | COO | 52.5 | Fail (hard) | CORE-02: 52.5 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
-| fortec-elektro-b45e5cd6 | controlling_owner_name |  | JotWe GmbH and FloJulCosMAr Gm | Fail (hard) | CORE-02: not in the quote: and |
+| fortec-elektro-b45e5cd6 | controlling_owner_name |  | JotWe GmbH and FloJulCosMar Gm | Fail (hard) | CORE-02: not in the quote: and |
+| fortec-elektro-b45e5cd6 | largest_holders |  | JotWe GmbH and FloJulCosMar Gm | Fail (hard) | CORE-03: quote not in the source text |
+| fortec-elektro-b45e5cd6 | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
 | fourlis-holdings-s-a | lti_max | Chairman, Executive Member | 5 | Fail (hard) | COD-01: unit '' is not a target form |
 | fourlis-holdings-s-a | lti_max | Vice-Chairman, Executive Membe | 5 | Fail (hard) | COD-01: unit '' is not a target form |
 | fourlis-holdings-s-a | lti_max | Chief Executive Officer (until | 5 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -1650,13 +1607,13 @@ Pay fields, over 3411 executive roles:
 | foxtons-group-plc-1852b951 | sti_paid | CEO | 87800 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | foxtons-group-plc-1852b951 | sti_paid | CFO | 45900 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | framery-group | role_disclosure | Other members of the Managemen | aggregate | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | base_salary | Chief Operating Officer | 250000 | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | benefits_value | Chief Operating Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | pension_contribution | Chief Operating Officer | 1000 | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | role_disclosure | Chief Operating Officer | individual | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | sti_paid | Chief Operating Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| frasers-group-plc-6a13d052 | total_remuneration | Chief Operating Officer | 251000 | Fail (hard) | CORE-03: quote not in the source text |
+| frasers-group-plc-6a13d052 | base_salary | Chief Operating Officer | 250000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | benefits_value | Chief Operating Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | pension_contribution | Chief Operating Officer | 1000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | role_disclosure | Chief Operating Officer | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | sti_paid | Chief Operating Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| frasers-group-plc-6a13d052 | total_remuneration | Chief Operating Officer | 251000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | fresenius-medical-care-ag-241c7b04 | revenue_by_segment |  | Care Delivery: 13736272; Value | Fail | NUM-08: adds up to 21,459,832,000 vs 19,627,602,000 (9.3% apart) |
 | fresenius-medical-care-ag-241c7b04 | website |  | freseniusmedicalcare.com | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | frigoglass-s-a-i-c | headcount |  | 222 | Fail (hard) | CORE-03: quote not in the source text |
@@ -1664,18 +1621,26 @@ Pay fields, over 3411 executive roles:
 | frigoglass-s-a-i-c | revenue_by_segment |  | Εξοπλισμός: 2635; Τεχνικές υπη | Fail (hard) | CORE-03: quote not in the source text |
 | fuchs-se-4990a338 | shareholding_requirement |  | Executive Board members must i | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | funding-circle-holdings-plc-5c033007 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| futebol-clube-do-porto-futebol-sad | benefits |  | seguro de saúde, telemóvel e v | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| futebol-clube-do-porto-futebol-sad | exchange_segment |  | Regulated Market | Fail (hard) | CORE-02: not in the quote: regulated market |
-| futebol-clube-do-porto-futebol-sad | role_disclosure | Administrador (Carlos Nuno Gom | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| futebol-clube-do-porto-futebol-sad | benefits |  | seguro de saúde, telemóvel e v | Fail (hard) | CORE-03: quote not in the source text |
+| futebol-clube-do-porto-futebol-sad | ebitda |  | 61844000 | Fail (hard) | CORE-02: 61844 not in the quote |
+| futebol-clube-do-porto-futebol-sad | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
+| futebol-clube-do-porto-futebol-sad | role_disclosure | Administrador (Carlos Nuno Gom | individual | Fail (hard) | CORE-03: quote not in the source text |
 | futebol-clube-do-porto-futebol-sad | sti_paid | Presidente da Comissão Executi | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | futebol-clube-do-porto-futebol-sad | sti_paid | Administrador (José Pedro Fari | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | futebol-clube-do-porto-futebol-sad | sti_paid | Administrador (Carlos Nuno Gom | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | futebol-clube-do-porto-futebol-sad | sti_paid | Administrador (Ana Teresa Cunh | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | futebol-clube-do-porto-futebol-sad | sti_paid | Administrador (Maria do Rosári | 0 | Fail (hard) | CORE-02: 0 not in the quote |
-| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (José Pedro Fari | 350000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Carlos Nuno Gom | 80500 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Ana Teresa Cunh | 28000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Maria do Rosári | 28000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (José Pedro Fari | 350000 | Fail (hard) | CORE-03: quote not in the source text |
+| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Carlos Nuno Gom | 80500 | Fail (hard) | CORE-03: quote not in the source text |
+| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Ana Teresa Cunh | 28000 | Fail (hard) | CORE-03: quote not in the source text |
+| futebol-clube-do-porto-futebol-sad | total_remuneration | Administrador (Maria do Rosári | 28000 | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | controlling_owner_name |  | Marcegaglia Investments S.r.l. | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | largest_holders |  | Marcegaglia Investments S.r.l. | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
+| gabetti-property-solutions | revenue |  | 300000000 | Fail (hard) | CORE-01: PDF link without #page=; CORE-02: no quote in the note; CORE-04: no period_end |
+| gabetti-property-solutions | total_assets |  | 190000000 | Fail (hard) | CORE-01: PDF link without #page=; CORE-02: no quote in the note; CORE-04: no period_end |
 | galderma-group-ag-8c1dbf8c | shareholding_requirement |  | CEO: 300% of annual base salar | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | galliford-try-holdings-plc-46fc9d1a | sti_target | Chief Executive | 60 | Fail (hard) | CORE-02: 60 not in the quote |
 | galliford-try-holdings-plc-46fc9d1a | sti_target | Chief Financial Officer | 50 | Fail (hard) | CORE-02: 50 not in the quote |
@@ -1688,37 +1653,37 @@ Pay fields, over 3411 executive roles:
 | games-workshop-group-plc-0f667d1d | shareholding_requirement |  | executive directors are requir | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gamma-communications-plc-4deb67ef | benefits |  | participation in the Group’s l | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | garofalo-health-care | listing_date |  | November 9, 2018 | Fail (hard) | COD-06: not a year, a year and month, or a date |
+| gbl | staff_by_segment |  | GBL: 83; Imerys: 12392; Affide | Fail | CORE-04: no period_end |
 | gek-terna-s-a | benefits_value | Chairman and Chief Executive O | 29547 | Fail (hard) | CORE-02: 29547 not in the quote |
 | gek-terna-s-a | benefits_value | Executive Director, Executive  | 9583 | Fail (hard) | CORE-02: 9583 not in the quote |
 | gek-terna-s-a | benefits_value | Executive BoD Member | 10320 | Fail (hard) | CORE-02: 10320 not in the quote |
 | gek-terna-s-a | sub_sector |  | The main activity of the Compa | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gek-terna-s-a | total_remuneration | Chairman and Chief Executive O | 700000 | Fail (hard) | XF-01: parts add up to 729,547, more than the stated 700,000; XF-02: parts add up to 729,547, stated 700,000 |
 | gek-terna-s-a | total_remuneration | Executive BoD Member | 511620 | Fail (hard) | XF-01: parts add up to 521,940, more than the stated 511,620; XF-02: parts add up to 521,940, stated 511,620 |
-| gem-resources-plc-cf7e06ac | shares_outstanding |  | 620000000 | Fail (hard) | CORE-02: 620000000 not in the quote |
-| gem-resources-plc-cf7e06ac | staff_by_country |  | UK: 1; South Africa: 22; Austr | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 25 vs 31 (19.4% apart) |
+| gem-resources-plc-cf7e06ac | ebitda |  | -899000 | Fail (hard) | CORE-02: -899 not in the quote |
+| gem-resources-plc-cf7e06ac | staff_by_country |  | UK: 1; South Africa: 22; Austr | Fail (hard) | CORE-03: quote not in the source text |
+| general-commercial-industrial-s-a | reporting_currency |  | EUR | Fail (hard) | CORE-03: quote not in the source text |
 | general-de-alquiler-de-maquinaria-s-a | fte |  | 1946 | Fail (hard) | CORE-02: 1946 not in the quote |
 | general-de-alquiler-de-maquinaria-s-a | share_price |  | 1.385 | Fail (hard) | CORE-02: 1.385 not in the quote; CORE-04: no period_end |
 | genflow-biosciences-plc-e8a62139 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| gens-aurea | staff_by_country |  | Italia: 568; Spagna: 283; Port | Fail (hard) | CORE-03: quote not in the source text |
 | georgia-capital-plc-298a1d16 | benefits |  | life insurance; health insuran | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | georgia-capital-plc-298a1d16 | sti_paid | Executive Director | 7960000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | georgina-energy-plc-7639c631 | share_price |  | 0.083 | Fail (hard) | CORE-03: quote not in the source text |
 | gerresheimer-ag-25295c16 | sti_paid | Member of the Board (since Nov | 4000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gerresheimer-ag-25295c16 | sti_paid | Chief Financial Officer (since | 11000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| gimv | aggregate_headcount | Other members of the executive | 7 | Fail (hard) | CORE-03: quote not in the source text |
+| gimv | aggregate_headcount | Other members of the executive | 7 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gimv | lti_max | CEO | 14 | Fail (hard) | COD-01: unit '' is not a target form |
 | gimv | lti_max | Other members of the executive | 14 | Fail (hard) | COD-01: unit '' is not a target form |
 | gimv | lti_target | CEO | 5 | Fail (hard) | COD-01: unit '' is not a target form |
 | gimv | lti_target | Other members of the executive | 5 | Fail (hard) | COD-01: unit '' is not a target form |
 | gimv | lti_vested | Other members of the executive | 2383203 | Fail (hard) | CORE-02: 2383203 not in the quote |
 | gimv | total_remuneration | Other members of the executive | 5617060 | Fail (hard) | XF-01: parts add up to 6,001,663, more than the stated 5,617,060; XF-02: parts add up to 6,001,663, stated 5,617,060 |
-| gpi | revenue |  | 500000000 | Fail (hard) | CORE-03: quote not in the source text |
+| gpi | revenue |  | 500000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gpi | revenue_by_country |  | Italy: 353.9; Abroad: 79.5 | Fail | CORE-04: no period_end; NUM-08: adds up to 433,400,000 vs 500,000,000 (13.3% apart) |
 | gpi | revenue_by_segment |  | Software: 227.4; Care: 163.8;  | Fail | CORE-04: no period_end; NUM-08: adds up to 433,400,000 vs 500,000,000 (13.3% apart) |
-| gpi | total_assets |  | 1000000000 | Fail (hard) | CORE-03: quote not in the source text |
+| gpi | total_assets |  | 1000000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | gr-sarantis-s-a | listing_date |  | 1994 | Fail (hard) | CORE-02: not in the quote: 1994 |
 | grafton-group-plc-79b8acde | listing_date |  | 2013 | Fail (hard) | CORE-02: not in the quote: 2013 |
-| graubundner-kantonalbank-746931b2 | staff_by_country |  | Graubünden: 1072; Other canton | Fail (hard) | CORE-03: quote not in the source text |
 | great-southern-copper-plc-d619eabd | largest_holders |  | Foreign Dimensions Pty Limited | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | great-southern-copper-plc-d619eabd | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | green-earth-group | aggregate_headcount | Key management personnel | 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1737,7 +1702,8 @@ Pay fields, over 3411 executive roles:
 | grifols-s-a | sti_paid | Co-Chief Executive Officer (Vi | 183000 | Fail (hard) | CORE-01: PDF link without #page= |
 | grifols-s-a | total_remuneration | Co-Chief Executive Officer (Ra | 1276000 | Fail (hard) | CORE-01: PDF link without #page= |
 | grifols-s-a | total_remuneration | Co-Chief Executive Officer (Vi | 1212000 | Fail (hard) | CORE-01: PDF link without #page= |
-| grupo-media-capital-sgps-s-a | revenue_by_segment |  | Televisão, Digital e Entreteni | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 214,356,123 vs 259,191 (82602.0% apart) |
+| grupo-media-capital-sgps-s-a | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
+| grupo-media-capital-sgps-s-a | fte |  | 1139 | Fail (hard) | CORE-03: quote not in the source text |
 | gsk-plc-669dcd41 | lti_target | Outgoing CEO (until 31 Decembe | 725 | Fail (hard) | CORE-02: 725 not in the quote |
 | gulf-marine-services-plc-f393af40 | accounting_basis |  | UK Law, UK adopted internation | Fail (hard) | CORE-03: quote not in the source text |
 | gulf-marine-services-plc-f393af40 | benefits |  | fixed cash and reimbursable al | Fail (hard) | CORE-03: quote not in the source text |
@@ -1747,20 +1713,18 @@ Pay fields, over 3411 executive roles:
 | haidemenos-integrated-printing-services-s-a | total_remuneration | Board of Directors | 274964 | Fail (hard) | XF-01: parts add up to 316,559, more than the stated 274,964; XF-02: parts add up to 316,559, stated 274,964 |
 | haleon-plc-fbfe0678 | exchange |  | London Stock Exchange (LSE); N | Fail (hard) | COD-01: 'London Stock Exchange (LSE); New York Stock Exchange (NYSE)' matches no ISO 10383 exchange |
 | haleon-plc-fbfe0678 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| hamak-gold-limited-68536373 | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
-| hamak-gold-limited-68536373 | fte |  | 6 | Fail (hard) | CORE-03: quote not in the source text |
-| hamak-gold-limited-68536373 | headcount |  | 6 | Fail (hard) | CORE-03: quote not in the source text |
-| hamak-gold-limited-68536373 | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
+| hamak-gold-limited-68536373 | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hamak-gold-limited-68536373 | fte |  | 6 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hamak-gold-limited-68536373 | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hamborner-reit-ag-cb84ee44 | listing_date |  | 1954 | Fail (hard) | CORE-02: not in the quote: 1954 |
 | hansard-global-plc-f13a5b81 | headcount |  | 175 | Fail (hard) | CORE-03: quote not in the source text |
 | hansard-global-plc-f13a5b81 | lti_max | Group Chief Financial Officer  | 25 | Fail (hard) | CORE-02: 25 not in the quote |
 | hansard-global-plc-f13a5b81 | staff_by_country |  | Isle of Man: 145; Republic of  | Fail (hard) | CORE-03: quote not in the source text |
 | harbour-energy-plc-7a9017f1 | lti_max | CFO | 320 | Fail (hard) | CORE-02: 320 not in the quote |
 | harbour-energy-plc-7a9017f1 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| harena-rare-earths-plc-229c562b | fte |  | 5 | Fail (hard) | CORE-03: quote not in the source text |
-| harena-rare-earths-plc-229c562b | headcount |  | 5 | Fail (hard) | CORE-03: quote not in the source text |
-| harena-rare-earths-plc-229c562b | largest_holders |  | Vidacos Nominees Limited 28.91 | Fail (hard) | CORE-03: quote not in the source text |
-| harena-rare-earths-plc-229c562b | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
+| harena-rare-earths-plc-229c562b | fte |  | 5 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| harena-rare-earths-plc-229c562b | largest_holders |  | Vidacos Nominees Limited 28.91 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| harena-rare-earths-plc-229c562b | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | harworth-group-plc-7d3f06a0 | benefits_value | CFO | 17977 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | harworth-group-plc-7d3f06a0 | lti_vested | CFO | 199357 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | harworth-group-plc-7d3f06a0 | pension_contribution | CFO | 35203 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1786,6 +1750,11 @@ Pay fields, over 3411 executive roles:
 | hawesko-holding-se-bd2e62b7 | role_disclosure | Mitglied | individual | Fail (hard) | CORE-03: quote not in the source text |
 | hawesko-holding-se-bd2e62b7 | role_disclosure | Mitglied (seit 01.10.2025) | individual | Fail (hard) | CORE-03: quote not in the source text |
 | hawesko-holding-se-bd2e62b7 | role_disclosure | Mitglied (bis 09.10.2025) | individual | Fail (hard) | CORE-03: quote not in the source text |
+| hawick-data-nv | controlling_owner |  | corporate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hawick-data-nv | controlling_owner_name |  | Value8 NV | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hawick-data-nv | largest_holders |  | Value8 NV 55%; P.P.F. de Vries | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-07: holdings add up to 105% |
+| hawick-data-nv | ownership_type |  | subsidiary | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hawick-data-nv | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hawick-data-nv | pension_contribution | CEO | 18000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hawick-data-nv | sti_paid | CEO | 19000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hawick-data-nv | total_remuneration | CEO | 203000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1819,6 +1788,7 @@ Pay fields, over 3411 executive roles:
 | heidelberg-materials-ag-20cc4657 | total_remuneration | Member of the Managing Board ( | 3506000 | Fail (hard) | XF-01: parts add up to 3,815,000, more than the stated 3,506,000; XF-02: parts add up to 3,815,000, stated 3,506,000 |
 | heidelberg-materials-ag-20cc4657 | total_remuneration | Member of the Managing Board ( | 4206000 | Fail (hard) | XF-01: parts add up to 4,426,000, more than the stated 4,206,000; XF-02: parts add up to 4,426,000, stated 4,206,000 |
 | heidelberg-materials-ag-20cc4657 | total_remuneration | Member of the Managing Board ( | 4388000 | Fail (hard) | XF-01: parts add up to 4,616,000, more than the stated 4,388,000; XF-02: parts add up to 4,616,000, stated 4,388,000 |
+| heineken-holding | sub_sector |  | Heineken Holding N.V. acts as  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | helical-plc-cefce900 | lti_vested | Chief Executive | 24000 | Fail (hard) | CORE-02: 24 not in the quote |
 | helical-plc-cefce900 | lti_vested | Chief Financial Officer | 101000 | Fail (hard) | CORE-02: 101 not in the quote |
 | helical-plc-cefce900 | shareholding_requirement |  | Matthew Bonning-Snook: 500% of | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1841,17 +1811,12 @@ Pay fields, over 3411 executive roles:
 | helvetia-baloise-holding-ag-784ff8e8 | sti_paid | Group CEO (Michael Müller) | 357600 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | helvetia-baloise-holding-ag-784ff8e8 | total_remuneration | Group CEO (Michael Müller) | 1819100 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hemogenyx-pharmaceuticals-plc-ff627795 | fte |  | 16 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| hemogenyx-pharmaceuticals-plc-ff627795 | headcount |  | 16 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hemogenyx-pharmaceuticals-plc-ff627795 | staff_by_segment |  | Research & development: 14; Ad | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| hermana-holding | fte |  | 0 | Fail | CORE-05: period_end '2025-04' is not a date; NUM-04: 0 outside 0.5..5e+06 |
 | hiag-immobilien-holding-ag-3a28978d | listing_date |  | 2014-05 | Fail (hard) | CORE-03: quote not in the source text |
 | hiag-immobilien-holding-ag-3a28978d | revenue |  | 77355000 | Fail (hard) | CORE-03: quote not in the source text |
 | hiag-immobilien-holding-ag-3a28978d | revenue_by_country |  | Switzerland: 166.6 | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 166,600,000 vs 77,355,000 (115.4% apart) |
 | hiag-immobilien-holding-ag-3a28978d | sti_max | CEO | 300000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hiag-immobilien-holding-ag-3a28978d | sti_max | Other members of the Executive | 220000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| hidong-estate-plc-cc203b38 | ebitda |  | 45144 | Fail (hard) | NUM-01: unit 'RM' is not ISO 4217 |
-| hidong-estate-plc-cc203b38 | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
-| hidong-estate-plc-cc203b38 | revenue |  | 417731 | Fail (hard) | NUM-01: unit 'RM' is not ISO 4217 |
 | hidong-estate-plc-cc203b38 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | hill-smith-plc-f6cb355e | sti_target | Chief Executive Officer | 75 | Fail (hard) | CORE-02: 75 not in the quote |
 | hill-smith-plc-f6cb355e | sti_target | Chief Financial Officer | 62.5 | Fail (hard) | CORE-02: 62.5 not in the quote |
@@ -1892,15 +1857,16 @@ Pay fields, over 3411 executive roles:
 | holland-colours | sti_max | CTO | 45 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | home-invest-be | headcount |  | 48 | Fail (hard) | CORE-02: 48 not in the quote |
 | hongkong-land-holdings-ld-a80908bb | benefits |  | enhanced maternity, paternity  | Fail (hard) | CORE-03: quote not in the source text |
-| hongkong-land-holdings-ld-a80908bb | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
-| hongkong-land-holdings-ld-a80908bb | controlling_owner_name |  | Jardine Matheson Holdings Limi | Fail (hard) | CORE-02: not in the quote: holdings; CORE-03: quote not in the source text |
-| hongkong-land-holdings-ld-a80908bb | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
-| hongkong-land-holdings-ld-a80908bb | total_assets |  | 40057400000 | Fail (hard) | CORE-03: quote not in the source text |
+| hongkong-land-holdings-ld-a80908bb | controlling_owner |  | corporate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hongkong-land-holdings-ld-a80908bb | controlling_owner_name |  | Jardine Matheson Holdings Limi | Fail (hard) | CORE-02: not in the quote: holdings; CORE-03: source not cached; the run itself did not find the quote |
+| hongkong-land-holdings-ld-a80908bb | ownership_type |  | subsidiary | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| hongkong-land-holdings-ld-a80908bb | total_assets |  | 40057400000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | hostelworld-group-plc-162ea308 | listing_date |  | 2015 | Fail (hard) | CORE-02: not in the quote: 2015 |
 | hsbc-holdings-plc-4c10f5ba | lti_target | Group CEO (from 2 September 20 | 300 | Fail (hard) | CORE-02: 300 not in the quote |
 | hsbc-holdings-plc-4c10f5ba | lti_target | Group CFO (from 1 January 2025 | 300 | Fail (hard) | CORE-02: 300 not in the quote |
 | hsbc-holdings-plc-4c10f5ba | lti_target | Five highest paid employees | 300 | Fail (hard) | CORE-02: 300 not in the quote |
 | hsbc-holdings-plc-4c10f5ba | lti_target | Senior management | 300 | Fail (hard) | CORE-02: 300 not in the quote |
+| hsbc-holdings-plc-4c10f5ba | staff_by_country |  | India: 47423; UK: 32294; Hong  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 105,356 vs 208,720 (49.5% apart) |
 | hsbc-holdings-plc-4c10f5ba | sti_target | Group CEO (from 2 September 20 | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | hsbc-holdings-plc-4c10f5ba | sti_target | Group CFO (from 1 January 2025 | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | hsbc-holdings-plc-4c10f5ba | sti_target | Five highest paid employees | 150 | Fail (hard) | CORE-02: 150 not in the quote |
@@ -1917,14 +1883,14 @@ Pay fields, over 3411 executive roles:
 | i-grandi-viaggi | controlling_owner_name |  | Monforte & C. S.r.l. | Fail (hard) | CORE-02: not in the quote: monforte c |
 | i-grandi-viaggi | role_disclosure | Presidente | individual | Fail (hard) | CORE-03: quote not in the source text |
 | i-grandi-viaggi | total_remuneration | Vice Presidente | 115000 | Fail (hard) | XF-01: parts add up to 214,325, more than the stated 115,000; XF-02: parts add up to 214,325, stated 115,000 |
-| iba | base_salary | CFO | 198977 | Fail (hard) | CORE-03: quote not in the source text |
+| iba | base_salary | CFO | 198977 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | iba | controlling_owner_name |  | Sustainable Anchorage SRL | Fail (hard) | CORE-02: not in the quote: srl |
 | iberdrola-s-a | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | iberdrola-s-a | total_remuneration | Consejero delegado (desde 24 d | 1452000 | Fail (hard) | XF-01: parts add up to 1,526,000, more than the stated 1,452,000; XF-02: parts add up to 1,526,000, stated 1,452,000 |
-| ibersol-s-g-p-s-s-a | controlling_owner_name |  | ATPS – Sociedade Gestora de Pa | Fail (hard) | CORE-02: not in the quote: gestora participa sociais |
+| ibersol-s-g-p-s-s-a | revenue_by_country |  | Portugal: 271729629; Angola: 1 | Fail (hard) | CORE-03: quote not in the source text |
 | ibstock-plc-81ff3340 | pension_contribution | CFO (until 10 October 2025) | 29453 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ibstock-plc-81ff3340 | total_remuneration | CFO (until 10 October 2025) | 325515 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| icfg-limited-cfbafea2 | revenue_by_segment |  | Microfinance: 99775; Other bus | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 107,599,000 vs 87,722,000 (22.7% apart) |
+| icfg-limited-cfbafea2 | revenue_by_segment |  | Microfinance: 99775; Other bus | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 107,599,000 vs 72,364,000 (48.7% apart) |
 | icg-plc-b82eb2fc | revenue_by_country |  | Europe (including UK): 765.2;  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | icg-plc-b82eb2fc | revenue_by_segment |  | FMC: 900; IC: 96 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ideal-holdings-s-a | staff_by_country |  | Ελλάδα: 2427; Κύπρος: 16; Βουλ | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -1941,8 +1907,7 @@ Pay fields, over 3411 executive roles:
 | iforex-financial-trading-holdings-ltd-74e42f45 | sti_paid | Chief Financial Officer | 0 | Fail (hard) | NUM-01: unit 'NIS' is not ISO 4217 |
 | iforex-financial-trading-holdings-ltd-74e42f45 | total_remuneration | Chief Executive Officer | 840000 | Fail (hard) | NUM-01: unit 'NIS' is not ISO 4217 |
 | iforex-financial-trading-holdings-ltd-74e42f45 | total_remuneration | Chief Financial Officer | 570660 | Fail (hard) | NUM-01: unit 'NIS' is not ISO 4217 |
-| igd-immobiliare-grande-distribuzione-siiq | headcount |  | 199 | Fail (hard) | CORE-02: 199 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
-| igd-immobiliare-grande-distribuzione-siiq | staff_by_country |  | Italy: 169; Romania: 30 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| igd-immobiliare-grande-distribuzione-siiq | staff_by_country |  | Italy: 146; Romania: 23 | Fail (hard) | CORE-03: quote not in the source text |
 | iktinos-hellas-s-a-greek-marble-industry-technical-and-touristic-company | headcount |  | 398 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | iktinos-hellas-s-a-greek-marble-industry-technical-and-touristic-company | revenue_by_country |  | Ευρωζώνη: 1893948; Λοιπές Ευρω | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ilkka-2 | base_salary | Toimitusjohtaja | 278869 | Fail (hard) | CORE-03: quote not in the source text |
@@ -1952,28 +1917,25 @@ Pay fields, over 3411 executive roles:
 | ilkka-2 | total_remuneration | Toimitusjohtaja | 312803 | Fail (hard) | CORE-03: quote not in the source text; XF-01: parts add up to 354,586, more than the stated 312,803; XF-02: parts add up to 354,586, stated 312,803 |
 | ilyda-sa | fiscal_year_end |  | 2025-12-31 | Fail (hard) | CORE-03: quote not in the source text |
 | imaging-biometrics-limited-3542bcb1 | total_assets |  | 1014125 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| imc-exploration-group-plc-91b5483e | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: market |
 | imcd | total_remuneration | Former CEO (until April 2025) | 2493000 | Fail (hard) | XF-01: parts add up to 2,623,000, more than the stated 2,493,000; XF-02: parts add up to 2,623,000, stated 2,493,000 |
 | imi-plc-cbc5827b | benefits_value | Chief Executive Officer | 37000 | Fail (hard) | CORE-02: 37 not in the quote |
 | imi-plc-cbc5827b | sti_target | Chief Executive Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | imi-plc-cbc5827b | sti_target | Executive Director (from 1 Aug | 75 | Fail (hard) | CORE-02: 75 not in the quote |
 | immo-moury | aggregate_headcount | Autres dirigeants | 3.5 | Fail (hard) | NUM-05: not a whole number |
 | immo-moury | controlling_owner |  | corporate | Fail (hard) | CORE-03: quote not in the source text |
-| immo-moury | controlling_owner_name |  | G4 Finance SRL | Fail (hard) | CORE-03: quote not in the source text |
-| immo-moury | largest_holders |  | G4 Finance SRL 99.99% | Fail (hard) | CORE-03: quote not in the source text |
+| immo-moury | controlling_owner_name |  | G4 FINANCE SRL | Fail (hard) | CORE-02: not in the quote: srl; CORE-03: quote not in the source text |
+| immo-moury | largest_holders |  | G4 FINANCE 50.01%; SARI DEVELO | Fail (hard) | CORE-03: quote not in the source text |
 | immo-moury | ownership_type |  | subsidiary | Fail (hard) | CORE-03: quote not in the source text |
 | immo-moury | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
-| immo-moury | ultimate_parent |  | Gilles-Olivier Moury | Fail (hard) | CORE-03: quote not in the source text |
 | impresa-sociedade-gestora-de-participacoes-sociais-s-a | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
-| impresa-sociedade-gestora-de-participacoes-sociais-s-a | sub_sector |  | produção e disseminação de con | Fail (hard) | CORE-03: quote not in the source text |
 | inchcape-plc-ea221c9f | sti_target | Group Chief Executive | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | inchcape-plc-ea221c9f | sti_target | Group Chief Financial Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | indra-sistemas-s-a | share_price |  | 9.837 | Fail (hard) | CORE-02: 9.837 not in the quote |
 | indra-sistemas-s-a | total_remuneration | Consejero Delegado | 1512000 | Fail (hard) | XF-01: parts add up to 1,937,000, more than the stated 1,512,000; XF-02: parts add up to 1,937,000, stated 1,512,000 |
 | industrie-de-nora | staff_by_country |  | America: 576; Stati Uniti: 452 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 4,162 vs 2,081 (100.0% apart) |
-| industrivarden-c | role_disclosure | CEO | individual | Fail (hard) | CORE-03: quote not in the source text |
-| industrivarden-c | role_disclosure | Deputy Chief Executive Officer | individual | Fail (hard) | CORE-03: quote not in the source text |
-| industrivarden-c | role_disclosure | Other members of Executive Man | aggregate | Fail (hard) | CORE-03: quote not in the source text |
+| industrivarden-c | role_disclosure | CEO | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| industrivarden-c | role_disclosure | Deputy Chief Executive Officer | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| industrivarden-c | role_disclosure | Other members of Executive Man | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | inficon-holding-ag-4220ed6f | base_salary | Other members of Group Managem | 365000 | Fail (hard) | CORE-02: 365 not in the quote |
 | inficon-holding-ag-4220ed6f | benefits_value | President and Chief Executive  | 244000 | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | inficon-holding-ag-4220ed6f | benefits_value | Other members of Group Managem | 172000 | Fail (hard) | CORE-02: 172 not in the quote |
@@ -1990,15 +1952,16 @@ Pay fields, over 3411 executive roles:
 | infomaniak-sa-87b05313 | sti_max | Executive Chairman | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | infomaniak-sa-87b05313 | sti_max | Group Management | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | infomaniak-sa-87b05313 | sti_max | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| init-innovation-3237f8ad | headcount |  | 463.64 | Fail (hard) | NUM-05: not a whole number |
 | inmobiliaria-del-sur-s-a | accounting_basis |  | IFRS | Fail (hard) | CORE-03: quote not in the source text |
 | inmocemento-s-a | fte |  | 1360 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | inmocemento-s-a | headcount |  | 1486 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | inmocemento-s-a | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | inmocemento-s-a | share_price |  | 3.59 | Fail (hard) | CORE-02: 3.59 not in the quote |
 | innovative-solutions-ecosystem-s-a | benefits_value | Presidente Dominical | 0 | Fail (hard) | CORE-02: 0 not in the quote |
-| intea-fastigheter-d | revenue_by_segment |  | Rättsväsende: 983; Högre utbil | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 1,779,000,000 vs 1,561,000,000 (14.0% apart) |
-| integrated-diagnostics-holdings-plc-b28b60df | revenue_by_country |  | Egypt: 6642; Sudan: 2.3; Jorda | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| innovative-solutions-ecosystem-s-a | controlling_owner_name |  | PATRICK CREAN | Fail (hard) | CORE-02: not in the quote: patrick |
+| innovative-solutions-ecosystem-s-a | largest_holders |  | PARAGON FINANCIAL INVESTMENTS  | Fail (hard) | NUM-07: holdings add up to 153.74% |
+| innovative-solutions-ecosystem-s-a | other_names |  | Service Point Solutions; SPS | Fail (hard) | CORE-02: not in the quote: service point solutions |
+| intea-fastigheter-d | revenue_by_segment |  | Rättsväsende: 983; Högre utbil | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 1,779,000,000 vs 1,561,000,000 (14.0% apart) |
 | intercontinental-hotels-group-plc-ca6a391f | listing_date |  | April 2003 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | intercos | base_salary | Presidente Esecutivo CdA | 1700000 | Fail (hard) | CORE-03: quote not in the source text |
 | intercos | total_remuneration | Presidente Esecutivo CdA | 1723142.45 | Fail (hard) | CORE-03: quote not in the source text |
@@ -2018,8 +1981,8 @@ Pay fields, over 3411 executive roles:
 | interpump-group | largest_holders |  | Leila Monpò e Sorelle S.A.p.A. | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | interpump-group | ownership_type |  | family_owned | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | interpump-group | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| intershop-holding-ag-6e9d3cef | benefits |  | benefits in kind | Fail (hard) | CORE-03: quote not in the source text |
-| interwood-xylemporia-a-t-e-n-e | shares_outstanding |  | 48834999 | Fail (hard) | CORE-03: quote not in the source text |
+| intershop-holding-ag-6e9d3cef | benefits |  | benefits in kind | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| interwood-xylemporia-a-t-e-n-e | shares_outstanding |  | 48834999 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | intica-systems-se-18005922 | sti_max | Vorsitzender des Vorstands | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | intica-systems-se-18005922 | sti_max | Mitglied des Vorstands (bis 30 | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | intracom-holdings-s-a | controlling_owner_name |  | Sokratis Kokkalis | Fail (hard) | CORE-02: not in the quote: sokratis |
@@ -2036,30 +1999,29 @@ Pay fields, over 3411 executive roles:
 | investacc-group-limited-a223f237 | revenue_by_segment |  | Pension administration and rel | Fail (hard) | CORE-03: quote not in the source text |
 | investec-plc-422fa59c | lti_max | Group Chief Executive | 50 | Fail (hard) | COD-01: unit '' is not a target form |
 | investec-plc-422fa59c | lti_target | Group Chief Executive | 35 | Fail (hard) | COD-01: unit '' is not a target form |
-| irce | staff_by_country |  | Europe: 437; America: 133; Asi | Fail (hard) | CORE-03: quote not in the source text |
+| irce | staff_by_country |  | Europe: 437; America: 133; Asi | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | iren | share_price |  | 2.556 | Fail (hard) | CORE-02: 2.556 not in the quote |
-| it-way | staff_by_segment |  | Bestway Healthcare: 7000; Unit | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 31,750 vs 50,000 (36.5% apart) |
 | italgas | share_price |  | 9.515 | Fail (hard) | CORE-02: 9.515 not in the quote |
 | italmobiliare | controlling_owner_name |  | Pesenti family | Fail (hard) | CORE-02: not in the quote: family |
 | italmobiliare | staff_by_country |  | Italy: 1573; United Kingdom: 1 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ithaca-energy-plc-c6840a94 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | ivu-traffic-techn-ag-020c6212 | listing_date |  | 2000 | Fail (hard) | CORE-02: not in the quote: 2000 |
-| j-b-ladenis-bros-s-a-minerva-knitwear-manufacturing-company | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
 | jensen-group | pension_type |  | variable compensation that is  | Fail (hard) | CORE-03: quote not in the source text |
 | jeronimo-martins-sgps-s-a | ultimate_parent |  | Sociedade Francisco Manuel dos | Fail (hard) | CORE-02: not in the quote: sociedade francisco manuel dos santos holding b v |
 | johnson-service-group-plc-9e93b50d | benefits_value | Former Chief Financial Officer | 14000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | johnson-service-group-plc-9e93b50d | lti_vested | Former Chief Financial Officer | 334000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| josef-manner-comp-ag-4b81bd60 | largest_holders |  | Privatstiftung Manner 49.78%;  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-07: holdings add up to 173.77% |
-| josef-manner-comp-ag-4b81bd60 | other_names |  | Chocoladenfabrik Josef Manner | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| josef-manner-comp-ag-4b81bd60 | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| josef-manner-comp-ag-4b81bd60 | revenue_by_segment |  | Süßwaren Österreich: 304316; S | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
+| josef-manner-comp-ag-4b81bd60 | controlling_owner |  | other | Fail (hard) | CORE-03: quote not in the source text |
+| josef-manner-comp-ag-4b81bd60 | controlling_owner_name |  | Manner/Riedl-Syndikat | Fail (hard) | CORE-03: quote not in the source text |
+| josef-manner-comp-ag-4b81bd60 | largest_holders |  | Privatstiftung Manner 49.78%;  | Fail (hard) | CORE-03: quote not in the source text |
+| josef-manner-comp-ag-4b81bd60 | other_names |  | Chocoladenfabrik Josef Manner | Fail (hard) | CORE-03: quote not in the source text |
+| josef-manner-comp-ag-4b81bd60 | ownership_type |  | other | Fail (hard) | CORE-03: quote not in the source text |
+| josef-manner-comp-ag-4b81bd60 | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
 | julius-bar-gruppe-ag-de864d89 | lti_granted | Executive Board (excl. CEO) | 8100000 | Fail (hard) | CORE-02: 8.1 not in the quote |
 | julius-bar-gruppe-ag-de864d89 | pension_contribution | CEO | 620000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | julius-bar-gruppe-ag-de864d89 | role_disclosure | Executive Board (1) | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | julius-bar-gruppe-ag-de864d89 | sti_paid | Executive Board (1) | 4074000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | julius-bar-gruppe-ag-de864d89 | sti_paid | Executive Board (2) | 4713000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | julius-bar-gruppe-ag-de864d89 | total_remuneration | CEO | 8271000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 3,343,000, stated 8,271,000 |
-| jumbo | sub_sector |  | The Company’s main activity is | Fail (hard) | CORE-03: quote not in the source text |
 | jungfraubahn-holding-ag-90ceddd3 | aggregate_headcount | Executive Board | 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | jungfraubahn-holding-ag-90ceddd3 | pay_currency | Chairman of the Executive Boar | CHF | Fail | CORE-04: no period_end |
 | jungfraubahn-holding-ag-90ceddd3 | pay_currency | Executive Board | CHF | Fail | CORE-04: no period_end |
@@ -2072,7 +2034,9 @@ Pay fields, over 3411 executive roles:
 | kapsch-trafficcom-ag-1d6bbc81 | ultimate_parent |  | Traditio-Privatstiftung; CHILD | Fail (hard) | CORE-02: not in the quote: traditio privatstiftung |
 | kardex-holding-ag-b5808d3c | total_remuneration | CEO | 882200 | Fail (hard) | XF-01: parts add up to 1,020,600, more than the stated 882,200; XF-02: parts add up to 1,020,600, stated 882,200 |
 | karelia-tobacco-company-inc | exchange_segment |  | Securities Market | Fail (hard) | CORE-02: not in the quote: securities market |
-| kavango-resources-plc-86ebc0c1 | headcount |  | 186 | Fail (hard) | CORE-02: 186 not in the quote |
+| kavango-resources-plc-86ebc0c1 | ebitda |  | -14911000000 | Fail (hard) | CORE-02: -14911000 not in the quote |
+| kavango-resources-plc-86ebc0c1 | headcount |  | 186 | Fail (hard) | CORE-02: 186 not in the quote; CORE-03: quote not in the source text |
+| kavango-resources-plc-86ebc0c1 | staff_by_country |  | Zimbabwe: 181; Botswana: 5 | Fail (hard) | CORE-03: quote not in the source text |
 | kbc | base_salary | CEO | 2279730 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | kbc | lti_granted | CEO of the International Marke | 160690 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | kbc | lti_granted | CEO of the Czech Republic Busi | 102964 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2120,7 +2084,7 @@ Pay fields, over 3411 executive roles:
 | kinepolis-group | lti_granted | CEO | 112500 | Fail (hard) | NUM-01: unit '' is not ISO 4217; NUM-12: currency , the role's other amounts EUR |
 | kinepolis-group | lti_vested | CEO | 2817 | Fail (hard) | NUM-01: unit '' is not ISO 4217; NUM-12: currency , the role's other amounts EUR |
 | kinepolis-group | sti_max | CEO | 100 | Fail (hard) | CORE-02: 100 not in the quote |
-| kinepolis-group | sti_paid | CEO | 450000 | Fail (hard) | CORE-02: 450000 not in the quote; CORE-03: quote not in the source text |
+| kinepolis-group | sti_paid | CEO | 450000 | Fail (hard) | CORE-02: 450000 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | kingfisher-plc-94bd46d7 | total_remuneration | CEO | 3936600 | Fail (hard) | XF-01: parts add up to 4,053,200, more than the stated 3,936,600; XF-02: parts add up to 4,053,200, stated 3,936,600 |
 | kingfisher-plc-94bd46d7 | total_remuneration | CFO | 2394600 | Fail (hard) | XF-01: parts add up to 2,475,200, more than the stated 2,394,600; XF-02: parts add up to 2,475,200, stated 2,394,600 |
 | klingelnberg-ag-d32e6349 | benefits_value | Executive Management | 70334.18 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2161,13 +2125,12 @@ Pay fields, over 3411 executive roles:
 | kuhne-nagel-international-ag-2949951f | total_remuneration | Chief Executive Officer | 3159000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 3,004,000, stated 3,159,000 |
 | kuros-biosciences-ltd-32d9b34e | total_remuneration | CEO | 3909900 | Fail (hard) | XF-01: parts add up to 4,055,500, more than the stated 3,909,900; XF-02: parts add up to 4,055,500, stated 3,909,900 |
 | kuros-biosciences-ltd-32d9b34e | total_remuneration | Other EC Members | 3330400 | Fail (hard) | XF-01: parts add up to 3,545,300, more than the stated 3,330,400; XF-02: parts add up to 3,545,300, stated 3,330,400 |
-| lakefront-biother | base_salary | Chief Executive Officer | 427888 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lakefront-biother | benefits_value | Chief Executive Officer | 13630 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lakefront-biother | lti_granted | Chief Executive Officer | 101750 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lakefront-biother | pension_contribution | Chief Executive Officer | 14682 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lakefront-biother | staff_by_segment |  | Senior leadership: 121; Middle | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end; NUM-08: adds up to 1,027 vs 452 (127.2% apart) |
-| lakefront-biother | sti_paid | Chief Executive Officer | 478731 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lakefront-biother | total_remuneration | Chief Executive Officer | 1036682 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| lakefront-biother | base_salary | Chief Executive Officer | 427888 | Fail (hard) | CORE-03: quote not in the source text |
+| lakefront-biother | benefits_value | Chief Executive Officer | 13630 | Fail (hard) | CORE-03: quote not in the source text |
+| lakefront-biother | lti_granted | Chief Executive Officer | 101750 | Fail (hard) | CORE-03: quote not in the source text |
+| lakefront-biother | pension_contribution | Chief Executive Officer | 14682 | Fail (hard) | CORE-03: quote not in the source text |
+| lakefront-biother | sti_paid | Chief Executive Officer | 478731 | Fail (hard) | CORE-03: quote not in the source text |
+| lakefront-biother | total_remuneration | Chief Executive Officer | 1036682 | Fail (hard) | CORE-03: quote not in the source text |
 | lamda-development-s-a | listing_date |  | 2001 | Fail (hard) | CORE-02: not in the quote: 2001 |
 | lamda-development-s-a | revenue_by_segment |  | Hellinikon: 465728; LAMDA Mall | Fail | CORE-04: no period_end; NUM-08: adds up to 665,021,000 vs 567,160,000 (17.3% apart) |
 | lamda-development-s-a | staff_by_country |  | Greece: 769; Abroad: 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
@@ -2178,7 +2141,6 @@ Pay fields, over 3411 executive roles:
 | landi-renzo | base_salary | Presidente del CdA | 407000 | Fail (hard) | CORE-03: quote not in the source text |
 | landi-renzo | base_salary | AD e Direttore Generale | 427000 | Fail (hard) | CORE-02: 427000 not in the quote; CORE-03: quote not in the source text |
 | landi-renzo | benefits_value | Dirigenti Strategici | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| landi-renzo | listing_date |  | June 2007 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | landi-renzo | sti_paid | Dirigenti Strategici | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | law-debenture-corporation-plc-the-d1b5e75c | listing_date |  | 1889 | Fail (hard) | CORE-02: not in the quote: 1889; COD-06: not a year, a year and month, or a date |
 | law-debenture-corporation-plc-the-d1b5e75c | lti_granted | Chief Executive Officer | 657000 | Fail (hard) | CORE-02: 657 not in the quote |
@@ -2234,7 +2196,7 @@ Pay fields, over 3411 executive roles:
 | linz-textil-holding-ag-e11cf1a9 | ebitda |  | 939336 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | linz-textil-holding-ag-e11cf1a9 | largest_holders |  | TYLE-Privatstiftung 80%; Tyle  | Fail (hard) | NUM-07: holdings add up to 160% |
 | linz-textil-holding-ag-e11cf1a9 | listing_date |  | 1872 | Fail (hard) | COD-06: not a year, a year and month, or a date |
-| lion-finance-group-plc-03b7fac3 | benefits_value | Chief Executive Officer | 55110 | Fail (hard) | CORE-03: quote not in the source text |
+| lion-finance-group-plc-03b7fac3 | benefits_value | Chief Executive Officer | 55110 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | lion-finance-group-plc-03b7fac3 | sti_max | Chief Executive Officer | 6940000 | Fail (hard) | CORE-02: 6940000 not in the quote |
 | lion-finance-group-plc-03b7fac3 | sti_target | Chief Executive Officer | 3470000 | Fail (hard) | CORE-02: 3470000 not in the quote |
 | logista-integral-s-a | fte |  | 7752 | Fail (hard) | CORE-02: 7752 not in the quote; CORE-03: quote not in the source text |
@@ -2243,14 +2205,15 @@ Pay fields, over 3411 executive roles:
 | london-btc-company-limited-acdfd558 | largest_holders |  | James Brearley Crest Nominees  | Fail (hard) | NUM-07: holdings add up to 115.04% |
 | london-stock-exchange-group-plc-e057fe1a | benefits_value | Chief Executive Officer | 157000 | Fail (hard) | CORE-02: 157 not in the quote |
 | london-stock-exchange-group-plc-e057fe1a | shareholding_requirement |  | CEO: 600% of salary; other Exe | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lonza-group-ag-e4f248d2 | accounting_basis |  | IFRS Accounting Standards | Fail (hard) | CORE-03: quote not in the source text |
+| lonza-group-ag-e4f248d2 | accounting_basis |  | IFRS Accounting Standards | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | lonza-group-ag-e4f248d2 | aggregate_headcount | Executive Committee | 8.8 | Fail (hard) | NUM-05: not a whole number |
 | lonza-group-ag-e4f248d2 | base_salary | Executive Committee | 5390000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | lonza-group-ag-e4f248d2 | benefits_value | CEO | 350000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | lonza-group-ag-e4f248d2 | benefits_value | Executive Committee | 1990000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| lufthansa-ag-0bc3d92c | controlling_owner_name |  | Deutsche Lufthansa Aktiengesel | Fail (hard) | CORE-02: not in the quote: aktiengesellschaft |
+| lufthansa-ag-0bc3d92c | revenue_by_country |  | Deutschland: 10406; USA: 7047 | Fail | NUM-08: adds up to 17,453,000,000 vs 39,597,000,000 (55.9% apart) |
+| lufthansa-ag-0bc3d92c | revenue_by_segment |  | Passagier-Airlines: 30576; Log | Fail | NUM-08: adds up to 43,194,000,000 vs 39,597,000,000 (9.1% apart) |
 | magnum | lti_granted | Chief Executive Officer | 65912 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| maire | ebitda |  | 500130000 | Fail (hard) | CORE-02: 500.13 not in the quote; CORE-03: quote not in the source text |
+| maire | ebitda |  | 500130000 | Fail (hard) | CORE-02: 500.13 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | maire | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | maire | share_price |  | 13.05 | Fail (hard) | CORE-02: 13.05 not in the quote |
 | man-group-plc-ff3bca71 | share_price |  | 2.288 | Fail (hard) | CORE-02: 2.288 not in the quote |
@@ -2306,11 +2269,11 @@ Pay fields, over 3411 executive roles:
 | maschinenfabrik-berthold-hermle-6808fdaf | sti_target | Vorstand (Franz-Xaver Bernhard | 0.4 | Fail (hard) | COD-01: unit '' is not a target form |
 | maschinenfabrik-berthold-hermle-6808fdaf | sti_target | Vorstand (Benedikt Hermle) | 0.4 | Fail (hard) | COD-01: unit '' is not a target form |
 | masterflex-96d8f19f | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| materialise | base_salary | Chief Executive Officer | 489195 | Fail (hard) | CORE-03: quote not in the source text |
-| materialise | base_salary | Other members of the Executive | 2434565 | Fail (hard) | CORE-03: quote not in the source text |
+| materialise | base_salary | Chief Executive Officer | 489195 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| materialise | base_salary | Other members of the Executive | 2434565 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | materialise | controlling_owner_name |  | Wilfried Vancraen and Hilde In | Fail (hard) | CORE-02: not in the quote: and |
-| materialise | role_disclosure | Chief Executive Officer | individual | Fail (hard) | CORE-03: quote not in the source text |
-| materialise | role_disclosure | Other members of the Executive | aggregate | Fail (hard) | CORE-03: quote not in the source text |
+| materialise | role_disclosure | Chief Executive Officer | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| materialise | role_disclosure | Other members of the Executive | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | materialise | sti_max | Chief Executive Officer | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | materialise | sti_max | Other members of the Executive | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | mayr-melnhof-karton-ag-ef1c26e1 | staff_by_country |  | Poland: 3027; Germany: 2091; A | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2324,11 +2287,12 @@ Pay fields, over 3411 executive roles:
 | me-group-international-plc-174d99a5 | total_remuneration | Executive Director (from 3 Jun | 87740 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | medartis-holding-ag-4ef02932 | shareholding_requirement |  | BoD: shares equal to one year  | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | medartis-holding-ag-4ef02932 | sti_max | Other members of the EMB | 200 | Fail (hard) | CORE-02: 200 not in the quote |
-| medicon-hellas-s-a | benefits |  | Ομαδικό ιατροφαρμακευτικό πρόγ | Fail (hard) | CORE-03: quote not in the source text |
-| medicon-hellas-s-a | revenue_by_country |  | Ελλάδα: 14961186.58; Ευρωπ. Έν | Fail (hard) | CORE-03: quote not in the source text |
+| medicon-hellas-s-a | benefits |  | Ομαδικό ιατροφαρμακευτικό πρόγ | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| medicon-hellas-s-a | revenue_by_country |  | Ελλάδα: 14961186.58; Ευρωπ. Έν | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | meier-tobler-group-ag-f96a3151 | benefits |  | Geschäftsfahrzeug | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| melhus-sparebank | exchange |  | Euronext | Fail (hard) | CORE-02: not in the quote: euronext; COD-01: 'Euronext' matches no ISO 10383 exchange |
 | melhus-sparebank | pension_type |  | defined contribution, 7% of pe | Fail (hard) | CORE-03: quote not in the source text |
-| melhus-sparebank | sub_sector |  | MelhusBanken provides daily ba | Fail (hard) | CORE-03: quote not in the source text |
+| melhus-sparebank | total_assets |  | 15200000000 | Fail (hard) | CORE-04: no period_end; NUM-01: unit '' is not ISO 4217 |
 | mercedes-benz-group-ag-1545d718 | pension_type |  | defined benefit pension commit | Fail (hard) | CORE-03: quote not in the source text |
 | mercedes-benz-group-ag-1545d718 | role_disclosure | Chairman of the Board of Manag | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | mercedes-benz-group-ag-1545d718 | role_disclosure | Chief Technology Officer, Deve | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2349,7 +2313,6 @@ Pay fields, over 3411 executive roles:
 | meridian-mining-plc-5760f027 | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
 | meridian-mining-plc-5760f027 | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
 | meridian-mining-plc-5760f027 | share_price |  | 0.385 | Fail (hard) | CORE-02: 0.385 not in the quote |
-| merlin-properties-socimi-s-a | sub_sector |  | acquisition and management (th | Fail (hard) | CORE-03: quote not in the source text |
 | metlen-energy-metals-plc-f17cd684 | controlling_owner_name |  | Evangelos Mytilineos | Fail (hard) | CORE-02: not in the quote: evangelos |
 | metro-bank-holdings-plc-3ac1d88a | benefits |  | private healthcare cover, life | Fail (hard) | CORE-03: quote not in the source text |
 | metro-bank-holdings-plc-3ac1d88a | benefits_value | Chief Executive Officer | 1594 | Fail (hard) | CORE-03: quote not in the source text |
@@ -2367,12 +2330,12 @@ Pay fields, over 3411 executive roles:
 | metro-bank-holdings-plc-3ac1d88a | sti_paid | Chief Financial Officer | 636459 | Fail (hard) | CORE-03: quote not in the source text |
 | metro-bank-holdings-plc-3ac1d88a | total_remuneration | Chief Executive Officer | 2665749 | Fail (hard) | CORE-03: quote not in the source text |
 | metro-bank-holdings-plc-3ac1d88a | total_remuneration | Chief Financial Officer | 1199131 | Fail (hard) | CORE-03: quote not in the source text |
-| michael-page-plc-f65a03eb | share_price |  | 2.35 | Fail (hard) | CORE-02: 2.35 not in the quote |
 | miko | aggregate_headcount | EXCO Members | 7.3 | Fail (hard) | NUM-05: not a whole number |
 | miko | total_remuneration | Executive Director | 311763.47 | Fail (hard) | XF-01: parts add up to 361,885, more than the stated 311,763; XF-02: parts add up to 361,885, stated 311,763 |
 | mikron-holding-ag-0842218f | total_remuneration | CEO | 842000 | Fail (hard) | XF-01: parts add up to 860,000, more than the stated 842,000; XF-02: parts add up to 860,000, stated 842,000 |
-| mila-resources-plc-585b51da | share_price |  | 0.01075 | Fail (hard) | CORE-02: 0.01075 not in the quote |
-| mindmaze-therapeutics-holding-sa-b2339575 | exchange_segment |  | MTF | Fail (hard) | CORE-02: not in the quote: mtf |
+| mila-resources-plc-585b51da | headcount |  | 6 | Fail (hard) | CORE-02: 6 not in the quote |
+| mila-resources-plc-585b51da | share_price |  | 0.00825 | Fail (hard) | CORE-02: 0.825 not in the quote |
+| mindmaze-therapeutics-holding-sa-b2339575 | sub_sector |  | Relief Therapeutics is a comme | Fail (hard) | CORE-03: quote not in the source text |
 | mkb-nedsense | lti_granted | CEO | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | mkb-nedsense | lti_vested | CEO | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | mobico-group-plc-3ce9316e | controlling_owner_name |  | European Express Enterprises L | Fail (hard) | CORE-02: not in the quote: european express enterprises |
@@ -2386,24 +2349,24 @@ Pay fields, over 3411 executive roles:
 | mobilezone-holding-ag-fc013b59 | pension_contribution | Executive Delegate of the Boar | 229000 | Fail (hard) | CORE-02: 229 not in the quote |
 | mobilezone-holding-ag-fc013b59 | pension_contribution | Management Board | 199000 | Fail (hard) | CORE-02: 199 not in the quote |
 | mobilezone-holding-ag-fc013b59 | revenue_by_country |  | Switzerland: 274.2 | Fail | CORE-04: no period_end; NUM-08: adds up to 274,200,000 vs 905,593,000 (69.7% apart) |
+| mobilezone-holding-ag-fc013b59 | staff_by_country |  | Switzerland: 616 | Fail | CORE-04: no period_end |
 | mobilezone-holding-ag-fc013b59 | sti_max | Executive Delegate of the Boar | 170 | Fail (hard) | CORE-03: quote not in the source text |
 | mobilezone-holding-ag-fc013b59 | sti_max | Management Board | 200 | Fail (hard) | CORE-03: quote not in the source text |
 | mobilezone-holding-ag-fc013b59 | ticker |  | MOZN | Fail (hard) | CORE-03: quote not in the source text |
 | mobilezone-holding-ag-fc013b59 | total_remuneration | Management Board | 1654000 | Fail (hard) | CORE-02: 1654 not in the quote |
 | molecular-partners-ag-86d659ae | pension_type |  | defined benefit plans; compuls | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | mondi-plc-b3f2e211 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| mondo-tv | share_price |  | 0.047 | Fail (hard) | CORE-02: 0.047 not in the quote |
-| montea | aggregate_headcount | Other members of the executive | 2 | Fail (hard) | CORE-03: quote not in the source text |
-| montea | benefits_value | CEO | 5120 | Fail (hard) | CORE-03: quote not in the source text |
-| montea | benefits_value | Other members of the executive | 19688 | Fail (hard) | CORE-03: quote not in the source text |
+| montea | aggregate_headcount | Other members of the executive | 2 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montea | benefits_value | CEO | 5120 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montea | benefits_value | Other members of the executive | 19688 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | montea | lti_max | CEO | 150 | Fail (hard) | CORE-02: 150 not in the quote |
 | montea | lti_max | Other members of the executive | 150 | Fail (hard) | CORE-02: 150 not in the quote |
-| montea | pension_contribution | CEO | 41212 | Fail (hard) | CORE-03: quote not in the source text |
-| montea | pension_contribution | Other members of the executive | 13285 | Fail (hard) | CORE-03: quote not in the source text |
-| montea | sti_paid | CEO | 253453 | Fail (hard) | CORE-03: quote not in the source text |
-| montea | sti_paid | Other members of the executive | 163249 | Fail (hard) | CORE-03: quote not in the source text |
+| montea | pension_contribution | CEO | 41212 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montea | pension_contribution | Other members of the executive | 13285 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montea | sti_paid | CEO | 253453 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montea | sti_paid | Other members of the executive | 163249 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | montebalito-s-a | largest_holders |  | José Alberto Barreras Barreras | Fail (hard) | NUM-07: holdings add up to 183.1% |
-| montebalito-s-a | revenue_by_country |  | España: 6997; República Domini | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| montebalito-s-a | revenue_by_country |  | España: 6997; República Domini | Fail (hard) | CORE-03: quote not in the source text |
 | moonpig-group-plc-1a2a5dc2 | base_salary | Former CEO (until December 202 | 424552 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | moonpig-group-plc-1a2a5dc2 | benefits_value | Former CEO (until December 202 | 1543 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | moonpig-group-plc-1a2a5dc2 | lti_vested | CEO (from March 2026) | 604311 | Fail (hard) | CORE-02: 604311 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
@@ -2431,61 +2394,60 @@ Pay fields, over 3411 executive roles:
 | motor-oil-hellas-corinth-refineries-s-a | lti_target | DEPUTY CEO (2) | 25 | Fail (hard) | COD-01: unit '' is not a target form |
 | moury-construct | aggregate_headcount | Autres dirigeants | 3.5 | Fail (hard) | NUM-05: not a whole number |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | controlling_owner_name |  | Munich Re | Fail (hard) | CORE-03: quote not in the source text |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | ebitda |  | 8876000000 | Fail (hard) | CORE-03: quote not in the source text |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | headcount |  | 43982 | Fail (hard) | CORE-03: quote not in the source text |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | ebitda |  | 8876000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | headcount |  | 43982 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | lti_vested | Member of the Board of Managem | 1828378 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | revenue_by_segment |  | Reinsurance – Life and health: | Fail (hard) | CORE-03: quote not in the source text |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | lti_vested | Board of Management | 14200000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | pension_contribution | Board of Management | 4000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | revenue_by_segment |  | Reinsurance – Life and health: | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | role_disclosure | Member of the Board of Managem | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | role_disclosure | Member of the Board of Managem | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | role_disclosure | Member of the Board of Managem | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | share_price |  | 562.2 | Fail (hard) | CORE-03: quote not in the source text |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | shares_outstanding |  | 125278707 | Fail (hard) | CORE-03: quote not in the source text |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | share_price |  | 562.2 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | shares_outstanding |  | 125278707 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | staff_by_country |  | Americas: 7415; Asia, Pacific, | Fail (hard) | CORE-03: quote not in the source text |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | staff_by_segment |  | Reinsurance: 16515; ERGO: 2746 | Fail (hard) | CORE-03: quote not in the source text |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | staff_by_segment |  | Reinsurance: 16515; ERGO: 2746 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | sti_paid | Member of the Board of Managem | 811620 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | sti_paid | Member of the Board of Managem | 811620 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | sti_paid | Member of the Board of Managem | 934365 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | sti_paid | Member of the Board of Managem | 811620 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| muench-rueckversicherungs-gesellschaft-5bba2145 | total_assets |  | 279934000000 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | total_assets |  | 279934000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | total_remuneration | Chair of the Board of Manageme | 7088819 | Fail (hard) | XF-01: parts add up to 8,449,244, more than the stated 7,088,819; XF-02: parts add up to 8,449,244, stated 7,088,819 |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | total_remuneration | Member of the Board of Managem | 4295095 | Fail (hard) | XF-01: parts add up to 4,901,220, more than the stated 4,295,095; XF-02: parts add up to 4,901,220, stated 4,295,095 |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | total_remuneration | Member of the Board of Managem | 4937800 | Fail (hard) | XF-01: parts add up to 5,888,950, more than the stated 4,937,800; XF-02: parts add up to 5,888,950, stated 4,937,800 |
 | muench-rueckversicherungs-gesellschaft-5bba2145 | total_remuneration | Member of the Board of Managem | 4221643 | Fail (hard) | XF-01: parts add up to 4,560,518, more than the stated 4,221,643; XF-02: parts add up to 4,560,518, stated 4,221,643 |
+| muench-rueckversicherungs-gesellschaft-5bba2145 | total_remuneration | Board of Management | 47000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nagarro-se-9ed14a85 | aggregate_headcount | Management Board | 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nagarro-se-9ed14a85 | role_disclosure | Chairperson of the Management  | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nagarro-se-9ed14a85 | role_disclosure | Member of the Management Board | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nagarro-se-9ed14a85 | role_disclosure | Member of the Management Board | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nai-ord-shares | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| nanoco-group-plc-c86c4088 | accounting_basis |  | International Accounting Stand | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | base_salary | Former Chief Executive Officer | 70000 | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | benefits_value | Former Chief Executive Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | controlling_owner |  | institutional | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | controlling_owner_name |  | Hargreaves Lansdown Asset Mana | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | fte |  | 41 | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | largest_holders |  | Hargreaves Lansdown Asset Mana | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | lti_vested | Former Chief Executive Officer | 49000 | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | ownership_type |  | other | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | pension_contribution | Former Chief Executive Officer | 5000 | Fail (hard) | CORE-03: quote not in the source text |
-| nanoco-group-plc-c86c4088 | sti_paid | Former Chief Executive Officer | 0 | Fail (hard) | CORE-03: quote not in the source text |
+| nanoco-group-plc-c86c4088 | accounting_basis |  | International Accounting Stand | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | base_salary | Former Chief Executive Officer | 70000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | benefits_value | Former Chief Executive Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | controlling_owner |  | institutional | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | controlling_owner_name |  | Hargreaves Lansdown Asset Mana | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | fte |  | 41 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | largest_holders |  | Hargreaves Lansdown Asset Mana | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | lti_vested | Former Chief Executive Officer | 49000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | ownership_type |  | other | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | pension_contribution | Former Chief Executive Officer | 5000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nanoco-group-plc-c86c4088 | sti_paid | Former Chief Executive Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nanoco-group-plc-c86c4088 | total_remuneration | Chief Executive Officer (from  | 438000 | Fail (hard) | XF-01: parts add up to 514,000, more than the stated 438,000; XF-02: parts add up to 514,000, stated 438,000 |
-| national-bank-of-greece-s-a | controlling_owner |  | state | Fail (hard) | CORE-03: quote not in the source text |
-| national-bank-of-greece-s-a | controlling_owner_name |  | HCAP | Fail (hard) | CORE-03: quote not in the source text |
+| national-bank-of-greece-s-a | controlling_owner |  | state | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| national-bank-of-greece-s-a | controlling_owner_name |  | HCAP | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | national-bank-of-greece-s-a | listing_date |  | 1880 | Fail (hard) | COD-06: not a year, a year and month, or a date |
-| national-bank-of-greece-s-a | ownership_type |  | state_owned | Fail (hard) | CORE-03: quote not in the source text |
+| national-bank-of-greece-s-a | ownership_type |  | state_owned | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | national-grid-plc-08987e06 | fte |  | 32391 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | naturenergie-holding-ag-a1be2274 | pension_contribution | Geschäftsleitung | 156656 | Fail (hard) | CORE-02: 156656 not in the quote |
 | naturgy-energy-group-s-a | base_salary | Executive Chairman | 1260000 | Fail (hard) | CORE-03: quote not in the source text |
-| naturgy-energy-group-s-a | exchange |  | Bolsas Oficiales españolas | Fail (hard) | COD-01: 'Bolsas Oficiales españolas' matches no ISO 10383 exchange |
 | naturgy-energy-group-s-a | lti_vested | Executive Chairman | 2763000 | Fail (hard) | CORE-03: quote not in the source text |
-| naturgy-energy-group-s-a | revenue |  | 15000000000 | Fail (hard) | CORE-03: quote not in the source text |
-| naturgy-energy-group-s-a | total_assets |  | 20800000000 | Fail (hard) | CORE-03: quote not in the source text |
 | naturhouse-health-s-a | largest_holders |  | DON FÉLIX REVUELTA FERNÁNDEZ 7 | Fail (hard) | NUM-07: holdings add up to 156.36% |
 | neo-energy-metals-plc-5b9d4be5 | headcount |  | 7 | Fail (hard) | CORE-03: quote not in the source text |
-| neoterra-group-plc-e1ef6c9d | sub_sector |  | Critical Minerals Rare Earths  | Fail (hard) | CORE-03: quote not in the source text |
-| nepi-rockcastle | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
-| nepi-rockcastle | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
-| new-sources-energy | share_price |  | 0.015 | Fail (hard) | CORE-02: 0.015 not in the quote |
+| nepi-rockcastle | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nepi-rockcastle | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| new-sources-energy | share_price |  | 0.025 | Fail (hard) | CORE-02: 0.025 not in the quote |
 | nextensa | aggregate_headcount | Other members of the executive | 3 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nextensa | lti_granted | Other members of the executive | 35000 | Fail (hard) | CORE-02: 35000 not in the quote |
 | ninety-one-plc-23209795 | listing_date |  | March 2020 | Fail (hard) | COD-06: not a year, a year and month, or a date |
@@ -2512,8 +2474,10 @@ Pay fields, over 3411 executive roles:
 | novabase-sociedade-gestora-de-participacoes-sociais-s-a | share_price |  | 8.75 | Fail (hard) | CORE-02: 8.75 not in the quote |
 | nsi-n-v | benefits_value | CEO | 4000 | Fail (hard) | CORE-02: 4 not in the quote |
 | nsi-n-v | benefits_value | CFO (as from 1 May 2024) | 14000 | Fail (hard) | CORE-02: 14 not in the quote |
+| nsi-n-v | shareholding_requirement |  | CEO: shares worth at least 125 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nueva-expresion-textil-s-a | largest_holders |  | Businessgate, SL 59.49%; DON E | Fail (hard) | NUM-07: holdings add up to 178.805% |
-| nuformix-plc-98385a38 | shares_outstanding |  | 1995709368 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| nuformix-plc-98385a38 | pension_type |  | defined contribution | Fail (hard) | CORE-03: quote not in the source text |
+| nuformix-plc-98385a38 | share_price |  | 0.0009 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
 | nyesa-valores-corporacion-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | nyesa-valores-corporacion-s-a | listing_date |  | 2018 | Fail (hard) | CORE-02: not in the quote: 2018 |
 | nyesa-valores-corporacion-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2524,21 +2488,21 @@ Pay fields, over 3411 executive roles:
 | oci | total_remuneration | Executive Chair | 1050000 | Fail (hard) | XF-01: parts add up to 1,260,000, more than the stated 1,050,000; XF-02: parts add up to 1,260,000, stated 1,050,000 |
 | odfjell-technology | lti_target | CEO Odfjell Technology AS | 300000 | Fail (hard) | CORE-02: 300000 not in the quote; CORE-03: quote not in the source text |
 | odfjell-technology | lti_target | CFO Odfjell Technology AS | 100000 | Fail (hard) | CORE-02: 100000 not in the quote; CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | benefits_value | Executive Vice President Energ | 50000 | Fail (hard) | CORE-02: 0.05 not in the quote; CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | benefits_value | Executive Vice President Fuels | 30000 | Fail (hard) | CORE-02: 0.03 not in the quote; CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0.05 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0 | Fail (hard) | CORE-03: quote not in the source text |
+| omv-ag-2c5e8b21 | benefits_value | Executive Vice President Energ | 50000 | Fail (hard) | CORE-02: 0.05 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | benefits_value | Executive Vice President Fuels | 30000 | Fail (hard) | CORE-02: 0.03 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0.05 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | benefits_value | Former Executive Board member  | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | omv-ag-2c5e8b21 | benefits_value | Top executives (excl. Executiv | 1500000 | Fail (hard) | CORE-02: 1.5 not in the quote |
-| omv-ag-2c5e8b21 | lti_target | Chairman of the Executive Boar | 200 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Chief Financial Officer | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Executive Vice President Energ | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Executive Vice President Fuels | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: quote not in the source text |
-| omv-ag-2c5e8b21 | lti_target | Top executives (excl. Executiv | 75 | Fail (hard) | CORE-03: quote not in the source text |
+| omv-ag-2c5e8b21 | lti_target | Chairman of the Executive Boar | 200 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Chief Financial Officer | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Executive Vice President Energ | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Executive Vice President Fuels | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Former Executive Board member  | 150 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| omv-ag-2c5e8b21 | lti_target | Top executives (excl. Executiv | 75 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ondo-insurtech-plc-e2c31efb | ebitda |  | -6417000 | Fail (hard) | CORE-02: -6.417 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | ondo-insurtech-plc-e2c31efb | revenue |  | 4645000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | onyx-touristiki-societe-anonyme | base_salary | Πρόεδρος Δ.Σ. & Διευθύνων Σύμβ | 0 | Fail (hard) | CORE-02: 0 not in the quote |
@@ -2548,7 +2512,9 @@ Pay fields, over 3411 executive roles:
 | onyx-touristiki-societe-anonyme | sti_max | Εκτελεστικό Μέλος (until 18/12 | 20 | Fail (hard) | COD-01: unit '' is not a target form |
 | onyx-touristiki-societe-anonyme | sti_max | Επικεφαλής Μονάδας Εσωτερικού  | 20 | Fail (hard) | COD-01: unit '' is not a target form |
 | onyx-touristiki-societe-anonyme | total_remuneration | Πρόεδρος Δ.Σ. & Διευθύνων Σύμβ | 0 | Fail (hard) | CORE-02: 0 not in the quote |
-| ops-italia | pension_type |  | defined benefit (TFR) transfer | Fail (hard) | CORE-03: quote not in the source text |
+| ops-italia | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: quote not in the source text |
+| ops-italia | pension_type |  | defined benefit (TFR) transfer | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| option | controlling_owner_name |  | Van Zele Holding NV | Fail (hard) | CORE-02: not in the quote: nv |
 | orange-belgium | benefits_value | CEO | 358681 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | orell-fussli-ag-c5631ff9 | pension_type |  | defined contribution, paritäti | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | orient-telecoms-plc-9de5e795 | lti_granted | Executive Director | 0 | Fail (hard) | CORE-02: 0 not in the quote |
@@ -2572,8 +2538,7 @@ Pay fields, over 3411 executive roles:
 | pan-african-resources-plc-e4db7ca3 | lti_vested | Other Prescribed Officers | 1201000 | Fail (hard) | CORE-02: 1201 not in the quote |
 | pan-african-resources-plc-e4db7ca3 | sti_paid | Other Prescribed Officers | 355000 | Fail (hard) | CORE-02: 355 not in the quote |
 | pan-african-resources-plc-e4db7ca3 | total_remuneration | Other Prescribed Officers | 2322000 | Fail (hard) | CORE-02: 2322 not in the quote |
-| papoutsanis-s-a | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
-| papoutsanis-s-a | shares_outstanding |  | 26944438 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| papoutsanis-s-a | shares_outstanding |  | 26834214 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | paratus-energy | exchange |  | Euronext Oslo Børs | Fail (hard) | COD-01: 'Euronext Oslo Børs' matches no ISO 10383 exchange |
 | partners-group-holding-ag-d09fd15d | lti_granted | Chief Executive Officer | 14055000 | Fail (hard) | CORE-02: 14055 not in the quote |
 | partners-group-holding-ag-d09fd15d | lti_granted | Executive Team | 54733000 | Fail (hard) | CORE-02: 54733 not in the quote |
@@ -2587,10 +2552,6 @@ Pay fields, over 3411 executive roles:
 | path2-hydrogen-ag-4a522574 | staff_by_country |  | Germany: 1 | Fail (hard) | CORE-03: quote not in the source text; CORE-04: no period_end |
 | path2-hydrogen-ag-4a522574 | sti_max | Vorstand (bis 27.03.2025) | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | patrizia-se-41659152 | revenue_by_segment |  | Investment Management: 264348; | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 276,070,000 vs 258,416,000 (6.8% apart) |
-| pb-holding | controlling_owner_name |  | Nafimij B.V. | Fail (hard) | CORE-02: not in the quote: b v |
-| pb-holding | fte |  | 2100 | Fail | CORE-04: no period_end; NUM-13: FTE 2,100 above headcount 1 |
-| pb-holding | headcount |  | 1 | Fail (hard) | CORE-02: 1 not in the quote |
-| pb-holding | ultimate_parent |  | Nafimij B.V. | Fail (hard) | CORE-02: not in the quote: v |
 | pearl-gold-ag-da4e9b62 | pension_type |  | Ruhegehalts- und Vorruhestands | Fail (hard) | CORE-03: quote not in the source text |
 | pennon-group-plc-7143cdb4 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | performance-technologies-s-a | exchange_segment |  | Regulated Market | Fail (hard) | CORE-02: not in the quote: regulated market |
@@ -2598,23 +2559,21 @@ Pay fields, over 3411 executive roles:
 | performance-technologies-s-a | role_disclosure | Εκτελεστικό Μέλος, Πρόεδρος &  | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | performance-technologies-s-a | role_disclosure | Board (non-executive) | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | persimmon-plc-03d19fa0 | benefits_value | CFO | 11452 | Fail (hard) | CORE-02: 11452 not in the quote |
-| pescanova-s-a | staff_by_country |  | Argentina: 727; Namibia: 377;  | Fail | CORE-04: no period_end; NUM-08: adds up to 5,932 vs 12,312 (51.8% apart) |
-| pescanova-s-a | staff_by_segment |  | FISHING: 1599; AQUACULTURE: 46 | Fail | CORE-04: no period_end; NUM-08: adds up to 10,134 vs 12,312 (17.7% apart) |
+| pescanova-s-a | staff_by_country |  | Argentina: 727; Namibia: 377;  | Fail | CORE-04: no period_end |
+| pescanova-s-a | staff_by_segment |  | FISHING: 1599; AQUACULTURE: 46 | Fail | CORE-04: no period_end |
 | petra-diamonds-limited-5f8d5389 | benefits_value | Former Chief Executive Officer | 47853 | Fail (hard) | CORE-02: 47853 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | petra-diamonds-limited-5f8d5389 | benefits_value | Former Chief Financial Officer | 93950 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | petra-diamonds-limited-5f8d5389 | lti_vested | Former Chief Executive Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | petra-diamonds-limited-5f8d5389 | lti_vested | Former Chief Financial Officer | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | petra-diamonds-limited-5f8d5389 | pension_contribution | Former Chief Financial Officer | 8089 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | petra-diamonds-limited-5f8d5389 | total_remuneration | Former Chief Executive Officer | 347597 | Fail (hard) | CORE-02: 347597 not in the quote |
+| petrolia | ebitda |  | 12171000 | Fail (hard) | CORE-02: 12.171 not in the quote |
 | petrolia | isin |  | CY 010 263 0916 | Fail (hard) | COD-03: no ISIN |
-| petrolia | revenue |  | 2000000 | Fail (hard) | CORE-03: quote not in the source text |
-| petrolia | revenue_by_country |  | Norway: 17750; Europe outside  | Fail | CORE-04: no period_end |
-| petrolia | revenue_by_segment |  | Energy Service: 60350 | Fail | CORE-04: no period_end |
+| petrolia | revenue |  | 60350000 | Fail (hard) | CORE-03: quote not in the source text |
 | pfeiffer-vacuum-tech-ag-a38e65f0 | staff_by_segment |  | Deutschland: 990; Frankreich:  | Fail | CORE-04: no period_end; NUM-08: adds up to 1,815 vs 3,847 (52.8% apart) |
 | pferdewetten-de-ag-07705286 | aggregate_headcount | Vorstand | 3 | Fail (hard) | CORE-03: quote not in the source text |
 | pferdewetten-de-ag-07705286 | benefits |  | Dienstwagen, Mobilitätszulage, | Fail (hard) | CORE-03: quote not in the source text |
 | pferdewetten-de-ag-07705286 | shareholding_requirement |  | CEO and Prokurist received loa | Fail (hard) | CORE-03: quote not in the source text |
-| pferdewetten-de-ag-07705286 | website |  | pferdewetten.ag | Fail (hard) | CORE-03: quote not in the source text |
 | pharma-mar-s-a | total_remuneration | Executive Chairman | 3125807000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | pharma-mar-s-a | total_remuneration | Executive Vice-Chairman | 577000 | Fail (hard) | XF-01: parts add up to 12,597,000, more than the stated 577,000; XF-02: parts add up to 12,597,000, stated 577,000 |
 | pharmanutra | base_salary | Amministratore esecutivo (Germ | 342292.81 | Fail (hard) | CORE-02: 342292.81 not in the quote |
@@ -2626,13 +2585,12 @@ Pay fields, over 3411 executive roles:
 | philippos-nakas-s-a | role_disclosure | Διευθυντικά στελέγη (1) | aggregate | Fail (hard) | CORE-03: quote not in the source text |
 | phoenix-mecano-ag-d882ab5c | sti_max | Chairman of the Board of Direc | 200 | Fail (hard) | CORE-02: 200 not in the quote |
 | phoenix-mecano-ag-d882ab5c | sti_max | CEO | 200 | Fail (hard) | CORE-02: 200 not in the quote |
-| piaggio | fte |  | 5745.7 | Fail (hard) | CORE-03: quote not in the source text |
+| piaggio | fte |  | 5745.7 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | piaggio | other_names |  | Società Rinaldo Piaggio; Piagg | Fail (hard) | CORE-03: quote not in the source text |
 | piaggio | share_price |  | 1.822 | Fail (hard) | CORE-02: 1.822 not in the quote |
 | pininfarina | exchange_segment |  | MTF | Fail (hard) | CORE-02: not in the quote: mtf |
 | pipe-works-l-girakian-profil-s-a | revenue_by_segment |  | Κατασκευή χαλυβδοσωλήνων: 1886 | Fail (hard) | CORE-03: quote not in the source text |
-| piraeus-port-authority-s-a | revenue_by_segment |  | Cruise: 9; Coastal Shipping: 2 | Fail | CORE-04: no period_end; NUM-08: adds up to 250,800,000 vs 230,878,455 (8.6% apart) |
-| pittler-maschinenfabrik-ag-fb62b449 | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: quote not in the source text |
+| pittler-maschinenfabrik-ag-fb62b449 | accounting_basis |  | IFRS as adopted by the EU | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | pittler-maschinenfabrik-ag-fb62b449 | benefits_value | Alleinvorstand | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | pittler-maschinenfabrik-ag-fb62b449 | controlling_owner_name |  | Herr Günter Rothenberger | Fail (hard) | CORE-02: not in the quote: nter |
 | planoptik-ag-9429909d | benefits |  | Zuschüsse zur Kranken- und Pfl | Fail (hard) | CORE-03: quote not in the source text |
@@ -2641,6 +2599,7 @@ Pay fields, over 3411 executive roles:
 | plastika-kritis-s-a | staff_by_country |  | Ελλάδα: 504; Πολωνία: 128; Ρου | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | plastika-kritis-s-a | ticker |  | PLAKR | Fail (hard) | CORE-02: not in the quote: plakr |
 | playtech-plc-4d633d69 | fiscal_year_end |  | 12-31 | Fail (hard) | COD-06: not a valid date |
+| plc | controlling_owner_name |  | Pendant Power S.p.A. | Fail (hard) | CORE-02: not in the quote: pendant power |
 | pne-ag-1fc0baf7 | lti_max | Vorstandsvorsitzender | 630000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | pne-ag-1fc0baf7 | lti_max | Vorstandsmitglied (Harald Wilb | 540000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | pne-ag-1fc0baf7 | lti_max | Vorstandsmitglied (Roland Stan | 495000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2659,7 +2618,7 @@ Pay fields, over 3411 executive roles:
 | porr-ag-127fa41a | largest_holders |  | Syndicate 32.1% | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | porr-ag-127fa41a | ownership_type |  | subsidiary | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | porr-ag-127fa41a | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| porsche-ag-531bb563 | revenue_by_segment |  | automotive: 32185; financial s | Fail (hard) | CORE-03: quote not in the source text |
+| porsche-ag-531bb563 | revenue_by_segment |  | automotive: 32185; financial s | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | porsche-ag-531bb563 | total_remuneration | Chairman of the Executive Boar | 1456359 | Fail (hard) | XF-01: parts add up to 1,529,692, more than the stated 1,456,359; XF-02: parts add up to 1,529,692, stated 1,456,359 |
 | porsche-ag-531bb563 | total_remuneration | Deputy Chairman of the Executi | 197600 | Fail (hard) | XF-01: parts add up to 266,588, more than the stated 197,600; XF-02: parts add up to 266,588, stated 197,600 |
 | porsche-ag-531bb563 | total_remuneration | Member of the Executive Board; | 817464 | Fail (hard) | XF-01: parts add up to 1,135,839, more than the stated 817,464; XF-02: parts add up to 1,135,839, stated 817,464 |
@@ -2687,8 +2646,8 @@ Pay fields, over 3411 executive roles:
 | princes-group-plc-95096765 | sti_target | Chief Executive Officer | 25 | Fail (hard) | CORE-03: quote not in the source text |
 | procook-group-plc-45a2e6f4 | staff_by_country |  | UK: 600 | Fail | CORE-04: no period_end; NUM-08: adds up to 600 vs 729 (17.7% apart) |
 | procredit-holding-ag-74495a3c | revenue_by_segment |  | South Eastern Europe: 319141;  | Fail | NUM-08: adds up to 565,433,000 vs 439,266,000 (28.7% apart) |
-| promotora-de-informaciones-s-a | benefits |  | Seguros de salud y vida/accide | Fail (hard) | CORE-03: quote not in the source text |
-| promotora-de-informaciones-s-a | revenue_by_country |  | Europa: 358072; España: 358072 | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 1,808,670,000 vs 883,172,000 (104.8% apart) |
+| promotora-de-informaciones-s-a | benefits |  | Seguros de salud y vida/accide | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| promotora-de-informaciones-s-a | revenue_by_country |  | Europa: 358072; España: 358072 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 1,808,670,000 vs 883,172,000 (104.8% apart) |
 | promotora-de-informaciones-s-a | share_price |  | 0.355 | Fail (hard) | CORE-02: 0.355 not in the quote |
 | prosegur-compania-de-seguridad-s-a | sub_sector |  | Prosegur operates in business  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | prosiebensat-1-media-se-52d34a8f | role_disclosure | Chairman of the Executive Boar | individual | Fail (hard) | CORE-03: quote not in the source text |
@@ -2705,11 +2664,13 @@ Pay fields, over 3411 executive roles:
 | prosus | pension_contribution | Chief Financial Officer | 147000 | Fail (hard) | CORE-03: quote not in the source text |
 | prosus | sti_paid | Chief Financial Officer | 634000 | Fail (hard) | CORE-03: quote not in the source text |
 | prosus | total_remuneration | Chief Financial Officer | 5879000 | Fail (hard) | CORE-03: quote not in the source text |
-| prudential-plc-c6ad5538 | benefits_value | Chief Executive Officer | 635000 | Fail (hard) | CORE-03: quote not in the source text |
-| prudential-plc-c6ad5538 | lti_vested | Chief Executive Officer | 3581000 | Fail (hard) | CORE-03: quote not in the source text |
-| prudential-plc-c6ad5538 | pension_contribution | Chief Executive Officer | 207000 | Fail (hard) | CORE-03: quote not in the source text |
-| prudential-plc-c6ad5538 | revenue_by_segment |  | Hong Kong: 2221; Indonesia: 25 | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 6,990,000,000 vs 11,080,000,000 (36.9% apart) |
-| prudential-plc-c6ad5538 | sti_max | Chief Executive Officer | 200 | Fail (hard) | CORE-03: quote not in the source text |
+| prudential-plc-c6ad5538 | benefits_value | Chief Executive Officer | 635000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| prudential-plc-c6ad5538 | lti_vested | Chief Executive Officer | 3581000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| prudential-plc-c6ad5538 | pension_contribution | Chief Executive Officer | 207000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| prudential-plc-c6ad5538 | revenue_by_segment |  | Hong Kong: 2221; Indonesia: 25 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 6,990,000,000 vs 11,080,000,000 (36.9% apart) |
+| prudential-plc-c6ad5538 | sti_max | Chief Executive Officer | 200 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| public-property-invest | largest_holders |  | Samhällsbyggnadsbolaget i Nord | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| public-property-invest | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | puretech-health-plc-df8e539a | share_price |  | 1.204 | Fail (hard) | CORE-02: 1.204 not in the quote |
 | pz-cussons-plc-a434b740 | shareholding_requirement |  | Executive Directors: 200% of s | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | qev | revenue_by_country |  | Sweden: 4144785; Spain: 251881 | Fail | CORE-04: no period_end; NUM-08: adds up to 13,446,829 vs 22,991,751 (41.5% apart) |
@@ -2719,7 +2680,7 @@ Pay fields, over 3411 executive roles:
 | qualco-group-s-a | ultimate_parent |  | Wokalon Finances Limited | Fail (hard) | CORE-02: not in the quote: finances limited |
 | quest-holdings-s-a | base_salary | Managing Director Executive Me | 537400 | Fail (hard) | CORE-03: quote not in the source text |
 | quest-holdings-s-a | base_salary | Deputy Managing Director Execu | 397000 | Fail (hard) | CORE-03: quote not in the source text |
-| quest-holdings-s-a | benefits |  | ιατροφαρμακευτική και νοσοκομε | Fail (hard) | CORE-03: quote not in the source text |
+| quest-holdings-s-a | benefits |  | ιατροφαρμακευτική και νοσοκομε | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | quest-holdings-s-a | benefits_value | Chairman - Executive Member | 56200 | Fail (hard) | CORE-03: quote not in the source text |
 | quest-holdings-s-a | benefits_value | Managing Director Executive Me | 25400 | Fail (hard) | CORE-03: quote not in the source text |
 | quest-holdings-s-a | benefits_value | Deputy Managing Director Execu | 13700 | Fail (hard) | CORE-03: quote not in the source text |
@@ -2748,18 +2709,20 @@ Pay fields, over 3411 executive roles:
 | rath-ag-9e9ac567 | base_salary | Member of the Management Board | 290000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rath-ag-9e9ac567 | benefits_value | Member of the Management Board | 15000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rath-ag-9e9ac567 | benefits_value | Member of the Management Board | 10000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| rath-ag-9e9ac567 | staff_by_country |  | Deutschland: 195; USA: 89; Ung | Fail | CORE-04: no period_end |
 | rath-ag-9e9ac567 | sti_paid | Member of the Management Board | 44000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rath-ag-9e9ac567 | total_remuneration | Member of the Management Board | 349000 | Fail (hard) | XF-01: parts add up to 364,000, more than the stated 349,000; XF-02: parts add up to 364,000, stated 349,000 |
 | rath-ag-9e9ac567 | total_remuneration | Member of the Management Board | 419000 | Fail (hard) | XF-01: parts add up to 429,000, more than the stated 419,000; XF-02: parts add up to 429,000, stated 419,000 |
 | rathbones-group-plc-272d1adc | pension_type |  | defined contribution, defined  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rc365-holding-plc-1f4ebdbd | largest_holders |  | LYS Limited 17.3%; Alvar Finan | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| rc365-holding-plc-1f4ebdbd | listing_date |  | March 2022 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | rc365-holding-plc-1f4ebdbd | ownership_type |  | family_owned | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rc365-holding-plc-1f4ebdbd | pe_stake_5pct |  | no | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| rc365-holding-plc-1f4ebdbd | total_assets |  | 11122422 | Fail (hard) | CORE-02: 11122422 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | rcs-mediagroup | staff_by_country |  | Italia: 1781; Spagna: 1083; Al | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | reach-plc-e8816dd8 | lti_vested | CFO | 177186 | Fail (hard) | CORE-02: 177186 not in the quote |
 | readcrest-capital-ag-e4689651 | fte |  | 0 | Fail | CORE-04: no period_end; NUM-04: 0 outside 0.5..5e+06 |
 | readcrest-capital-ag-e4689651 | revenue_by_segment |  | Pflegedienstleistungen: 128309 | Fail | NUM-08: adds up to 158,637,671 vs 128,312,658 (23.6% apart) |
+| real-consulting-s-a | controlling_owner_name |  | Nikolaos Vardinoyannis | Fail (hard) | CORE-02: not in the quote: nikolaos |
 | realia-business-s-a | ebitda |  | 149982000 | Fail (hard) | CORE-02: 149982 not in the quote |
 | record-plc-8e9102d2 | lti_granted | CEO | 4042000 | Fail (hard) | CORE-02: 4042000 not in the quote |
 | record-plc-8e9102d2 | lti_granted | Executive Director (until 31 M | 2204000 | Fail (hard) | CORE-02: 2204000 not in the quote |
@@ -2783,15 +2746,12 @@ Pay fields, over 3411 executive roles:
 | redeia-corporacion-s-a | sub_sector |  | Its core activities comprise t | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | redeia-corporacion-s-a | ticker |  | REE | Fail (hard) | CORE-02: not in the quote: ree |
 | relx-plc-28248427 | sti_paid | CEO | 2338000 | Fail (hard) | CORE-02: 2338 not in the quote |
+| ren-redes-energeticas-nacionais-sgps-s-a | exchange_segment |  | Regulated Market | Fail (hard) | CORE-02: not in the quote: regulated market |
 | renishaw-plc-02f27561 | total_remuneration | Group Finance Director (until  | 268000 | Fail (hard) | XF-01: parts add up to 562,000, more than the stated 268,000; XF-02: parts add up to 562,000, stated 268,000 |
 | renta-corporacion-real-estate-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | renta-corporacion-real-estate-s-a | listing_date |  | April 2006 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | renta-corporacion-real-estate-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rentokil-initial-plc-8eff6540 | lti_vested | Former Chief Financial Officer | 436700 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| repsol-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: quote not in the source text |
-| repsol-s-a | headcount |  | 2954 | Fail (hard) | CORE-03: quote not in the source text |
-| repsol-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: quote not in the source text |
-| repsol-s-a | revenue_by_segment |  | Upstream: 2266; Industrial: 27 | Fail | CORE-04: no period_end; NUM-08: adds up to 33,948,000,000 vs 54,421,000,000 (37.6% apart) |
 | repsol-s-a | share_price |  | 15.925 | Fail (hard) | CORE-02: 15.925 not in the quote |
 | retail-estates | lti_target | Other members of the managemen | 15 | Fail (hard) | CORE-02: 15 not in the quote |
 | revo-insurance | revenue_by_country |  | Italia: 379931; Estero (tra cu | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 398,121,000 vs 287,519,000 (38.5% apart) |
@@ -2803,8 +2763,8 @@ Pay fields, over 3411 executive roles:
 | rheinmetall-ag-cf2ff08a | sti_max | Member of the Executive Board  | 250 | Fail (hard) | CORE-02: 250 not in the quote |
 | rheinmetall-ag-cf2ff08a | sti_max | Member of the Executive Board  | 250 | Fail (hard) | CORE-02: 250 not in the quote |
 | rheinmetall-ag-cf2ff08a | sti_max | Member of the Executive Board  | 250 | Fail (hard) | CORE-02: 250 not in the quote |
-| rheinmetall-ag-cf2ff08a | sub_sector |  | With the discontinuation of it | Fail (hard) | CORE-03: quote not in the source text |
-| rheinmetall-ag-cf2ff08a | total_assets |  | 14000000000 | Fail (hard) | CORE-03: quote not in the source text |
+| rheinmetall-ag-cf2ff08a | sub_sector |  | With the discontinuation of it | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| rheinmetall-ag-cf2ff08a | total_assets |  | 14000000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rhi-magnesita-n-v-fb7495f7 | headcount |  | 15913 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | rhi-magnesita-n-v-fb7495f7 | sub_sector |  | RHI Magnesita is a global supp | Fail (hard) | CORE-03: quote not in the source text |
 | rhoen-klinikum-0a013089 | role_disclosure | Vorstandsvorsitzender (ab 1. N | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2902,7 +2862,7 @@ Pay fields, over 3411 executive roles:
 | sartorius-ag-a22309c5 | role_disclosure | Executive Board Chairman (as o | individual | Fail (hard) | CORE-03: quote not in the source text |
 | savills-plc-159e730d | sti_target | Group Chief Executive Officer  | 33.33 | Fail (hard) | CORE-02: 33.33 not in the quote |
 | savills-plc-159e730d | sti_target | Group Chief Financial Officer  | 33.33 | Fail (hard) | CORE-02: 33.33 not in the quote |
-| sca-a | revenue_by_segment |  | Forest: 9962; Wood: 6125; Pulp | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 30,231,000,000 vs 20,427,000,000 (48.0% apart) |
+| sca-a | revenue_by_segment |  | Forest: 158; Wood: 6125; Pulp: | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 20,427,000,000 vs 23,447,000,000 (12.9% apart) |
 | sca-a | total_remuneration | Other senior executives | 32037696 | Fail (hard) | XF-01: parts add up to 40,234,080, more than the stated 32,037,696; XF-02: parts add up to 40,234,080, stated 32,037,696 |
 | schindler-holding-ag-d2b61912 | base_salary | Nonexecutive member with opera | 242000 | Fail (hard) | CORE-02: 242 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | schindler-holding-ag-d2b61912 | base_salary | Member of the Supervisory and  | 820000 | Fail (hard) | CORE-02: 820 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
@@ -2933,22 +2893,15 @@ Pay fields, over 3411 executive roles:
 | schweiter-technologies-ag-b9dd7eca | pension_contribution | Group Management | 232000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | schweiter-technologies-ag-b9dd7eca | pension_contribution | CEO | 143000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | schweiter-technologies-ag-b9dd7eca | shareholding_requirement |  | Share-based compensation for B | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| sealand-capital-galaxy-limited-126bc181 | fte |  | 4 | Fail (hard) | CORE-03: quote not in the source text |
-| sealand-capital-galaxy-limited-126bc181 | headcount |  | 4 | Fail (hard) | CORE-03: quote not in the source text |
+| sealand-capital-galaxy-limited-126bc181 | fte |  | 4 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | seb-a | total_remuneration | Other members of the Group Exe | 85984864 | Fail (hard) | XF-01: parts add up to 105,243,201, more than the stated 85,984,864; XF-02: parts add up to 105,243,201, stated 85,984,864 |
-| seb-c | revenue |  | -411000 | Fail | CORE-04: no period_end; NUM-04: -411000 outside 0..1e+14 |
-| seb-c | revenue_by_country |  | Sweden: 46498; Norway: 4315; D | Fail | CORE-04: no period_end; NUM-08: adds up to 76,903,000,000 vs -411,000 (18711292.2% apart) |
-| seb-c | revenue_by_segment |  | Corporate & Investment Banking | Fail | CORE-04: no period_end; NUM-08: adds up to 76,928,000,000 vs -411,000 (18717374.9% apart) |
-| seb-c | staff_by_segment |  | Corporate & Investment Banking | Fail | CORE-04: no period_end; NUM-08: adds up to 11,889 vs 189 (6190.5% apart) |
+| seb-c | staff_by_segment |  | Corporate & Investment Banking | Fail | CORE-04: no period_end; NUM-08: adds up to 11,889 vs 19,922 (40.3% apart) |
 | seb-c | total_remuneration | VD samt vice VD | -8931000 | Fail (hard) | NUM-04: -8.931e+06 outside 0..5e+10; XF-01: parts add up to -8,931,000, more than the stated -8,931,000 |
 | seb-c | total_remuneration | Risktagare | -24486000 | Fail (hard) | NUM-04: -2.4486e+07 outside 0..5e+10; XF-01: parts add up to -24,486,000, more than the stated -24,486,000 |
 | seb-c | total_remuneration | Övriga | -157650000 | Fail (hard) | NUM-04: -1.5765e+08 outside 0..5e+10; XF-01: parts add up to -157,651,000, more than the stated -157,650,000 |
-| seco | controlling_owner |  | family | Fail (hard) | CORE-03: quote not in the source text |
-| seco | controlling_owner_name |  | Daniele Conti | Fail (hard) | CORE-03: quote not in the source text |
 | seco | largest_holders |  | Daniele Conti 21.66%; Luciano  | Fail (hard) | CORE-03: quote not in the source text |
-| seco | ownership_type |  | family_owned | Fail (hard) | CORE-03: quote not in the source text |
-| seco | pe_stake_5pct |  | no | Fail (hard) | CORE-03: quote not in the source text |
-| secunet-security-ag-c4d9b7e4 | revenue_by_segment |  | Public Sector: 412.4395; Busin | Fail (hard) | CORE-03: quote not in the source text |
+| seco | pe_stake_5pct |  | yes | Fail (hard) | CORE-03: quote not in the source text |
+| secunet-security-ag-c4d9b7e4 | revenue_by_segment |  | Public Sector: 412.4395; Busin | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | semapa-sociedade-de-investimento-e-gestao-sgps-s-a | share_price |  | 20.9 | Fail (hard) | CORE-02: 20.9 not in the quote |
 | semperit-ag-holding-2a7b594a | listing_date |  | 1890 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | sensirion-holding-ag-0c2fb93b | base_salary | CEO | 444184 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2959,9 +2912,8 @@ Pay fields, over 3411 executive roles:
 | sensirion-holding-ag-0c2fb93b | sti_paid | Other EC | 252170 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | sensirion-holding-ag-0c2fb93b | total_remuneration | CEO | 628853 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | sensirion-holding-ag-0c2fb93b | total_remuneration | Other EC | 1686136 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-02: parts add up to 1,466,088, stated 1,686,136 |
-| sentia | revenue_by_country |  | Norway: 9404; Sweden: 2369 | Fail (hard) | CORE-03: quote not in the source text |
-| sequana-medical | benefits_value | Chief Executive Officer | 18985 | Fail (hard) | CORE-03: quote not in the source text |
-| sequana-medical | other_names |  | Sequana Medical Aktiengesellsc | Fail (hard) | CORE-02: not in the quote: sequana medical |
+| sentia | revenue_by_country |  | Norway: 9417.6; Sweden: 2354.4 | Fail (hard) | CORE-03: quote not in the source text |
+| sequana-medical | benefits_value | Chief Executive Officer | 18985 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | serco-group-plc-96a15710 | benefits_value | Group Chief Financial Officer | 52599 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | serco-group-plc-96a15710 | lti_vested | Group Chief Financial Officer | 1390285 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | serco-group-plc-96a15710 | pension_contribution | Group Chief Financial Officer | 40368 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
@@ -2976,6 +2928,7 @@ Pay fields, over 3411 executive roles:
 | sgs-ag-65380806 | aggregate_headcount | Other ExCo | 13 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | sgs-ag-65380806 | benefits_value | Chief Executive Officer | 24000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | sgs-ag-65380806 | pension_contribution | Chief Executive Officer | 119000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| sgs-ag-65380806 | revenue_by_country |  | Asia Pacific: 2027; North Amer | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 6,165,000,000 vs 6,945,000,000 (11.2% apart) |
 | sgs-ag-65380806 | total_remuneration | Chief Executive Officer | 1393000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; XF-01: parts add up to 4,355,000, more than the stated 1,393,000; XF-02: parts add up to 4,355,000, stated 1,393,000 |
 | shaftesbury-capital-plc-1cc22072 | pension_type |  | defined contribution, 17.5 per | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | shell-plc | listing_date |  | 2005-07-20 | Fail (hard) | CORE-03: quote not in the source text |
@@ -3022,21 +2975,17 @@ Pay fields, over 3411 executive roles:
 | smiths-group-plc-74ee79d4 | pension_contribution | CEO | 120000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | smiths-group-plc-74ee79d4 | pension_contribution | Chief Financial Officer | 77000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | snam | share_price |  | 5.656 | Fail (hard) | CORE-02: 5.656 not in the quote |
-| snam | staff_by_country |  | Northern Italy: 2995; Central  | Fail (hard) | CORE-03: quote not in the source text |
+| snam | staff_by_country |  | Northern Italy: 2995; Central  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | softing-ag-365a9352 | share_price |  | 2.62 | Fail (hard) | CORE-03: quote not in the source text |
 | softwareone-holding-ag-ee2860ae | lti_granted | CFO (until May 31, 2025) | 0 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | softwareone-holding-ag-ee2860ae | lti_granted | Other EB members | 1320250 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | softwareone-holding-ag-ee2860ae | lti_target | Other EB members | 27 | Fail (hard) | COD-01: unit '' is not a target form |
 | softwareone-holding-ag-ee2860ae | sti_target | Other EB members | 22 | Fail (hard) | COD-01: unit '' is not a target form |
 | solaria-energia-y-medio-ambiente-s-a | base_salary | Consejero Ejecutivo | 0 | Fail (hard) | CORE-02: 0 not in the quote |
-| solaria-energia-y-medio-ambiente-s-a | controlling_owner |  | none | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| solaria-energia-y-medio-ambiente-s-a | ownership_type |  | widely_held | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
-| solaria-energia-y-medio-ambiente-s-a | revenue |  | 600000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| solaria-energia-y-medio-ambiente-s-a | total_assets |  | 1990000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | solaria-energia-y-medio-ambiente-s-a | total_remuneration | Consejero Ejecutivo | 0 | Fail (hard) | CORE-02: 0 not in the quote |
 | soltec-power-holdings-s-a | controlling_owner_name |  | DVCP I RAIF SICAV SCA – DVCP R | Fail (hard) | CORE-02: not in the quote: dvcp raif sicav sca dvcp renewable |
 | soltec-power-holdings-s-a | exchange_segment |  | Mercado Continuo | Fail (hard) | CORE-02: not in the quote: mercado continuo |
-| solvac | benefits |  | reimbursement of travel expens | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| solvac | benefits |  | reimbursement of travel expens | Fail (hard) | CORE-03: quote not in the source text |
 | solvay | benefits |  | company car or vehicle allowan | Fail (hard) | CORE-03: quote not in the source text |
 | solvay | shareholding_requirement |  | Non-executive directors: share | Fail (hard) | CORE-03: quote not in the source text |
 | somec | staff_by_segment |  | Horizons: sistemi ingegnerizza | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; CORE-04: no period_end; NUM-08: adds up to 607 vs 995 (39.0% apart) |
@@ -3066,7 +3015,7 @@ Pay fields, over 3411 executive roles:
 | sport-lisboa-e-benfica-futebol-sad | ebitda |  | 32400000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | sport-lisboa-e-benfica-futebol-sad | sti_max | Administrador Executivo/Vice-P | 40 | Fail (hard) | COD-01: unit '' is not a target form |
 | ssab-b | listing_date |  | 1988 | Fail (hard) | CORE-02: not in the quote: 1988 |
-| ssab-b | shareholding_requirement |  | LTI participants must hold sha | Fail (hard) | CORE-03: quote not in the source text |
+| ssab-b | shareholding_requirement |  | LTI participants must hold sha | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ssp-group-plc-e4d12504 | benefits |  | private health insurance for t | Fail (hard) | CORE-03: quote not in the source text |
 | ssp-group-plc-e4d12504 | lti_max | Group CEO | 200 | Fail (hard) | CORE-03: quote not in the source text |
 | ssp-group-plc-e4d12504 | lti_max | Deputy CEO (until 30 September | 200 | Fail (hard) | CORE-03: quote not in the source text |
@@ -3079,8 +3028,7 @@ Pay fields, over 3411 executive roles:
 | st-james-s-place-plc-23c228ff | share_price |  | 13.845 | Fail (hard) | CORE-02: 13.845 not in the quote |
 | st-james-s-place-plc-23c228ff | sti_paid | Chief Executive Officer | 1702297 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | st-james-s-place-plc-23c228ff | sti_paid | Chief Financial Officer | 1028438 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| stabilus-se-52dccb73 | sub_sector |  | specializing in particular in  | Fail (hard) | CORE-03: quote not in the source text |
-| stadlauer-malzfabrik-ag-8a23c30d | sub_sector |  | Holdingfunktion | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| stabilus-se-52dccb73 | sub_sector |  | specializing in particular in  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | starragtornos-group-ag-15e3832b | base_salary | Other members of the Executive | 637000 | Fail (hard) | CORE-02: 637 not in the quote |
 | starragtornos-group-ag-15e3832b | benefits_value | Other members of the Executive | 26000 | Fail (hard) | CORE-02: 26 not in the quote |
 | starragtornos-group-ag-15e3832b | pension_contribution | Other members of the Executive | 130000 | Fail (hard) | CORE-02: 130 not in the quote |
@@ -3145,12 +3093,12 @@ Pay fields, over 3411 executive roles:
 | telekom-austria-ag-62fec5fa | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | temenos-ag-21209ec1 | shareholding_requirement |  | CEO: 5 times annual fixed sala | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | terna | share_price |  | 9.054 | Fail (hard) | CORE-02: 9.054 not in the quote |
-| terna | staff_by_segment |  | Regulated Activities: 5694; No | Fail (hard) | CORE-03: quote not in the source text |
+| terna | staff_by_segment |  | Regulated Activities: 5694; No | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tesmec | benefits |  | company car (fringe benefit),  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tesmec | total_remuneration | Presidente del CdA (Ambrogio C | 2000 | Fail (hard) | XF-01: parts add up to 10,000, more than the stated 2,000; XF-02: parts add up to 10,000, stated 2,000 |
 | tessellis | listing_date |  | October 1999 | Fail (hard) | COD-06: not a year, a year and month, or a date |
 | tessellis | pension_type |  | defined contribution | Fail (hard) | CORE-03: quote not in the source text |
-| tessenderlo | role_disclosure | Uitvoerend bestuurder | individual | Fail (hard) | CORE-03: quote not in the source text |
+| tessenderlo | role_disclosure | Uitvoerend bestuurder | individual | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | texaf | lti_max | Directeur de l’activité digita | 750000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tharisa-plc-f4ea0c2f | headcount |  | 2966 | Fail (hard) | CORE-02: 2966 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | tharisa-plc-f4ea0c2f | staff_by_country |  | South Africa: 1993; Zimbabwe:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 2,699 vs 2,966 (9.0% apart) |
@@ -3168,7 +3116,6 @@ Pay fields, over 3411 executive roles:
 | the-british-land-company-plc-ff87bb98 | total_remuneration | CFO | 1862000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | the-navigator-company-s-a | exchange_segment |  | Main Market | Fail (hard) | CORE-02: not in the quote: main market |
 | the-sage-group-plc-a2e841b0 | fte |  | 11074 | Fail (hard) | CORE-03: quote not in the source text |
-| the-smarter-web-company-plc-1e8404aa | exchange_segment |  | AQSE Growth Market | Fail (hard) | CORE-02: not in the quote: aqse |
 | the-swatch-group-ag-6a144b9f | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | thg-plc-24b2c5db | sti_target | COO (until 2 January 2025) | 100 | Fail (hard) | CORE-02: 100 not in the quote |
 | thg-plc-24b2c5db | total_remuneration | Executive Director and Chief E | 33000 | Fail (hard) | XF-01: parts add up to 34,000, more than the stated 33,000; XF-02: parts add up to 34,000, stated 33,000 |
@@ -3177,36 +3124,39 @@ Pay fields, over 3411 executive roles:
 | thurgauer-kantonalbank-3b36a058 | pension_type |  | defined contribution. For fixe | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | tinc | exchange_segment |  | Continuous market | Fail (hard) | CORE-02: not in the quote: continuous market |
 | tinc | revenue |  | 150000000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| titan-s-a | benefits_value | Management Committee | 127267 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | benefits_value | Management Committee (until hi | 18684 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | benefits_value | Management Committee member (a | 58200 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | pension_contribution | Management Committee | 30018 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | pension_contribution | Management Committee (until hi | 11092 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | pension_contribution | Management Committee member (a | 21250 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | sti_paid | Management Committee | 202953 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | sti_paid | Management Committee (until hi | 70000 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | sti_paid | Management Committee member (a | 196096 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | total_remuneration | Management Committee | 660416 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | total_remuneration | Management Committee (until hi | 315694 | Fail (hard) | CORE-03: quote not in the source text |
-| titan-s-a | total_remuneration | Management Committee member (a | 488045 | Fail (hard) | CORE-03: quote not in the source text |
+| titan-s-a | benefits_value | Management Committee | 127267 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | benefits_value | Management Committee (until hi | 18684 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | benefits_value | Management Committee member (a | 58200 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | pension_contribution | Management Committee | 30018 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | pension_contribution | Management Committee (until hi | 11092 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | pension_contribution | Management Committee member (a | 21250 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | sti_paid | Management Committee | 202953 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | sti_paid | Management Committee (until hi | 70000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | sti_paid | Management Committee member (a | 196096 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | total_remuneration | Management Committee | 660416 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | total_remuneration | Management Committee (until hi | 315694 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| titan-s-a | total_remuneration | Management Committee member (a | 488045 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tkh-group | benefits |  | business allowances, private u | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tkh-group | lti_max | Chairman of the Executive Boar | 270 | Fail (hard) | CORE-02: 270 not in the quote |
 | tkh-group | lti_max | Member of the Executive Board, | 270 | Fail (hard) | CORE-02: 270 not in the quote |
 | tkh-group | lti_max | Member of the Executive Board | 270 | Fail (hard) | CORE-02: 270 not in the quote |
-| tkms-ag-co-kgaa-f468ef4d | aggregate_headcount | TKMS Management Board | 4 | Fail (hard) | CORE-03: quote not in the source text |
+| tkms-ag-co-kgaa-f468ef4d | aggregate_headcount | TKMS Management Board | 4 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | topps-tiles-plc-85c83f1d | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
+| total-graphite-plc-c68433cc | ebitda |  | -5100000000 | Fail (hard) | CORE-02: -5100000 not in the quote |
 | town-centre-securities-plc-5107b789 | sub_sector |  | a property investment and deve | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | toyota-caetano-portugal-s-a | base_salary | Presidente Executivo | 370528 | Fail (hard) | CORE-02: 370528 not in the quote |
 | toyota-caetano-portugal-s-a | base_salary | Vogal Executivo (Maria Angelin | 304724 | Fail (hard) | CORE-02: 304724 not in the quote |
+| toyota-caetano-portugal-s-a | headcount |  | 1681 | Fail (hard) | CORE-02: 1681 not in the quote |
 | toyota-caetano-portugal-s-a | sti_max | Presidente Executivo | 3 | Fail (hard) | COD-01: unit '' is not a target form |
 | toyota-caetano-portugal-s-a | sti_max | Vogal Executivo (Maria Angelin | 3 | Fail (hard) | COD-01: unit '' is not a target form |
 | toyota-caetano-portugal-s-a | sti_max | Vogal Executivo (Gisela Maria  | 3 | Fail (hard) | COD-01: unit '' is not a target form |
 | toyota-caetano-portugal-s-a | sti_max | Vogal Executivo (Miguel Pedro  | 3 | Fail (hard) | COD-01: unit '' is not a target form |
+| toyota-caetano-portugal-s-a | total_assets |  | 470740760 | Fail (hard) | CORE-02: 470740760 not in the quote |
 | toyota-caetano-portugal-s-a | total_remuneration | Presidente Executivo | 479678 | Fail (hard) | CORE-02: 479678 not in the quote |
 | toyota-caetano-portugal-s-a | total_remuneration | Vogal Executivo (Maria Angelin | 356174 | Fail (hard) | CORE-02: 356174 not in the quote |
 | toyota-caetano-portugal-s-a | total_remuneration | Vogal Executivo (Gisela Maria  | 179400 | Fail (hard) | CORE-02: 179400 not in the quote |
 | toyota-caetano-portugal-s-a | total_remuneration | Vogal Executivo (Miguel Pedro  | 179400 | Fail (hard) | CORE-02: 179400 not in the quote |
-| traton-se-8a6b8f62 | staff_by_country |  | Germany: 21239; Sweden: 22570; | Fail | NUM-08: adds up to 59,187 vs 109,826 (46.1% apart) |
+| traton-se-8a6b8f62 | staff_by_country |  | Deutschland: 21292; Schweden:  | Fail | NUM-08: adds up to 58,366 vs 107,454 (45.7% apart) |
 | travis-perkins-plc-53aadfa6 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | trevi-finanziaria-industriale | controlling_owner_name |  | CDP Equity S.p.A. | Fail (hard) | CORE-02: not in the quote: equity |
 | triboo | sti_target | Presidente | 89000 | Fail (hard) | CORE-03: quote not in the source text |
@@ -3220,17 +3170,19 @@ Pay fields, over 3411 executive roles:
 | ttl-beteiligungs-und-grundbesitz-ag-02636470 | sti_max | CEO | 50 | Fail (hard) | COD-01: unit '' is not a target form |
 | ttl-beteiligungs-und-grundbesitz-ag-02636470 | sti_max | CFO (until July 2024) | 50 | Fail (hard) | COD-01: unit '' is not a target form |
 | tubacex-s-a | share_price |  | 3.335 | Fail (hard) | CORE-02: 3.335 not in the quote |
-| tubize-fin | controlling_owner_name |  | FEJ SRL, Daniel Janssen, Altaï | Fail (hard) | CORE-02: not in the quote: fej srl |
+| tubos-reunidos-s-a | revenue_by_segment |  | Downstream: 87500; Midstream:  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tubos-reunidos-s-a | share_price |  | 0.317 | Fail (hard) | CORE-02: 0.317 not in the quote |
-| tubos-reunidos-s-a | staff_by_country |  | Alemania: 4; España: 1259; Est | Fail (hard) | CORE-03: quote not in the source text |
+| tubos-reunidos-s-a | staff_by_country |  | Alemania: 4; España: 1259; Est | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | tx-group-ag-cdcf98d0 | role_disclosure | Executive Management | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | uie | sti_max | Managing Director | 50 | Fail (hard) | COD-01: unit '' is not a target form |
 | umg | benefits_value | Chairman and Chief Executive O | 5265744 | Fail (hard) | CORE-02: 5265744 not in the quote; CORE-03: source not cached; the run itself did not find the quote |
 | umg | benefits_value | Deputy Chief Executive Officer | 60783 | Fail (hard) | CORE-02: 60783 not in the quote |
 | umg | largest_holders |  | Vivendi SE 43.38%; V. Bolloré  | Fail (hard) | NUM-07: holdings add up to 131.23% |
-| unibios-holdings-s-a | revenue_by_segment |  | ΘΕΑΞ, NEOVENT: 127153.51; Επεξ | Fail (hard) | CORE-03: quote not in the source text |
+| unibios-holdings-s-a | revenue_by_segment |  | ΘΕΑΞ, NEOVENT: 127153.51; Επεξ | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| unicorn-mineral-resources-plc-3fc39557 | revenue |  | 0 | Fail (hard) | CORE-03: quote not in the source text |
 | uniper-se-2cd8e9fe | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| unipol | staff_by_country |  | Italy: 11949; Serbia: 1219; Ir | Fail (hard) | CORE-03: quote not in the source text |
+| unipol | staff_by_country |  | Italy: 11949; Serbia: 1219; Ir | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| united-eco-solutions-ag-44c5756c | listing_date |  | 2026-05-19 | Fail (hard) | CORE-02: not in the quote: 2026 19 |
 | upland-resources-limited-813e7dce | exchange |  | OTCQB | Fail (hard) | COD-01: 'OTCQB' matches no ISO 10383 exchange |
 | utd-internet-ag-fa5f4803 | controlling_owner_name |  | Ralph Dommermuth | Fail (hard) | CORE-02: not in the quote: ralph |
 | v-lanschot-kempen | largest_holders |  | Stichting Administratiekantoor | Fail (hard) | NUM-07: holdings add up to 149.73% |
@@ -3241,7 +3193,7 @@ Pay fields, over 3411 executive roles:
 | vat-group-ag-ccdd96de | pay_currency | Other GEC | CHF | Fail | CORE-04: no period_end |
 | vat-group-ag-ccdd96de | pension_type |  | occupational pension plans, in | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | verbio-se-9b8df34d | listing_date |  | 2006 | Fail (hard) | CORE-02: not in the quote: 2006 |
-| verbio-se-9b8df34d | revenue_by_country |  | Germany: 1079756; Poland: 2799 | Fail (hard) | CORE-03: quote not in the source text; NUM-08: adds up to 1,608,060,000 vs 1,872,665,000 (14.1% apart) |
+| verbio-se-9b8df34d | revenue_by_country |  | Germany: 1079756; Poland: 2799 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; NUM-08: adds up to 1,608,060,000 vs 1,872,665,000 (14.1% apart) |
 | verbund | lti_received | CRO (from 1 January 2024) | 0 | Fail (hard) | CORE-03: quote on page 21, link says page 19 |
 | verbund | pay_currency | CEO | EUR | Fail | CORE-04: no period_end |
 | verbund | pay_currency | CFO | EUR | Fail | CORE-04: no period_end |
@@ -3250,7 +3202,7 @@ Pay fields, over 3411 executive roles:
 | verbund | pension_contribution | CRO (from 1 January 2024) | 49000 | Fail (hard) | CORE-03: quote on page 21, link says page 19 |
 | verbund | role_disclosure | CFO | individual | Fail (hard) | CORE-03: quote on page 20, link says page 19 |
 | verbund | role_disclosure | CRO (from 1 January 2024) | individual | Fail (hard) | CORE-03: quote on page 21, link says page 19 |
-| vgp | sti_max | Chief Executive Officer | 1.15 | Fail (hard) | CORE-03: quote not in the source text; COD-01: unit '' is not a target form |
+| vgp | sti_max | Chief Executive Officer | 1.15 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote; COD-01: unit '' is not a target form |
 | vgp | sti_max | Other members of the Executive | 1.09 | Fail (hard) | COD-01: unit '' is not a target form |
 | vgp | sti_target | Chief Executive Officer | 0.4 | Fail (hard) | COD-01: unit '' is not a target form |
 | vgp | sti_target | Other members of the Executive | 0.4 | Fail (hard) | COD-01: unit '' is not a target form |
@@ -3338,15 +3290,14 @@ Pay fields, over 3411 executive roles:
 | wdp | aggregate_headcount | Other members of the Managemen | 5 | Fail (hard) | CORE-03: quote not in the source text |
 | wdp | lti_target | Other members of the Managemen | 80 | Fail (hard) | CORE-03: quote not in the source text |
 | wdp | shareholding_requirement |  | WDP wijkt af van dit principe  | Fail (hard) | CORE-03: quote not in the source text |
-| wdp | sub_sector |  | WDP is een toonaangevende Euro | Fail (hard) | CORE-03: quote not in the source text |
 | wetherspoon-j-d-plc-f0b40e8d | accounting_basis |  | UK-adopted international accou | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wetherspoon-j-d-plc-f0b40e8d | ebitda |  | 203300000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wetherspoon-j-d-plc-f0b40e8d | fte |  | 24329 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wetherspoon-j-d-plc-f0b40e8d | pension_type |  | defined contribution, based on | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wetherspoon-j-d-plc-f0b40e8d | shares_outstanding |  | 106144586 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wetherspoon-j-d-plc-f0b40e8d | sub_sector |  | Wetherspoon owns and operates  | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| wiener-privatbank-se-e8881192 | revenue_by_country |  | Austria: 8900303 | Fail (hard) | CORE-03: quote not in the source text |
-| wiener-privatbank-se-e8881192 | staff_by_country |  | Austria: 77 | Fail (hard) | CORE-03: quote not in the source text |
+| wiener-privatbank-se-e8881192 | revenue_by_country |  | Austria: 8900303 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
+| wiener-privatbank-se-e8881192 | staff_by_country |  | Austria: 77 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wolford-ag-638e2dc1 | controlling_owner |  | corporate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wolford-ag-638e2dc1 | controlling_owner_name |  | FFG Wisdom (Luxembourg) S.à r. | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | wolford-ag-638e2dc1 | headcount |  | 712 | Fail (hard) | CORE-02: 712 not in the quote |
@@ -3361,13 +3312,13 @@ Pay fields, over 3411 executive roles:
 | workspace-group-plc-23f80ffe | pension_contribution | Outgoing CFO (1 April 2025 – 3 | 40000 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | workspace-group-plc-23f80ffe | sti_paid | Outgoing CEO (1 April 2025 – 1 | 200400 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | workspace-group-plc-23f80ffe | sti_paid | Outgoing CFO (1 April 2025 – 3 | 143300 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
-| wuestenrot-wuerttembergische-ag-07b9dfbc | revenue_by_segment |  | Housing: 1074; Life and health | Fail (hard) | CORE-03: quote not in the source text |
+| wuestenrot-wuerttembergische-ag-07b9dfbc | revenue_by_segment |  | Housing: 1074; Life and health | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | xior | lti_max | CEO | 75 | Fail (hard) | CORE-02: 75 not in the quote |
 | xior | lti_max | Other members of the executive | 75 | Fail (hard) | CORE-02: 75 not in the quote |
 | xior | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | xp-power-ltd-2507bfe3 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | xps-pensions-group-plc-bf3a20e5 | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
-| y-knot-invest-s-a | revenue_by_country |  | ΕΛΛΑΔΑ: 4032287; ΕΥΡΩΖΩΝΗ: 867 | Fail (hard) | CORE-03: quote not in the source text |
+| y-knot-invest-s-a | revenue_by_country |  | ΕΛΛΑΔΑ: 4032287; ΕΥΡΩΖΩΝΗ: 867 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ypsomed-holding-ag-9cb8acfe | benefits |  | Dienstaltersgeschenk | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | ypsomed-holding-ag-9cb8acfe | pension_contribution | Chief Executive Officer (CEO) | 130400 | Fail (hard) | CORE-02: 130.4 not in the quote |
 | ypsomed-holding-ag-9cb8acfe | pension_contribution | Other members of group managem | 479800 | Fail (hard) | CORE-02: 479.8 not in the quote |
@@ -3378,7 +3329,6 @@ Pay fields, over 3411 executive roles:
 | zigup-plc-d5f0480d | headcount |  | 7600 | Fail (hard) | CORE-03: source not cached; the run itself did not find the quote |
 | zigup-plc-d5f0480d | role_disclosure | Board of directors (non-execut | aggregate | Fail (hard) | CORE-01: no endpoint URL |
 | zigup-plc-d5f0480d | share_price |  | 3.97 | Fail (hard) | CORE-02: 3.97 not in the quote |
-| zoyo-limited-7dac566f | shares_outstanding |  | 55673122 | Fail (hard) | CORE-02: 55673122 not in the quote; CORE-05: period_end 'March 31, 2026' is not a date |
 | zublin-immobilien-holding-ag-cf81b4e5 | benefits |  | Sozialversicherungs-Beiträge,  | Fail (hard) | CORE-03: the run did not find the full quote (the note keeps only its start) |
 | zublin-immobilien-holding-ag-cf81b4e5 | pay_currency | CEO/CFO (ab 15. September 2024 | CHF | Fail | CORE-04: no period_end |
 | zublin-immobilien-holding-ag-cf81b4e5 | pay_currency | CEO/CFO (bis 31. Dezember 2024 | CHF | Fail | CORE-04: no period_end |
