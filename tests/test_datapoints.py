@@ -1,6 +1,7 @@
 """Data-point rows: where values come from, which value wins, and the CSV format."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from extractor import datapoints as dp
 from extractor.apis import Found
@@ -41,6 +42,24 @@ def test_local_only_keeps_api_route_and_skips_firecrawl_without_a_report(tmp_pat
     meter = {}
     dp.collect(t, docs=True, meter=meter, use_apis=True, local_only=True)
     assert meter["review"] == {"reason": "no annual report", "report_file": ""}
+
+
+def test_local_annual_review_accepts_exact_supplied_pdf_with_markdown(tmp_path):
+    pdf = tmp_path / "report.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    t = dp.Target(Company("exact-report", "Example SA", "LI"),
+                  annual_report_url=pdf.as_uri())
+    report = SimpleNamespace(path=str(pdf), report_type="Annual", format="pdf")
+
+    class Library:
+        reports = [report]
+
+        def markdown(self, selected):
+            assert selected is report
+            return object()
+
+    assert dp.selected_local_annual(t, Library()) is report
+    assert dp.local_annual_review(t, Library()) is None
 
 
 def test_pdf_value_gets_the_page_of_its_quote():
@@ -234,6 +253,12 @@ def test_build_value_uses_the_golden_unit():
     golden = {"unit": "millions", "currency": "SEK"}
     assert dp.build_value(golden, {"value": "2326200000", "unit": "SEK"}) == "2326.2"
     assert dp.build_value({"unit": ""}, {"value": "listed", "unit": ""}) == "listed"
+
+
+def test_golden_filled_skips_excel_input(tmp_path):
+    src = tmp_path / "companies.xlsx"
+    src.write_bytes(b"\xa5not csv")
+    assert dp.write_golden_filled(src, [], tmp_path / "filled.csv") is None
 
 
 def test_protocol_company_fields_from_the_report():

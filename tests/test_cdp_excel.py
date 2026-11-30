@@ -172,6 +172,28 @@ def test_companies_one_row_per_company(run, datapoints, tmp_path, monkeypatch):
     assert own["controlling_owner"] == "widely_held" and own["has_pe_stake"] is None
 
 
+def test_company_data_only_keeps_identity_without_financial_year(datapoints, tmp_path, monkeypatch):
+    monkeypatch.setattr(ce.rl, "default_root", lambda: None)
+    with open(datapoints, "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["new", "New SA", "company", "", "legal_name", "New SA", "", "annual report"])
+    companies = tmp_path / "companies.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Companies"
+    ws.append(["company_id", "country", "isin"])
+    ws.append(["acme", "DE", "DE0007164600"])
+    ws.append(["new", "FR", "FR0000000001"])
+    wb.save(companies)
+    out = tmp_path / "CDP_data.xlsx"
+
+    assert ce.main(["--datapoints", str(datapoints), "--companies", str(companies),
+                    "--out", str(out)]) == 0
+    rows = sheet(out, "Companies")
+    assert {r["company_name"] for r in rows} == {"ACME AG", "New SA"}
+    assert next(r for r in rows if r["company_name"] == "New SA")["country_code"] == "FR"
+    assert sheet(out, "Pay") == []
+
+
 def test_cdp_names_from_an_earlier_workbook(run, datapoints, tmp_path, monkeypatch):
     monkeypatch.setattr(ce.rl, "default_root", lambda: None)
     earlier = tmp_path / "earlier.xlsx"

@@ -2120,9 +2120,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
     if local_only and want_report:
         root = report_library.default_root()
         lib = report_library.ReportRetriever(root) if root else None
-        reports, _ = (report_library.local_reports(lib, c.name, c.country, c.lei)
-                      if lib else ({}, ""))
-        report = reports.get("Annual")
+        report = selected_local_annual(t, lib)
         if not report:
             meter["review"] = {"reason": "no annual report", "report_file": ""}
         elif lib.markdown(report) is None:
@@ -2133,6 +2131,7 @@ def collect(t: Target, docs: bool = True, doc_credits: int = DEFAULT_DOC_CREDITS
                       "report_type": report.format, "period_end_date": report.period_end,
                       "fiscal_year": report.period_end[:4] if report.period_end else None,
                       "debug": {"markdown_file": lib.markdown(report).path}}
+            error = None
 
     # 1. the annual-report pipeline
     lei_record = (result or {}).get("lei_record")
@@ -3221,6 +3220,8 @@ def build_value(golden: dict, row: dict) -> str:
 
 def write_golden_filled(src: Path, targets: list[Target], out: Path) -> Path | None:
     """The golden sample with build_value filled from our rows (same rows, same columns)."""
+    if src.suffix.lower() != ".csv":
+        return None
     text = src.read_text(encoding="utf-8-sig")
     rows = list(csv.DictReader(text.splitlines()))
     if not rows or "field" not in rows[0] or "build_value" not in rows[0]:
@@ -3322,7 +3323,8 @@ def main(argv: list[str] | None = None) -> int:
             s = report_library.attach(targets, str(root))
             print(f"Local reports ({root}): {s['companies']} companies found on disk "
                   f"({s['annual']} annual, {s['remuneration']} remuneration reports); "
-                  f"{s['not_found']} not there, searched with Firecrawl")
+                  + (f"{s['not_found']} not matched automatically (local-only: no Firecrawl search)"
+                     if args.local_only else f"{s['not_found']} not there, searched with Firecrawl"))
         elif args.local_reports:
             print(f"ERROR: {args.local_reports} has no {report_library.INDEX_FILE}", file=sys.stderr)
             return 1
@@ -3365,15 +3367,10 @@ def main(argv: list[str] | None = None) -> int:
         for t in todo:
             if not selection.needs_report(t.fields):
                 continue
-            reports, _ = (report_library.local_reports(lib, t.company.name, t.company.country,
-                                                       t.company.lei) if lib else ({}, ""))
-            report = reports.get("Annual")
-            if not report:
-                reason, report_file = "no annual report", ""
-            elif lib.markdown(report) is None:
-                reason, report_file = f"no .md for {report.file_name}", report.file_name
-            else:
+            review = local_annual_review(t, lib)
+            if review is None:
                 continue
+            reason, report_file = review
             review_rows.append({"company_id": t.company.company_id, "name": t.company.name,
                                 "country": t.company.country or "", "mode": "company",
                                 "reason": reason, "report_file": report_file})
@@ -3462,6 +3459,32 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as e:  # noqa: BLE001 - a report problem must not hide the run's result
             log.warning("Could not update the checks report and dashboard: %s", e)
     return code
+
+
+def local_annual_review(t: Target, lib: report_library.ReportRetriever | None
+                        ) -> tuple[str, str] | None:
+    """Review the exact supplied local report before falling back to index matching."""
+    report = selected_local_annual(t, lib)
+    if not report:
+        if supplied := local_file(t.annual_report_url or ""):
+            return "supplied annual report not indexed", supplied.name
+        return "no annual report", ""
+    if lib.markdown(report) is None:
+        return f"no .md for {report.file_name}", report.file_name
+    return None
+
+
+def selected_local_annual(t: Target, lib: report_library.ReportRetriever | None
+                          ) -> report_library.Report | None:
+    """Select the exact supplied annual PDF, or the retriever's company match."""
+    if lib is None:
+        return None
+    if supplied := local_file(t.annual_report_url or ""):
+        return next((r for r in lib.reports if r.report_type == "Annual" and r.format != "md"
+                     and Path(r.path).resolve() == supplied.resolve()), None)
+    reports, _ = report_library.local_reports(lib, t.company.name, t.company.country,
+                                              t.company.lei)
+    return reports.get("Annual")
 
 
 @dataclass

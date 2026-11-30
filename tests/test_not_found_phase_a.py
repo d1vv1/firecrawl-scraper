@@ -84,16 +84,13 @@ def _owners(holders):
                   ("controlling_owner", "controlling_owner_name", "ownership_type", "pe_stake_5pct"))]
 
 
-def test_no_holder_of_20_percent_is_widely_held_with_no_owner_to_name():
+def test_partial_holder_list_does_not_prove_widely_held():
     rows = _owners("BlackRock, Inc. 7.13%; FMR LLC 4.9%; Norges Bank 2.99%")
     dp.refresh(rows)
     by = _by(rows)
-    assert by["controlling_owner"]["value"] == "none"
-    assert by["ownership_type"]["value"] == "widely_held"
-    assert by["ownership_type"]["method"] == "DERIVED"
-    assert by["ownership_type"]["endpoint"] == "https://x/ar.pdf#page=9"
-    assert "BlackRock, Inc. 7.13%" in by["ownership_type"]["note"]
-    assert by["controlling_owner_name"]["note"] == dp.NO_CONTROLLING_OWNER
+    assert by["controlling_owner"]["value"] == ""
+    assert by["ownership_type"]["value"] == ""
+    assert by["controlling_owner_name"]["value"] == ""
     assert by["pe_stake_5pct"]["value"] == ""        # a 7% holder: its type is unknown
 
 
@@ -102,7 +99,7 @@ def test_groups_of_holders_are_not_holders():
     rows = _owners("Institutional 60.19%; Sparkassen Beteiligungs GmbH 12.59%; Erste Foundation 6.08%; "
                    "Retail 5.63%")
     dp.refresh(rows)
-    assert _by(rows)["ownership_type"]["value"] == "widely_held"
+    assert _by(rows)["ownership_type"]["value"] == ""
 
 
 def test_a_holder_of_20_percent_or_more_is_named_but_not_typed():
@@ -113,10 +110,10 @@ def test_a_holder_of_20_percent_or_more_is_named_but_not_typed():
     assert by["controlling_owner"]["value"] == "" and by["ownership_type"]["value"] == ""
 
 
-def test_every_stake_under_5_percent_means_no_pe_stake():
+def test_partial_holder_list_under_5_percent_does_not_rule_out_pe():
     rows = _owners("Schroders plc 4.99%; Mawer Investment Management Ltd. 4.99%; Norges Bank 2.98%")
     dp.refresh(rows)
-    assert _by(rows)["pe_stake_5pct"]["value"] == "no"
+    assert _by(rows)["pe_stake_5pct"]["value"] == ""
 
 
 def test_one_holder_or_no_stakes_settles_nothing():

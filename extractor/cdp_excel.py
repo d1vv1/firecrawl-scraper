@@ -399,8 +399,15 @@ def build(pay_runs: list[Path], datapoints: Path | None, companies_csv: Path | N
           fx_csv: Path | None, year: int, out: Path, references: list[Path] | None = None) -> dict:
     listed = {}
     if companies_csv and companies_csv.exists():
-        with open(companies_csv, encoding="utf-8-sig") as f:
-            listed = {r["company_id"]: r for r in csv.DictReader(f)}
+        if companies_csv.suffix.lower() in (".xlsx", ".xlsm"):
+            ws = load_workbook(companies_csv, read_only=True, data_only=True)["Companies"]
+            rows = ws.iter_rows(values_only=True)
+            head = list(next(rows))
+            listed = {r["company_id"]: r for values in rows
+                      if (r := dict(zip(head, values))).get("company_id")}
+        else:
+            with open(companies_csv, encoding="utf-8-sig") as f:
+                listed = {r["company_id"]: r for r in csv.DictReader(f)}
     vals, dp_names = company_values(datapoints)
     names = cdp_names(names_from)
     with open(TAXONOMY, encoding="utf-8") as f:
@@ -458,6 +465,8 @@ def build(pay_runs: list[Path], datapoints: Path | None, companies_csv: Path | N
                         "source": v["controlling_owner"]["endpoint"]})
             used.setdefault(cid, name)
 
+    for cid in vals:
+        used.setdefault(cid, name_of(cid, dp_names.get(cid, cid)))
     comp, seen, alias = [], {}, {}
     for cid, name in sorted(used.items(), key=lambda x: x[1]):
         v, lst = vals.get(cid, {}), listed.get(cid, {})
@@ -549,8 +558,8 @@ def main(argv=None) -> int:
     p.add_argument("--year", type=int, default=2025)
     p.add_argument("--out", type=Path, default=OUTPUT_DIR / "cdp" / f"CDP_data_{dt.date.today():%Y%m%d}.xlsx")
     a = p.parse_args(argv)
-    if not a.pay_run:
-        p.error("give at least one --pay-run")
+    if not a.pay_run and not a.datapoints.is_file():
+        p.error("give at least one --pay-run or an existing --datapoints CSV")
     runs = [Path(r) if Path(r).is_dir() else OUTPUT_DIR / "pay_roles" / r for r in a.pay_run]
     missing = [str(r) for r in runs if not (r / "companies").is_dir()]
     if missing:
