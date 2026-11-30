@@ -39,6 +39,14 @@ def test_local_report_uri_passes_locator_check():
     assert oc.core_01(missing_page, _ctx(missing_page)).outcome == "fail"
 
 
+def test_local_report_quote_is_checked_against_adjacent_markdown(tmp_path):
+    md = tmp_path / "annual.md"
+    md.write_text("Revenue 2025 123", encoding="utf-8")
+    source = oc.Sources(cache=tmp_path, output=tmp_path)
+    assert source.pages((tmp_path / "annual.pdf").as_uri() + "#page=1") == {
+        1: "Revenue 2025 123"}
+
+
 def test_core_02_value_in_quote():
     ctx = _ctx()
     base = _row(data_point="base_salary", value="1242000",

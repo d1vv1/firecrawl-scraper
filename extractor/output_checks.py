@@ -30,6 +30,8 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from . import gcs
 from .config import CACHE_DIR, OUTPUT_DIR
@@ -261,6 +263,11 @@ class Sources:
         return self._pages[url]
 
     def _load(self, url: str) -> dict[int, str] | None:
+        if url.startswith("file:///"):
+            path = Path(url2pathname(urlparse(url).path)).with_suffix(".md")
+            if path.is_file():
+                return {p.number: p.text for p in markdown_to_pages(
+                    path.read_text(encoding="utf-8"))}
         variants = {url, url.rstrip("/")}
         local = gcs.local_for(url)          # a bucket file: cached under its file: URI
         if local:
