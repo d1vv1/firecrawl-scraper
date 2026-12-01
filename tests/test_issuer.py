@@ -228,3 +228,17 @@ def test_a_pay_document_on_the_companys_site_is_its_own():
     assert not dp.pay_doc_is_companys(dp.Origin("pdf", "https://capitalpower.com/r.pdf",
                                                 "Annual report (PDF)", "PARSE", "", [Page(1, "Capital Power annual report")], {}),
                                       ("C Capital Holdings AG",), "https://c-capital.ch")
+
+
+def test_a_report_qa_matched_to_the_company_is_its_own():
+    """An excerpt whose first pages don't name the company, in QA's file naming."""
+    excerpt = [Page(1, "evaluation of the system of governance and the N&ESGC")]
+    def doc(url):
+        return dp.Origin("pdf", url, "Remuneration report (PDF)", "PARSE", "", excerpt, {})
+    qa = "file:///C:/r/qa_provided_reports/NL_ASR-Nederland-NV_FY2025_Remuneration.pdf"
+    assert dp.pay_doc_is_companys(doc(qa), ("ASR NEDERLAND",))
+    assert dp.pay_doc_is_companys(doc(qa.replace("ASR-Nederland-NV", "Addtech-AB")), ("Addtech Nordic AB",))
+    # another company's file in QA's naming, or a bucket file with a generic name: checked by its text
+    assert not dp.pay_doc_is_companys(doc(qa.replace("ASR-Nederland-NV", "Wartsila")), ("Mantle Resilience Plc",))
+    assert not dp.pay_doc_is_companys(doc("gs://b/uploads/hidong-estate/fy2025/directors-remuneration-report-2025.pdf"),
+                                      ("HIDONG ESTATE PLC",))

@@ -66,7 +66,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
-from urllib.parse import quote as urlquote, urlparse
+from urllib.parse import quote as urlquote, unquote, urlparse
 
 import httpx
 import openai
@@ -1372,13 +1372,22 @@ PAY_OTHER_COMPANY = "the document does not name the company on its first pages: 
 
 
 def pay_doc_is_companys(o: Origin, names: tuple, site: str = "") -> bool:
-    """A pay document is the company's when it is on the company's own website or its
-    first three pages name the company (issuer.named_in). No names: nothing to check."""
+    """A pay document is the company's when it is on the company's own website, it is a
+    report QA matched to the company by hand (its file named "NL_ASR-Nederland-NV_FY2025_
+    Remuneration.pdf": excerpts, image covers and short names like "OTE" or "hbl" don't
+    name the company in their text), or its first three pages name the company
+    (issuer.named_in). No names: nothing to check."""
     if not names:
         return True
     host = urlparse(o.url).netloc if o.url.lower().startswith("http") else ""
     if host and site and registered_domain(host) == registered_domain(urlparse(site).netloc):
         return True
+    filed = re.match(r"[A-Z]{2}_(.+)_FY20\d\d_[A-Za-z]+\.\w+$",
+                     unquote(urlparse(o.url).path.rsplit("/", 1)[-1]))
+    if filed:
+        mine = {w for n in names for w in issuer.words(n)}
+        if mine & set(issuer.words(filed.group(1).replace("-", " "))):
+            return True
     first = sorted(o.pages, key=lambda p: p.number)[:3]
     return issuer.named_in(" ".join(p.text for p in first), list(names))
 
