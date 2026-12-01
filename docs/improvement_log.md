@@ -996,3 +996,11 @@ Missing priority-field values, whole file:
   - 4 were correct removals: market-cap bands built on 2023 share prices, and EvoNext's 2023 headcount and FTE.
   - Fairview International's largest holders and 5% PE stake, from its June 2025 ESEF filing, were missed by the run and put back by hand.
 - `combine` kept the old role rows for 15 companies where the run had under half the earlier values.
+
+## 2026-12-01: FY2025 checks committed gzipped
+
+- `output/fy2025_runs_datapoints_checks.csv` is 188 MB after the 103-company and 465-company pay
+  reruns were spliced in, over GitHub's 100 MB limit. It is no longer tracked; the repo holds
+  `output/fy2025_runs_datapoints_checks.csv.gz` (10 MB) instead. Unpack it with
+  `gzip -dk output/fy2025_runs_datapoints_checks.csv.gz` before running anything that reads the CSV
+  (dashboard, `output_checks.saved`). The `.md` summary stays tracked as before.
